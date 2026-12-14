@@ -362,20 +362,32 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 
 ## 8. Program adı (tartışılıyor)
 
-| # | İsim | Anlamı / gerekçe | Not |
-|---|---|---|---|
-| 1 | **Usta** | Türkçede bir şeyi tamir eden kişi. "Bilgisayarının ustası." Yabancılar da kolayca okur | GitHub'da bu alanda çakışma yok |
-| 2 | **Arı** | Çift anlam: *arı* = temiz, saf (arı su) ve çalışkan böcek. Logosu hazır: arı | Kısa, akılda kalıcı |
-| 3 | **Broom** | İngilizcede süpürge. Sürekli söylediğin "brom"la kelime oyunu | Genel bir kelime, R'da "broom" paketi var ama alan farklı |
-| 4 | **Kâhya** | Evin bakımını üstlenen kişi. Bilgisayarın kâhyası | Yabancılar için "Kahya" |
-| 5 | **Onar** | "Onar!" emir kipi, aynı zamanda bir Türk ismi | Kısa ve net |
-| 6 | **Ferah** | Hem boş alan hem rahatlama hissi | "ferahla" adlı 1 ⭐'lık küçük bir disk temizleyici var |
-| 7 | **Derli** | "Derli toplu"dan geliyor | Sevimli ama yabancılara anlamı geçmez |
-| 8 | **Pırıl** | "Pırıl pırıl" temizlik | ı harfi URL ve paket adında sorun çıkarır, "Piril" yazılır |
-| 9 | **Pakla** | *Pak* = temiz, "paklamak" = temizlemek | Az bilinen bir kelime |
-| 10 | **Nefes** | "Bilgisayarına nefes aldır" | Duygusal bir isim, ama tamir çağrışımı zayıf |
+İlk turda Türkçe isimler önerildi (Usta, Arı, Kâhya, Onar…). Daha geniş kitleye ulaşmak için **İngilizce isimde karar kılındı.**
 
-**Öneri:** 1. Usta, 2. Arı, 3. Broom. İsim seçildikten sonra GitHub, crates.io, winget ve alan adı uygunluğu kontrol edilecek.
+| # | İsim | Anlamı / gerekçe | GitHub'da çakışma |
+|---|---|---|---|
+| 1 | **Spruce** | "Spruce up" = çekidüzen vermek, toparlamak. Ladin ağacı logo olarak kullanılabilir. Slogan: *"Spruce up your PC"* | spruce-ios (animasyon kütüphanesi, farklı alan) |
+| 2 | **Kempt** | "Unkempt"in (dağınık) tersi: derli toplu, bakımlı. Kısa ve benzersiz | Linux'ta 7 ⭐'lık bir güncelleme aracı var, küçük |
+| 3 | **Broom** | Süpürge. "Brom"la kelime oyunu | R paketi (farklı alan) |
+| 4 | **Caretaker** | Bakıcı, kâhya. Temizlik + bakım + onarım | Yok |
+| 5 | **Overhaul** | Elden geçirmek, revizyon. Tamir vurgusu güçlü | Genel bir kelime |
+| 6 | **Brushup** | Fırçalayıp tazelemek | Yok |
+| 7 | **Steward** | Kâhya, sorumlu bakıcı | scala-steward (geliştirici botu, 1.2k ⭐) |
+| 8 | **Keepwell** | "Sistemini iyi tut" | omarchy-keepwell (Linux, 4 ⭐, benzer fikir) |
+| 9 | **Housekeep** | Ev işleri, bakım | HA-Housekeeper (Home Assistant) |
+| 10 | **Tidywise** | Düzenli + akıllı | macOS dosya sıralayıcı (13 ⭐) |
+
+**Elenenler:**
+- Gleam: büyük bir programlama dili.
+- Upkeep: bakım yazılımı satan bir şirketin markası.
+- Mender: OTA güncelleme yazılımı.
+- CleanSlate: ticari bir Windows ürünü.
+- Scour: bir SVG temizleyici.
+- Dustpan: küçük bir Windows disk temizleyici.
+- Sparkle: macOS güncelleme kütüphanesi.
+- TuneUp: eski bir ticari ürün.
+
+**Öneri: Spruce.** Yedek seçenekler Kempt ve Broom. İsim seçildiğinde winget, NuGet, alan adı ve marka uygunluğu ayrıca kontrol edilecek.
 
 ## 9. Hâlâ açık sorular
 1. Dağıtım: tek portable EXE mi, kurulum paketi mi, ikisi birden mi? İmzalama (SignPath ücretsiz OSS imzası) düşünülüyor mu?
