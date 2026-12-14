@@ -61,46 +61,74 @@ GPL-3 kod alırsak **programımız da GPL-3 olmak zorunda**. MIT, Apache ve MPL 
 
 ## 3. Teknoloji kararı
 
-### Değişen durum: hedef artık üç platform
-Hedef sistem Windows 10 ve 11'in tüm sürümleri, **Linux ve macOS** olarak belirlendi. Bu karar WPF'yi eledi, çünkü WPF yalnızca Windows'ta çalışıyor. Rust sorusunun cevabı da bununla değişti.
+### Çerçeve: önce Windows, sonra port
+Tek kod tabanından üç platforma çıkmayı hedeflemiyoruz. **Önce her şeyi Windows için en iyi şekilde yapıyoruz.** Linux ve macOS, Windows sürümü oturduktan sonra ayrı bir port projesi olarak ele alınacak. Bu çerçevede Rust ve C# yeniden karşılaştırıldı.
 
-### Platformlar arasında ortak olan ve olmayan işler
-| Modül | Windows | Linux | macOS | Ortak çekirdek mi? |
-|---|---|---|---|---|
-| Temizlik motoru (CleanerML) | ✅ | ✅ | ✅ | **Evet.** BleachBit'in 109 temizleyicisinin 73'ü Linux'ta da çalışıyor |
-| Disk analizi, kopya dosya | ✅ | ✅ | ✅ | **Evet.** En çok hız isteyen kısım |
-| Programlar | Win32, AppX, winget | apt, dnf, pacman, flatpak, snap | .app, Homebrew | Arayüz ortak, arka uç platforma özel |
-| Başlangıç | Registry, Görevler | systemd, autostart | launchd, Login Items | Arayüz ortak, arka uç platforma özel |
-| Onarım | SFC, DISM, chkdsk… | paket yöneticisi onarımı, fsck | diskutil, Spotlight yeniden indeksleme | Platforma özel |
+### Windows'ta asıl iş nerede?
+Programın büyük kısmı Windows API'leriyle konuşuyor:
+- WMI ve registry
+- COM ve WinRT (AppX kaldırma, Windows Update, Defender, geri yükleme noktası)
+- Görev Zamanlayıcı, servisler
+- winget COM API
+- SFC/DISM çıktısını okuma
 
-### Seçenekler
-| Seçenek | Artı | Eksi |
+Sadece disk tarama ve kopya dosya bulma ham hız istiyor. Bu işler de I/O'ya bağlı, yani darboğaz işlemci değil disk. Hangi dili seçersek seçelim hızı disk belirleyecek.
+
+| Kriter | C# .NET 10 | Rust |
 |---|---|---|
-| **Rust çekirdek + Tauri 2 arayüz (React/TS)** ✅ **öneri** | Tek dil (Rust) her platformda çalışır. Runtime gerektirmez, uygulama yaklaşık 10–15 MB. czkawka_core (MIT, crates.io'da) kopya dosya, boş klasör ve büyük dosya bulmayı **hazır kütüphane** olarak verir. Microsoft'un resmi `windows` crate'i tüm Win32/COM/WMI API'lerini kapsıyor. Aynı kategorideki WindowsCleaner (5.5k ⭐) bu yapıyla çalışıyor, yani yöntem kanıtlanmış. Tauri 113k ⭐, Apache-2.0 | Rust öğrenme eğrisi dik, derleme süresi uzun. Windows'ta WebView2 gerekir: Win11'de ve güncel Win10'da hazır var, eski Win10 LTSC'ye kurulumla birlikte gelir. C# kütüphaneleri (BCU, LibreHardwareMonitor) kullanılamaz |
-| C# .NET 10 + Avalonia | Avalonia üç platformda çalışıyor (UniGetUI bunu kullanıyor). C# kodu kullanılabilir. Hızlı geliştirme | .NET runtime gömülürse her platformda 40–80 MB. Kopya dosya motorunu sıfırdan yazmak gerekir. C# kütüphanelerimizin çoğu zaten yalnızca Windows'ta çalışıyor, bu yüzden çoklu platformda avantajı azalıyor |
-| C# + Rust hibrit | İki dünyanın en iyisi | **İki derleme zinciri × üç platform.** En ağır bakım yükü bu, elendi |
-| Rust + Slint (yerel arayüz, czkawka'nın Krokiet'i gibi) | Web görünümü yok, çok hafif | Arayüz bileşenleri az. Treemap ve tablo gibi karmaşık ekranları yapmak zor |
+| Windows API'leri | WMI, COM, WinRT, Görev Zamanlayıcı için olgun ve doğrudan kütüphaneler var | `windows` crate her şeyi kapsıyor ama kod uzun, `unsafe` ağırlıklı ve COM tarafı zahmetli |
+| Hazır kod | **BCU UninstallTools** (Apache-2.0, 128 dosya, sadece 7'si WinForms'a bağlı, ayıklanabilir): kaldırıcı tespiti ve artık bulma. **LibreHardwareMonitorLib** (MPL-2.0, NuGet, .NET 10): sensörler ve SMART. optimizer/optimizerDuck (GPL-3) | czkawka_core (kopya dosya) |
+| Arayüz | Aynı dilde XAML (Avalonia veya WPF) | Tauri: arayüz için ayrıca TypeScript/React gerekir, yani **iki dil** |
+| Disk tarama hızı | MFT/USN okuma ve paralel hash'leme (XxHash128) yeterince hızlı, darboğaz disk | Biraz daha az bellek kullanır, hız farkı küçük |
+| Boyut | Gömülü runtime ile yaklaşık 30–70 MB | Yaklaşık 10–15 MB |
+| Desteklenen Windows sürümleri | Windows 10 1607 ve sonrası, Windows 11 (x64, x86, ARM64) | Windows 10'un tüm sürümleri |
+| Geliştirme hızı | Yüksek | Orta. Rust ve TS birlikte, derleme yavaş |
 
-### Karar: Rust + Tauri 2
-**Rust burada yük değil, işe yarıyor.** Gerekçeler:
-1. **Üç platformda ortak olan kısım tam olarak Rust'ın güçlü olduğu kısım.** Dosya tarama, hash'leme, toplu silme ve disk analizi milyonlarca dosyayla çalışıyor.
-2. **czkawka_core'u yeniden yazmıyoruz, kütüphane olarak ekliyoruz.** Kopya dosya, büyük dosya, boş klasör ve kırık link bulma hazır geliyor.
-3. **Kodun büyük kısmı veri, kod değil.** BCU, LibreHardwareMonitor ve optimizer'dan almak istediğimiz şey çoğunlukla listeler ve yöntemler (tweak listeleri, onarım adımları). Bunlar dilden bağımsız.
-4. **Tek dosya, küçük boyut, runtime yok.** "Hızlı ve basit" hedefine uyuyor.
-5. **Arayüz web teknolojisiyle yazılıyor.** Treemap, grafikler ve iki dil desteği web ekosisteminde hazır.
+### Karar: C# .NET 10. Rust kullanılmıyor.
+- **Windows önceliğinde Rust'ın avantajları neredeyse tamamen kayboldu.** Rust'ın asıl gücü üç platformda ortak hızlı bir çekirdek kurmaktı. Windows'ta ise asıl iş API derinliği, ve bunu C# hem daha hızlı hem daha az kodla yapıyor.
+- **BCU ve LibreHardwareMonitor kodları aylar kazandırır.** Programlar modülü ve donanım modülü hazır bir temele oturur.
+- **Tek dil.** Arayüz de çekirdek de C#.
+- **Bedeli:**
+  - Dosya boyutu daha büyük.
+  - Windows 10'un 1507 ve 1511 sürümleri (2015, artık neredeyse hiç kullanılmıyor) desteklenmiyor.
+- **Rust'a kapı kapalı değil.** Benzer resim/video bulma gibi bir özelliğe ileride ihtiyaç olursa czkawka'nın komut satırı aracı (Rust, MIT) yan süreç olarak çağrılır. Bunun için FFI gerekmez.
 
-**Yükü azaltmak için alınan önlemler:**
-- Cargo workspace: `core` (platformdan bağımsız) + `platform/windows|linux|macos` (trait'lerle ayrılmış) + `app` (Tauri).
-- **Yetki ayrımı:** Arayüz normal kullanıcı olarak çalışır. Yönetici/root gerektiren işler ayrı bir yardımcı süreçte yapılır (Windows'ta UAC, Linux'ta pkexec, macOS'ta yetkilendirme). Böylece arayüz tarafında güvenlik açığı olsa bile sistem korunur.
-- **Ertelenen kısım:** Donanım sensörleri (sıcaklık) Windows'ta kernel sürücüsü gerektiriyor ve v0.1'de yok. Zamanı gelince LibreHardwareMonitor küçük bir yan süreç olarak, SMART bilgisi için ise smartmontools (GPL-2+, üç platform) kullanılacak.
+### Arayüz: Avalonia 12 (WPF yerine)
+İkisi de XAML ve MVVM kullanıyor, yazımları neredeyse aynı. Windows'ta ikisiyle de aynı ürün çıkar. Avalonia'yı seçmemizin iki nedeni var:
+1. **Windows'ta bile daha hızlı ve küçük:** Avalonia NativeAOT ve trimming destekliyor, WPF desteklemiyor. Sonuç daha hızlı açılış ve daha küçük EXE. (Hedef: NativeAOT. WMI gibi uyumsuz bir parça çıkarsa ReadyToRun + trimmed single-file kullanılır.)
+2. **Port günü arayüz baştan yazılmaz:** Avalonia Linux ve macOS'ta da çalışıyor (UniGetUI bunu kullanıyor). Bunun için şimdi ek bir iş yapmıyoruz, sadece kapıyı kapatmıyoruz.
 
-### Platform sırası
-Mimari ilk günden üç platforma göre kurulur, ama **v0.1 Windows için yayınlanır.** Linux ve macOS, ortak çekirdek oturduktan sonra platform katmanları yazılarak eklenir. Windows'un tüm sürümleri desteklenir: Windows 10 (1507'den itibaren) ve 11, x64 ve ARM64. Rust'ın Windows hedefi de Windows 10 ve üstünü kapsıyor.
+### Proje yapısı (port düşünülerek, ama Windows için yazılarak)
+```
+PcUtility.Core              net10.0          Modeller, CleanerML motoru, tarama hattı, kopya dosya bulucu,
+                                             rapor, ayarlar, servis arayüzleri (IAppInventory, IStartupManager...)
+PcUtility.Platform.Windows  net10.0-windows  WMI, registry, AppX, SFC/DISM, winget, BCU kodları, MFT tarama
+PcUtility.App               Avalonia         Görünümler + ViewModel'ler (sadece Core'daki arayüzleri bilir)
+PcUtility.Elevated          net10.0-windows  Yönetici yetkisiyle çalışan yardımcı süreç (UAC)
+PcUtility.Tests             xUnit
+```
+- **Tek kural:** Windows'a özgü kod sadece `Platform.Windows` projesinde durur.
+- **Bunu derleyici denetler:** `Core` düz `net10.0` hedefliyor ve CA1416 uyarısı (platforma özgü API kullanımı) hata olarak ayarlı.
+- Arayüz sadece Core'daki arayüzleri tanıyor, bu yüzden port sırasında ViewModel'ler olduğu gibi kalır.
+
+### Port planı (Windows sürümü oturduktan sonra)
+1. **Linux:**
+   - Mevcut arayüzleri uygulayan yeni bir `PcUtility.Platform.Linux` projesi yazılır:
+     - BleachBit'in Linux temizleyicileri
+     - apt/dnf/pacman/flatpak/snap
+     - systemd ve autostart
+     - smartctl
+   - Windows'a özgü modüller (SFC/DISM, AppX) bu platformda gizlenir.
+   - Çıktı: AppImage, .deb, .rpm.
+2. **macOS:**
+   - `PcUtility.Platform.MacOS` projesi yazılır: Homebrew, .app kaldırma, launchd, Library/Caches temizliği.
+   - Çıktı: imzalı ve notarize edilmiş .dmg.
+3. **Değişmeden kalanlar:** Core (temizlik motoru, disk analizi, kopya dosya), arayüz ve ViewModel'ler, çeviriler.
 
 **Hız için:**
-- Windows'ta disk taraması NTFS MFT'yi doğrudan okuyarak yapılır (WinDirStat ve WizTree yöntemi). Diğer platformlarda paralel dizin taraması kullanılır.
-- Temizlik taramaları paralel çalışır (rayon).
-- Arayüz asla donmaz. Rust tarafındaki işler ilerlemeyi olaylarla arayüze bildirir.
+- Disk taraması NTFS MFT/USN üzerinden yapılır (WinDirStat ve WizTree yöntemi).
+- Taramalar paralel çalışır (Parallel/Channels).
+- Arayüz asla donmaz, ilerleme `IProgress` ile bildirilir.
 
 ---
 
@@ -268,11 +296,11 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 
 | Sürüm | İçerik |
 |---|---|
-| **v0.1 (Windows)** | Ara adımlar: **0.1.0** iskelet (Tauri, yetki ayrımı, i18n, log, rapor) → **0.1.1** Temizlik + Ana sayfa → **0.1.2** Onarım → **0.1.3** Disk Analizi → **0.1.4** Programlar + Başlangıç |
-| **v0.2** | Linux platform katmanı (temizlik, disk, programlar, başlangıç) |
-| **v0.3** | macOS platform katmanı |
-| **v0.4** | Gizlilik/Sadeleştirme (tweak veritabanı + geri alma + profiller) |
-| **v0.5+** | Donanım/SMART, otomasyon/CLI, J bölümündeki ek fikirler |
+| **v0.1 (Windows)** | Ara adımlar: **0.1.0** iskelet (Avalonia, yetki ayrımı, i18n, log, rapor) → **0.1.1** Temizlik + Ana sayfa → **0.1.2** Onarım → **0.1.3** Disk Analizi → **0.1.4** Programlar + Başlangıç |
+| **v0.2** | Gizlilik/Sadeleştirme (tweak veritabanı + geri alma + profiller) |
+| **v0.3** | Donanım/SMART, otomasyon/CLI |
+| **v0.4+** | J bölümündeki ek fikirler |
+| **Port** | Windows sürümü olgunlaşınca: önce Linux, sonra macOS (bkz. bölüm 3) |
 
 ---
 
@@ -282,8 +310,8 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 |---|---|---|
 | Lisans | GPL-3.0 | ✅ |
 | Arayüz dili | Türkçe + İngilizce, baştan | ✅ |
-| Hedef sistem | Windows 10 ve 11'in tüm sürümleri (x64 + ARM64), Linux, macOS. İlk yayın Windows | ✅ |
-| Teknoloji | Rust çekirdek + Tauri 2 + React/TypeScript arayüz. C# yok | 🟡 öneri, onay bekliyor |
+| Hedef sistem | Önce Windows 10 (1607+) ve 11 (x64, x86, ARM64). Linux ve macOS sonra port olarak | ✅ |
+| Teknoloji | C# .NET 10 + Avalonia 12 (MVVM). Rust yok, gerekirse sadece yan süreç | 🟡 öneri, onay bekliyor |
 | v0.1 kapsamı | Temizlik + Ana sayfa, Onarım, Disk Analizi, Programlar + Başlangıç. Ek fikirler (J) sonraya | ✅ |
 | Kaynak kontrol | Git + GitHub (private), `main` dalı | ✅ |
 

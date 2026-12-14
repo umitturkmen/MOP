@@ -1,6 +1,6 @@
 # PcUtility
 
-Windows, Linux ve macOS için açık kaynaklı, hızlı ve basit bir **bilgisayar temizleme ve onarım** aracı (Rust + Tauri). Şu an tasarım aşamasında; ilk sürüm Windows için.
+Windows, Linux ve macOS için açık kaynaklı, hızlı ve basit bir **bilgisayar temizleme ve onarım** aracı. Önce Windows (C# .NET 10 + Avalonia), ardından Linux ve macOS. Şu an tasarım aşamasında.
 
 Hedef: BleachBit, WinDirStat, Bulk Crap Uninstaller, Win11Debloat, winutil, Tron ve benzeri en sevilen açık kaynak araçların en iyi fikirlerini tek, güvenli ve geri alınabilir bir programda toplamak.
 
