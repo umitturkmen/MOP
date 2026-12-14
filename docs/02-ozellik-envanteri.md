@@ -45,7 +45,7 @@ Kaynak kısaltmaları:
 | Arayüz normal kullanıcı, yetkili işler ayrı süreçte (UAC) | UGU | ✅ v0.1.0 |
 | Günlük log dosyaları | Hepsi | ✅ v0.1.0 |
 | İşlem raporu (ne yapıldı, ne atlandı, ne yeniden başlatma istiyor) | BN, TRON | ✅ v0.1.1 (temizlik raporu) |
-| Geri yükleme noktası oluşturma | CTT, ODK, TRON, W11D | 🔜 v0.1.2 |
+| Geri yükleme noktası oluşturma | CTT, ODK, TRON, W11D | ✅ v0.1.2 |
 | Komut satırı (`mop clean`, `mop repair`) ve sessiz çalıştırma | BB, OPT, W11D, TRON | 📅 v0.3 |
 | Profil/ön ayar dosyası ile çalıştırma (Minimal/Standart/Gelişmiş) | CTT, OPT, W11D | 📅 v0.2 |
 | Otomatik güncelleme kontrolü (isteğe bağlı) | OPT, UGU | 📅 v0.3 |
@@ -67,7 +67,7 @@ Kaynak kısaltmaları:
 | SQLite veritabanı küçültme (vacuum) | BB | 📅 v0.1.5 |
 | JSON/INI içinden kayıt silme | BB | ✅ v0.1.1 |
 | Winapp2.ini desteği (4.000+ uygulama, isteğe bağlı indirme) | W2, BB, WC | 📅 v0.2 |
-| Bileşen deposu temizliği (`DISM /StartComponentCleanup`) | CTT, TRON, SOP | 🔜 v0.1.2 |
+| Bileşen deposu temizliği (`DISM /StartComponentCleanup`) | CTT, TRON, SOP | ✅ v0.1.2 |
 | Windows.old ve eski kurulum dosyaları | ODK, SOP | 🔜 v0.1.2 |
 | Hariç tutma listesi (bu klasöre dokunma) | BB | 📅 v0.2 |
 | Güvenli silme (shred) ve boş alanı silme | BB | 📅 v0.3 |
@@ -75,22 +75,23 @@ Kaynak kısaltmaları:
 | Sürücü deposu (DriverStore) eski paket temizliği | DriverStoreExplorer fikri | 📅 v0.4 |
 | Hazırda bekletme dosyası, Reserved Storage, CompactOS | CTT, ODK | 📅 v0.4 |
 | Programı başka diske taşıma (junction) | WC (fikir) | 📅 v0.4 |
-| Pano ve DNS önbelleği temizliği | BB, OPT | 🔜 v0.1.2 |
+| DNS önbelleği temizliği | BB, OPT | ✅ v0.1.2 |
+| Pano temizliği | BB | 📅 v0.2 |
 
 ## Onarım
 | Özellik | Kaynak | Durum |
 |---|---|---|
-| DISM RestoreHealth + SFC, canlı çıktı | CTT, TRON | 🔜 v0.1.2 |
-| chkdsk taraması / açılışa zamanlama | TRON | 🔜 v0.1.2 |
-| Windows Update sıfırlama | CTT | 🔜 v0.1.2 |
-| Ağ sıfırlama (winsock, TCP/IP, DNS, proxy) | CTT, TRON, OPT | 🔜 v0.1.2 |
-| Microsoft Store ve winget onarımı | CTT | 🔜 v0.1.2 |
-| WMI deposu doğrulama/onarım | TRON | 🔜 v0.1.2 |
-| Simge/küçük resim/font önbelleğini yeniden oluşturma | (genel) | 🔜 v0.1.2 |
-| Yazdırma kuyruğu sıfırlama | (genel) | 🔜 v0.1.2 |
-| Bozuk tweak onarımı (bcdedit, HPET, timer, Spectre, SvcHostSplit, Win32PrioritySeparation, SysMain, WER, MMCSS…) | RBT | 🔜 v0.1.2 |
-| Defender hızlı tarama ve imza güncelleme | TRON | 🔜 v0.1.2 |
-| Sayfa dosyası ve güç planını varsayılana döndürme | TRON | 🔜 v0.1.2 |
+| DISM RestoreHealth + SFC, canlı çıktı | CTT, TRON | ✅ v0.1.2 |
+| chkdsk taraması / açılışa zamanlama | TRON | ✅ v0.1.2 |
+| Windows Update sıfırlama | CTT | ✅ v0.1.2 |
+| Ağ sıfırlama (winsock, TCP/IP, DNS, proxy) | CTT, TRON, OPT | ✅ v0.1.2 |
+| Microsoft Store ve winget onarımı | CTT | ✅ v0.1.2 |
+| WMI deposu doğrulama/onarım | TRON | ✅ v0.1.2 |
+| Simge/küçük resim/font önbelleğini yeniden oluşturma | (genel) | ✅ v0.1.2 |
+| Yazdırma kuyruğu sıfırlama | (genel) | ✅ v0.1.2 |
+| Bozuk tweak onarımı (bcdedit, HPET, timer, Spectre, SvcHostSplit, Win32PrioritySeparation, SysMain, WER, MMCSS…) | RBT | ✅ v0.1.2 |
+| Defender hızlı tarama ve imza güncelleme | TRON | ✅ v0.1.2 |
+| Sayfa dosyası ve güç planını varsayılana döndürme, saat eşitleme | TRON | ✅ v0.1.2 |
 | .NET önbelleğini yeniden derleme (ngen) | TRON | 📅 v0.4 |
 | Dosya ilişkilendirme onarımı (.exe, .lnk, .bat) | TRON | 📅 v0.4 |
 | "Neden çöktü?" mavi ekran/olay günlüğü analizi | (ek fikir) | 📅 v0.4 |

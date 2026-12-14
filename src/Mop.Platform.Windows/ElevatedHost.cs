@@ -2,6 +2,7 @@ using System.Text.Json;
 using Mop.Core.Abstractions;
 using Mop.Core.Cleaning;
 using Mop.Core.Logging;
+using Mop.Core.Repair;
 
 namespace Mop.Platform.Windows;
 
@@ -18,6 +19,7 @@ public static class ElevatedHost
             {
                 ElevatedCommand.SelfTest => WindowsSystemInfo.IsElevated() ? ElevatedCommand.Ok : ElevatedCommand.NotElevated,
                 CleanupService.ElevatedCommandName when args.Count == 3 => Clean(args[1], args[2]),
+                RepairService.ElevatedCommandName when args.Count == 3 => Repair(args[1], args[2]),
                 _ => ElevatedCommand.UnknownCommand,
             };
         }
@@ -42,5 +44,15 @@ public static class ElevatedHost
         var report = service.CleanByKeys(request.OptionKeys);
         File.WriteAllText(reportPath, JsonSerializer.Serialize(report, CleanupJsonContext.Default.CleanReport));
         return ElevatedCommand.Ok;
+    }
+
+    /// <summary>İstekte sadece görev kimlikleri vardır; çalıştırılan komutlar programın içinden gelir.</summary>
+    private static int Repair(string requestPath, string outputPath)
+    {
+        var request = JsonSerializer.Deserialize(File.ReadAllText(requestPath), RepairJsonContext.Default.RepairRequest);
+        if (request is null)
+            return ElevatedCommand.Failed;
+        var service = new RepairService(new WindowsRepairPlatform(), elevation: null);
+        return service.RunToFile(request, outputPath) ? ElevatedCommand.Ok : ElevatedCommand.Failed;
     }
 }
