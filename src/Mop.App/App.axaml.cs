@@ -1,0 +1,57 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
+using Mop.App.ViewModels;
+using Mop.App.Views;
+using Mop.Core.Localization;
+using Mop.Core.Settings;
+
+namespace Mop.App;
+
+public partial class App : Application
+{
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        Loc.SetLanguage(Loc.Resolve(Services.Settings.Language));
+        ApplyTheme(Services.Settings.Theme);
+
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.MainWindow = CreateMainWindow(startPage: null);
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    public static void ApplyTheme(ThemeMode mode)
+    {
+        if (Current is null)
+            return;
+        Current.RequestedThemeVariant = mode switch
+        {
+            ThemeMode.Light => ThemeVariant.Light,
+            ThemeMode.Dark => ThemeVariant.Dark,
+            _ => ThemeVariant.Default,
+        };
+    }
+
+    /// <summary>Dil değişince metinler yeniden yüklensin diye ana pencere yeniden kurulur.</summary>
+    public static void ReloadMainWindow(string startPage)
+    {
+        if (Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow is not { } old)
+            return;
+
+        var window = CreateMainWindow(startPage);
+        window.Position = old.Position;
+        window.Width = old.Width;
+        window.Height = old.Height;
+        window.WindowState = old.WindowState;
+        desktop.MainWindow = window;
+        window.Show();
+        old.Close();
+    }
+
+    private static MainWindow CreateMainWindow(string? startPage) =>
+        new() { DataContext = new MainWindowViewModel(startPage) };
+}

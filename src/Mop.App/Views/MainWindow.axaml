@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Mop.App.ViewModels"
+        xmlns:l="using:Mop.App.MarkupExtensions"
+        x:Class="Mop.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="MOP"
+        Width="1120" Height="740" MinWidth="860" MinHeight="580"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="240,*">
+
+    <!-- Yan menü: üstte modüller, altta ayarlar. -->
+    <Border Grid.Column="0" Background="{DynamicResource MopSidebar}">
+      <DockPanel Margin="14,28,14,16">
+        <StackPanel DockPanel.Dock="Top" Margin="12,0,0,28" Spacing="2">
+          <TextBlock Text="MOP" FontSize="30" FontWeight="ExtraBold" LetterSpacing="-1" />
+          <TextBlock Classes="muted small" Text="{l:T app.tagline}" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="10">
+          <Border Classes="rule" Margin="10,0" />
+          <Button Classes="navitem" Classes.active="{Binding IsSettingsActive}" Command="{Binding ShowSettingsCommand}">
+            <Grid ColumnDefinitions="3,Auto,*" Margin="0,9,10,9">
+              <Border Width="3" Height="18" CornerRadius="2" Background="{DynamicResource MopAccent}"
+                      IsVisible="{Binding IsSettingsActive}" />
+              <TextBlock Grid.Column="1" Classes="icon" Text="{Binding Settings.Icon}" FontSize="16"
+                         Margin="9,0,12,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding Settings.Title}" VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+        </StackPanel>
+
+        <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PageViewModel">
+              <Grid ColumnDefinitions="3,Auto,*" Margin="0,9,10,9">
+                <Border Width="3" Height="18" CornerRadius="2" Background="{DynamicResource MopAccent}"
+                        IsVisible="{Binding $parent[ListBoxItem].IsSelected}" />
+                <TextBlock Grid.Column="1" Classes="icon" Text="{Binding Icon}" FontSize="16"
+                           Margin="9,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Seçili sayfa: sola hizalı, okunabilir genişlikte tek sütun. -->
+    <ScrollViewer Grid.Column="1">
+      <Grid Margin="56,44,56,48">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="760" />
+        </Grid.ColumnDefinitions>
+        <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" />
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</Window>

@@ -4,6 +4,8 @@ Windows, Linux ve macOS için açık kaynaklı, hızlı ve basit bir **bilgisaya
 
 Hedef: BleachBit, WinDirStat, Bulk Crap Uninstaller, Win11Debloat, winutil, Tron ve benzeri en sevilen açık kaynak araçların en iyi fikirlerini tek, güvenli ve geri alınabilir bir programda toplamak.
 
+![MOP ana sayfa](docs/screenshots/ana-sayfa-koyu.jpg)
+
 ## Planlanan modüller
 - **Sağlık Kontrolü:** Tek tıkla sistem taraması
 - **Temizlik:** Sistem, tarayıcı, uygulama ve geliştirici önbellekleri
@@ -17,3 +19,14 @@ Ayrıntılar: [docs/01-arastirma-ve-kararlar.md](docs/01-arastirma-ve-kararlar.m
 
 ## Lisans
 [GPL-3.0](LICENSE)
+
+## Geliştirme
+Gereken: .NET 10 SDK.
+
+```powershell
+dotnet build Mop.slnx
+dotnet test --solution Mop.slnx
+dotnet run --project src/Mop.App
+```
+
+Yazı tipi: [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) (SIL Open Font License 1.1).

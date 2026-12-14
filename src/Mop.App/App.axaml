@@ -1,0 +1,194 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:v="using:Mop.App.Views"
+             x:Class="Mop.App.App"
+             Name="MOP"
+             RequestedThemeVariant="Default">
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
+    <DataTemplate DataType="vm:ModulePlaceholderViewModel"><v:ModulePlaceholderView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+  </Application.DataTemplates>
+
+  <!--
+    Tasarım dili: "atölye ve temiz su".
+    Zemin açık temada porselen karo, koyu temada ıslak arduvaz. Vurgu rengi durulanmış camgöbeği.
+    Yüzeyler sadece liste anlamı taşıyan yerlerde (ayar satırları) kullanılır; içerik kartlara bölünmez.
+  -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="MopBackground" Color="#EEF2F3" />
+          <SolidColorBrush x:Key="MopSidebar" Color="#E2E8EA" />
+          <SolidColorBrush x:Key="MopSurface" Color="#F9FBFB" />
+          <SolidColorBrush x:Key="MopInk" Color="#14232B" />
+          <SolidColorBrush x:Key="MopMuted" Color="#56666E" />
+          <SolidColorBrush x:Key="MopHairline" Color="#D3DCDF" />
+          <SolidColorBrush x:Key="MopAccent" Color="#0B7A75" />
+          <SolidColorBrush x:Key="MopAccentSoft" Color="#D3E7E5" />
+          <SolidColorBrush x:Key="MopHover" Color="#D8E0E3" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="MopBackground" Color="#182025" />
+          <SolidColorBrush x:Key="MopSidebar" Color="#12191D" />
+          <SolidColorBrush x:Key="MopSurface" Color="#1F2A30" />
+          <SolidColorBrush x:Key="MopInk" Color="#E4ECEE" />
+          <SolidColorBrush x:Key="MopMuted" Color="#8FA1A8" />
+          <SolidColorBrush x:Key="MopHairline" Color="#2B373D" />
+          <SolidColorBrush x:Key="MopAccent" Color="#3DBDB2" />
+          <SolidColorBrush x:Key="MopAccentSoft" Color="#1D3739" />
+          <SolidColorBrush x:Key="MopHover" Color="#1B2428" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <!-- Fluent temasının kendi vurgu rengi (butonlar, odak, seçim) bizim camgöbeğimiz olur. -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0B7A75" RegionColor="#EEF2F3" />
+        <ColorPaletteResources x:Key="Dark" Accent="#2FA69C" RegionColor="#182025" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource MopBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <!-- Yazı ölçeği: 12.5 / 14 / 15 / 26 / 40 -->
+    <Style Selector="TextBlock.hero">
+      <Setter Property="FontSize" Value="40" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+      <Setter Property="LetterSpacing" Value="-0.8" />
+      <Setter Property="LineHeight" Value="46" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="-0.4" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.lead">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="LineHeight" Value="23" />
+      <Setter Property="Foreground" Value="{DynamicResource MopMuted}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MopMuted}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.small">
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="TextBlock.icon">
+      <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+    </Style>
+
+    <!-- İnce ayırıcı çizgi: sadece satırları birbirinden ayırmak için. -->
+    <Style Selector="Border.rule">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource MopHairline}" />
+    </Style>
+
+    <!-- Ayar grupları: liste olduğu için tek yüzey, satırlar çizgiyle ayrılır. -->
+    <Style Selector="Border.group">
+      <Setter Property="Background" Value="{DynamicResource MopSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MopHairline}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <!-- Yan menü öğeleri: seçili öğe yumuşak zemin + soldaki vurgu çubuğuyla belli olur. -->
+    <Style Selector="ListBox.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+    </Style>
+
+    <!-- Ayarlar bağlantısı menünün altında, aynı görünümde bir buton. -->
+    <Style Selector="Button.navitem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.navitem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+    </Style>
+    <Style Selector="Button.navitem.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+    </Style>
+
+    <!-- Ana sayfadaki modül satırları: tıklanınca modüle gider. -->
+    <Style Selector="Button.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="12,14" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+    </Style>
+
+    <Style Selector="Button.primary">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="28,12" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <!-- Henüz çalışmayan ana eylem gri bir blok değil, markanın soluk hali olarak görünür. -->
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopMuted}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+  </Application.Styles>
+</Application>

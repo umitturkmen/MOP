@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mop.App/Mop.App.csproj" />
+    <Project Path="src/Mop.Core/Mop.Core.csproj" />
+    <Project Path="src/Mop.Platform.Windows/Mop.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mop.Tests/Mop.Tests.csproj" />
+  </Folder>
+</Solution>

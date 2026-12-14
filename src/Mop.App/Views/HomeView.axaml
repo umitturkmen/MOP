@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
+  <StackPanel Spacing="52">
+
+    <!-- Durum: sayfanın tek büyük öğesi. -->
+    <StackPanel Spacing="14" MaxWidth="600" HorizontalAlignment="Left">
+      <TextBlock Classes="hero" Text="{l:T home.hero.title}" />
+      <TextBlock Classes="lead" Text="{l:T home.hero.text}" />
+      <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,10,0,0">
+        <Button Classes="accent primary" Content="{l:T home.scan}" IsEnabled="False" />
+        <TextBlock Classes="muted small" Text="{l:T home.scan.soon}" VerticalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Bu bilgisayar: etiket / değer satırları. -->
+    <StackPanel Spacing="10">
+      <TextBlock Classes="section" Text="{l:T home.system}" />
+      <Border Classes="rule" />
+      <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Margin="0,4,0,0">
+        <TextBlock Grid.Row="0" Classes="muted" Text="{l:T home.os}" />
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OsName}" FontWeight="Medium" />
+        <TextBlock Grid.Row="1" Classes="muted" Text="{l:T home.version}" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OsVersion}" />
+        <TextBlock Grid.Row="2" Classes="muted" Text="{l:T home.arch}" />
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Architecture}" />
+        <TextBlock Grid.Row="3" Classes="muted" Text="{l:T home.machine}" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding MachineName}" />
+        <TextBlock Grid.Row="4" Classes="muted" Text="{l:T home.admin}" />
+        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AdminStatus}" />
+      </Grid>
+    </StackPanel>
+
+    <!-- Modüller: tıklanınca o modüle gider. -->
+    <StackPanel Spacing="10">
+      <TextBlock Classes="section" Text="{l:T home.modules}" />
+      <Border Classes="rule" />
+      <ItemsControl ItemsSource="{Binding Modules}" Margin="-12,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ModulePlaceholderViewModel">
+            <Button Classes="row"
+                    Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
+                    CommandParameter="{Binding}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="18" Foreground="{DynamicResource MopAccent}"
+                           VerticalAlignment="Top" Margin="0,2,0,0" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted" Text="{Binding Description}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="muted small" Text="{Binding ComingIn}" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

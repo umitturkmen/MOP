@@ -1,0 +1,44 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Mop.Core.Logging;
+
+namespace Mop.Core.Settings;
+
+public enum ThemeMode
+{
+    System,
+    Light,
+    Dark,
+}
+
+public sealed class AppSettings
+{
+    /// <summary>"tr" veya "en". Boşsa sistem diline göre seçilir.</summary>
+    public string? Language { get; set; }
+
+    public ThemeMode Theme { get; set; } = ThemeMode.System;
+
+    public static AppSettings Load(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                return JsonSerializer.Deserialize(File.ReadAllText(path), SettingsJsonContext.Default.AppSettings) ?? new();
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            Log.Warn($"Settings could not be read, defaults are used: {ex.Message}");
+        }
+        return new();
+    }
+
+    public void Save(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, JsonSerializer.Serialize(this, SettingsJsonContext.Default.AppSettings));
+    }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

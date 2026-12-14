@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.ModulePlaceholderView"
+             x:DataType="vm:ModulePlaceholderViewModel">
+  <StackPanel Spacing="40">
+    <StackPanel Spacing="12" MaxWidth="600" HorizontalAlignment="Left">
+      <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="30" Foreground="{DynamicResource MopAccent}" />
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <TextBlock Classes="lead" Text="{Binding Description}" />
+      <TextBlock Classes="muted small" Text="{Binding ComingIn}" />
+    </StackPanel>
+
+    <StackPanel Spacing="10">
+      <TextBlock Classes="section" Text="{l:T module.features}" />
+      <Border Classes="rule" />
+      <ItemsControl ItemsSource="{Binding Features}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <StackPanel>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Margin="0,12">
+                <Ellipse Width="6" Height="6" Fill="{DynamicResource MopAccent}" VerticalAlignment="Top" Margin="0,7,0,0" />
+                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="rule" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

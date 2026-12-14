@@ -1,0 +1,40 @@
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Fonts;
+using Mop.Core.Abstractions;
+using Mop.Core.Logging;
+using Mop.Platform.Windows;
+
+namespace Mop.App;
+
+internal static class Program
+{
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        // Yetkili mod: arayüz açılmaz, sadece istenen komut çalışır.
+        if (args.Length > 0 && args[0] == ElevatedCommand.Switch)
+            return ElevatedHost.Run(args[1..]);
+
+        Log.Info($"MOP {typeof(Program).Assembly.GetName().Version} starting.");
+        try
+        {
+            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Unhandled exception, the app is closing.", ex);
+            throw;
+        }
+    }
+
+    private const string FontKey = "fonts:Mop";
+
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .ConfigureFonts(fonts => fonts.AddFontCollection(
+                new EmbeddedFontCollection(new Uri(FontKey), new Uri("avares://MOP/Assets/Fonts"))))
+            .With(new FontManagerOptions { DefaultFamilyName = $"{FontKey}#Schibsted Grotesk" })
+            .LogToTrace();
+}

@@ -148,8 +148,8 @@ Sadece disk tarama ve kopya dosya bulma ham hız istiyor. Bu işler de I/O'ya ba
 Mop.Core                    net10.0          Modeller, CleanerML motoru, tarama hattı, kopya dosya bulucu,
                                              rapor, ayarlar, servis arayüzleri (IAppInventory, IStartupManager...)
 Mop.Platform.Windows        net10.0-windows  WMI, registry, AppX, SFC/DISM, winget, BCU kodları, MFT tarama
-Mop.App                     Avalonia         Görünümler + ViewModel'ler (sadece Core'daki arayüzleri bilir)
-Mop.Elevated                net10.0-windows  Yönetici yetkisiyle çalışan yardımcı süreç (UAC)
+Mop.App                     Avalonia         Görünümler + ViewModel'ler. Aynı EXE "--elevated <komut>" ile UAC
+                                             üzerinden açılınca arayüzsüz yetkili süreç olarak çalışır (UniGetUI yöntemi)
 Mop.Tests                   xUnit
 ```
 - **Tek kural:** Windows'a özgü kod sadece `Platform.Windows` projesinde durur.

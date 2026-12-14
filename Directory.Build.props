@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Product>MOP — Master of PC</Product>
+    <Company>MOP</Company>
+    <Copyright>GPL-3.0-or-later</Copyright>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- Kullanılan bir API'nin platforma özgü olması (CA1416) her projede hata sayılır.
+         Core düz net10.0 olduğu için Windows'a özgü kod oraya giremez. -->
+    <WarningsAsErrors>$(WarningsAsErrors);CA1416</WarningsAsErrors>
+  </PropertyGroup>
+</Project>
