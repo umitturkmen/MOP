@@ -20,6 +20,8 @@ public static class ElevatedHost
                 ElevatedCommand.SelfTest => WindowsSystemInfo.IsElevated() ? ElevatedCommand.Ok : ElevatedCommand.NotElevated,
                 CleanupService.ElevatedCommandName when args.Count == 3 => Clean(args[1], args[2]),
                 RepairService.ElevatedCommandName when args.Count == 3 => Repair(args[1], args[2]),
+                Programs.WindowsAppInventory.LeftoversCommand when args.Count == 2 => Programs.WindowsAppInventory.RemoveElevated(args[1], new WindowsFileActions()),
+                Startup.WindowsStartupManager.ElevatedCommandName when args.Count == 2 => new Startup.WindowsStartupManager(elevation: null).ApplyElevated(args[1]),
                 _ => ElevatedCommand.UnknownCommand,
             };
         }

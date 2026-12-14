@@ -1,0 +1,58 @@
+using Mop.Core.Programs;
+
+namespace Mop.Platform.Windows.Programs;
+
+/// <summary>
+/// "winget upgrade" tablosunu okur. Başlıklar Windows diline göre değiştiği için sütunlar
+/// metinden değil, başlığın altındaki çizgi satırına göre konumdan bulunur (UniGetUI'nin yöntemi).
+/// </summary>
+public static class WingetParser
+{
+    public static IReadOnlyList<AppUpdate> ParseUpgrades(string output)
+    {
+        var lines = output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        var dashes = Array.FindIndex(lines, l => l.Trim().Length > 10 && l.Trim().All(c => c == '-'));
+        if (dashes <= 0)
+            return [];
+
+        var header = lines[dashes - 1];
+        var starts = ColumnStarts(header);
+        if (starts.Count < 4)
+            return [];
+
+        var result = new List<AppUpdate>();
+        foreach (var line in lines.Skip(dashes + 1))
+        {
+            if (line.Length <= starts[3])
+                break; // Tablo bitti (ör. "3 yükseltme var.").
+            var name = Cell(line, starts, 0);
+            var id = Cell(line, starts, 1);
+            var version = Cell(line, starts, 2);
+            var available = Cell(line, starts, 3);
+            if (id.Length == 0 || id.Contains(' ') || id.Contains('…') || available.Length == 0)
+                continue;
+            result.Add(new AppUpdate(name, id, version, available));
+        }
+        return result;
+    }
+
+    private static List<int> ColumnStarts(string header)
+    {
+        var starts = new List<int>();
+        for (var i = 0; i < header.Length; i++)
+        {
+            if (header[i] != ' ' && (i == 0 || header[i - 1] == ' '))
+                starts.Add(i);
+        }
+        return starts;
+    }
+
+    private static string Cell(string line, List<int> starts, int column)
+    {
+        var start = starts[column];
+        var end = column + 1 < starts.Count ? starts[column + 1] : line.Length;
+        if (start >= line.Length)
+            return "";
+        return line[start..Math.Min(end, line.Length)].Trim();
+    }
+}

@@ -14,8 +14,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             cleanup,
             new RepairViewModel(Services.Repair),
             new DiskViewModel(Services.Files),
-            new ModulePlaceholderViewModel("programs", "\uE71D", "v0.1.4"),
-            new ModulePlaceholderViewModel("startup", "\uE7E8", "v0.1.4"),
+            new ProgramsViewModel(Services.Apps),
+            new StartupViewModel(Services.Startup),
+            new ModulePlaceholderViewModel("privacy", "\uE72E", "v0.2"),
+            new ModulePlaceholderViewModel("hardware", "\uE7F8", "v0.3"),
         ];
         home.Modules = modules;
 

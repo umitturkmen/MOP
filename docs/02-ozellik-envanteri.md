@@ -119,12 +119,12 @@ Kaynak kısaltmaları:
 ## Programlar
 | Özellik | Kaynak | Durum |
 |---|---|---|
-| Win32, Store (AppX), winget, Steam programlarını tek listede gösterme | BCU, UGU | 🔜 v0.1.4 |
-| Toplu ve sessiz kaldırma | BCU | 🔜 v0.1.4 |
-| Kaldırma sonrası artık tarama (klasör, registry, başlangıç, servis) | BCU | 🔜 v0.1.4 |
-| "Muhtemel bloatware" etiketi | BCU, TRON | 🔜 v0.1.4 |
-| winget ile güncellemeler, "hepsini güncelle" | UGU, CTT | 🔜 v0.1.4 |
-| Önceden yüklü uygulamaları (AppX) kaldırma | W11D, CTT, SOP, BN | 📅 v0.2 |
+| Win32, Store (AppX), winget, Steam programlarını tek listede gösterme | BCU, UGU | ✅ v0.1.4 (Steam ayrı kaynak olarak 📅 v0.3) |
+| Toplu ve sessiz kaldırma | BCU | ✅ v0.1.4 (MSI, Inno, NSIS sessiz; diğerleri kendi penceresiyle) |
+| Kaldırma sonrası artık tarama (klasör, registry, başlangıç, servis) | BCU | ✅ v0.1.4 (klasör + HKCU; servis/başlangıç artığı 📅 v0.3) |
+| "Muhtemel bloatware" etiketi | BCU, TRON | ✅ v0.1.4 (Win11Debloat önerileri, TR/EN) |
+| winget ile güncellemeler, "hepsini güncelle" | UGU, CTT | ✅ v0.1.4 |
+| Önceden yüklü uygulamaları (AppX) kaldırma | W11D, CTT, SOP, BN | ✅ v0.1.4 (Programlar → Önceden yüklü filtresi) |
 | Küratörlü uygulama kataloğu ile toplu kurulum | CTT (241 uygulama), OPT, WH | 📅 v0.2 |
 | Scoop, Chocolatey, pip, npm gibi diğer paket yöneticileri | UGU | 📅 v0.3 |
 | Windows isteğe bağlı özellikleri (WSL, Sandbox, Hyper-V, .NET 3.5) | CTT, W11D, WH | 📅 v0.2 |
@@ -133,8 +133,8 @@ Kaynak kısaltmaları:
 ## Başlangıç ve arka plan
 | Özellik | Kaynak | Durum |
 |---|---|---|
-| Başlangıç programları (Run, Startup klasörü) aç/kapat, konumu aç | OPT, ODK | 🔜 v0.1.4 |
-| Zamanlanmış görevler: çalıştır, durdur, aç/kapat, sil | ODK | 🔜 v0.1.4 |
+| Başlangıç programları (Run, Startup klasörü) aç/kapat, konumu aç | OPT, ODK | ✅ v0.1.4 (Görev Yöneticisi yöntemi, silmeden) |
+| Zamanlanmış görevler: çalıştır, durdur, aç/kapat, sil | ODK | ✅ v0.1.4 (Microsoft dışı görevler aç/kapat; çalıştır/sil 📅 v0.2) |
 | Servisler: hazır güvenli profiller, geri alınabilir | CTT, OPT | 📅 v0.2 |
 | Sağ tık menüsü yöneticisi | ContextMenuManager fikri, OPT | 📅 v0.4 |
 | Çalıştır komutlarına özel komut ekleme, masaüstü menüsüne öğe ekleme | OPT | 📅 v0.4 |

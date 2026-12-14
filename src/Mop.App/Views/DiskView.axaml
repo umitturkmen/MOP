@@ -105,7 +105,7 @@
               <Grid ColumnDefinitions="*,120,90,Auto" ColumnSpacing="12">
                 <StackPanel>
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="muted small" Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                  <TextBlock Classes="muted small" Text="{Binding Path}" TextWrapping="NoWrap" TextTrimming="PathSegmentEllipsis" />
                 </StackPanel>
                 <ProgressBar Grid.Column="1" Classes="bar" Value="{Binding Fraction}" />
                 <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="Medium" />

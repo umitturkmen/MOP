@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.StartupView"
+             x:DataType="vm:StartupViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:StartupEntry">
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,10">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="muted small" Text="{Binding Details}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="muted small" Text="{Binding Command}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Command}" />
+          </StackPanel>
+          <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="8,6" VerticalAlignment="Center"
+                  IsVisible="{Binding CanReveal}" ToolTip.Tip="{l:T disk.reveal}" CommandParameter="{Binding}"
+                  Command="{Binding $parent[UserControl].((vm:StartupViewModel)DataContext).RevealCommand}">
+            <TextBlock Classes="icon" Text="&#xE838;" />
+          </Button>
+          <ToggleSwitch Grid.Column="2" IsChecked="{Binding Enabled}" OnContent="" OffContent="" VerticalAlignment="Center" MinWidth="0" />
+        </Grid>
+        <Border Classes="rule" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <ScrollViewer>
+    <Grid Classes="page">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="760" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="14">
+        <TextBlock Classes="title" Text="{Binding Title}" />
+        <TextBlock Classes="lead" Text="{l:T startup.lead}" MaxWidth="600" HorizontalAlignment="Left" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Content="{l:T programs.refresh}" Command="{Binding RefreshCommand}" />
+          <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Spacing="4" Margin="0,18,0,0">
+          <TextBlock Classes="section" Text="{l:T startup.programs}" />
+          <Border Classes="rule" Margin="0,6,0,0" />
+          <ItemsControl ItemsSource="{Binding Programs}" />
+        </StackPanel>
+
+        <StackPanel Spacing="4" Margin="0,24,0,0">
+          <TextBlock Classes="section" Text="{l:T startup.tasks}" />
+          <TextBlock Classes="muted small" Text="{l:T startup.tasks.lead}" TextWrapping="Wrap" />
+          <Border Classes="rule" Margin="0,6,0,0" />
+          <ItemsControl ItemsSource="{Binding Tasks}" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

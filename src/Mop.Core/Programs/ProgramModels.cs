@@ -1,0 +1,66 @@
+namespace Mop.Core.Programs;
+
+public enum AppSource
+{
+    /// <summary>Klasik masaüstü programı (kaldırma bilgisi registry'de).</summary>
+    Desktop,
+
+    /// <summary>Microsoft Store / AppX paketi.</summary>
+    Store,
+}
+
+/// <summary>Önceden yüklü uygulamalar için Win11Debloat'ın önerisi.</summary>
+public enum BloatRating
+{
+    None,
+
+    /// <summary>Güvenle kaldırılabilir (ör. Bing Haberler, Clipchamp).</summary>
+    Safe,
+
+    /// <summary>Kullanıyorsan kalsın, kullanmıyorsan kaldırılabilir.</summary>
+    Optional,
+
+    /// <summary>Kaldırılırsa sorun çıkarabilir (ör. Store, Edge, Hesap Makinesi).</summary>
+    Unsafe,
+}
+
+public sealed record InstalledApp(
+    string Id,
+    string Name,
+    AppSource Source,
+    string? Publisher = null,
+    string? Version = null,
+    long? SizeBytes = null,
+    DateOnly? InstallDate = null,
+    string? InstallLocation = null,
+    string? UninstallCommand = null,
+    string? QuietUninstallCommand = null,
+    bool RequiresAdmin = false,
+    BloatRating Bloat = BloatRating.None,
+    string? BloatNote = null);
+
+/// <summary>winget'in bildirdiği bir güncelleme.</summary>
+public sealed record AppUpdate(string Name, string Id, string Version, string Available);
+
+/// <summary>Kaldırmadan sonra kalan klasör ya da registry anahtarı.</summary>
+public sealed record Leftover(string Path, bool IsRegistry, bool RequiresAdmin);
+
+public interface IAppInventory
+{
+    Task<IReadOnlyList<InstalledApp>> ListAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Kaldırıcıyı çalıştırır ve bitmesini bekler. Sessiz kaldırma mümkünse onu kullanır.</summary>
+    Task<bool> UninstallAsync(InstalledApp app, bool quiet, CancellationToken cancellationToken = default);
+
+    /// <summary>Kaldırılmış bir programın arkasında kalanlar (sadece tam ad eşleşmesi).</summary>
+    IReadOnlyList<Leftover> FindLeftovers(InstalledApp app);
+
+    /// <summary>Klasörler Geri Dönüşüm Kutusu'na gider, registry anahtarları silinir.</summary>
+    Task<bool> RemoveLeftoversAsync(IReadOnlyList<Leftover> leftovers, CancellationToken cancellationToken = default);
+
+    /// <summary>Güncellenebilir paketler; winget yoksa ya da çalışmadıysa null (boş liste "hepsi güncel" demektir).</summary>
+    Task<IReadOnlyList<AppUpdate>?> ListUpdatesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Tek bir paketi (id) ya da hepsini (id null) günceller.</summary>
+    Task<bool> UpgradeAsync(string? id, Action<string> output, CancellationToken cancellationToken = default);
+}

@@ -5,6 +5,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Data\Win11Debloat\*.json" LogicalName="Mop.Win11Debloat.%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Mop.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Mop.Core\Mop.Core.csproj" />
   </ItemGroup>
 </Project>

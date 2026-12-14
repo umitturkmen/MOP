@@ -1,7 +1,11 @@
 using Mop.Core;
 using Mop.Core.Abstractions;
 using Mop.Core.Cleaning;
+using Mop.Core.Programs;
 using Mop.Core.Repair;
+using Mop.Core.Startup;
+using Mop.Platform.Windows.Programs;
+using Mop.Platform.Windows.Startup;
 using Mop.Core.Settings;
 using Mop.Platform.Windows;
 
@@ -15,6 +19,10 @@ internal static class Services
     public static IElevation Elevation { get; } = new WindowsElevation();
 
     public static IFileActions Files { get; } = new WindowsFileActions();
+
+    public static IAppInventory Apps { get; } = new WindowsAppInventory(Elevation, Files);
+
+    public static IStartupManager Startup { get; } = new WindowsStartupManager(Elevation);
 
     private static readonly Lazy<CleanupService> LazyCleanup = new(() => new CleanupService(new WindowsCleaningPlatform(), Elevation));
 
