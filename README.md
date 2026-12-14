@@ -1,4 +1,4 @@
-# PcUtility
+# MOP — Master of PC
 
 Windows, Linux ve macOS için açık kaynaklı, hızlı ve basit bir **bilgisayar temizleme ve onarım** aracı. Önce Windows (C# .NET 10 + Avalonia), ardından Linux ve macOS. Şu an tasarım aşamasında.
 

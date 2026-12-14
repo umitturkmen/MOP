@@ -1,6 +1,6 @@
-# PcUtility — Araştırma ve Karar Taslağı
+# MOP (Master of PC) — Araştırma ve Karar Taslağı
 
-Tarih: 2026-12-14 · Durum: **teknoloji kesinleşti**, isim ve dağıtım açık
+Tarih: 2026-12-14 · Durum: **teknoloji ve isim kesinleşti**, dağıtım açık
 
 İncelenen kaynak kodlar `research/` klasöründe (19 repo, sığ klon, hiçbiri çalıştırılmadı).
 Başlangıç noktası: klasördeki **BleachBit 6.0.6** (temizlik) ve **WinDirStat 2.9.3** (disk analizi).
@@ -145,12 +145,12 @@ Sadece disk tarama ve kopya dosya bulma ham hız istiyor. Bu işler de I/O'ya ba
 
 ### Proje yapısı (port düşünülerek, ama Windows için yazılarak)
 ```
-PcUtility.Core              net10.0          Modeller, CleanerML motoru, tarama hattı, kopya dosya bulucu,
+Mop.Core                    net10.0          Modeller, CleanerML motoru, tarama hattı, kopya dosya bulucu,
                                              rapor, ayarlar, servis arayüzleri (IAppInventory, IStartupManager...)
-PcUtility.Platform.Windows  net10.0-windows  WMI, registry, AppX, SFC/DISM, winget, BCU kodları, MFT tarama
-PcUtility.App               Avalonia         Görünümler + ViewModel'ler (sadece Core'daki arayüzleri bilir)
-PcUtility.Elevated          net10.0-windows  Yönetici yetkisiyle çalışan yardımcı süreç (UAC)
-PcUtility.Tests             xUnit
+Mop.Platform.Windows        net10.0-windows  WMI, registry, AppX, SFC/DISM, winget, BCU kodları, MFT tarama
+Mop.App                     Avalonia         Görünümler + ViewModel'ler (sadece Core'daki arayüzleri bilir)
+Mop.Elevated                net10.0-windows  Yönetici yetkisiyle çalışan yardımcı süreç (UAC)
+Mop.Tests                   xUnit
 ```
 - **Tek kural:** Windows'a özgü kod sadece `Platform.Windows` projesinde durur.
 - **Bunu derleyici denetler:** `Core` düz `net10.0` hedefliyor ve CA1416 uyarısı (platforma özgü API kullanımı) hata olarak ayarlı.
@@ -158,7 +158,7 @@ PcUtility.Tests             xUnit
 
 ### Port planı (Windows sürümü oturduktan sonra)
 1. **Linux:**
-   - Mevcut arayüzleri uygulayan yeni bir `PcUtility.Platform.Linux` projesi yazılır:
+   - Mevcut arayüzleri uygulayan yeni bir `Mop.Platform.Linux` projesi yazılır:
      - BleachBit'in Linux temizleyicileri
      - apt/dnf/pacman/flatpak/snap
      - systemd ve autostart
@@ -166,7 +166,7 @@ PcUtility.Tests             xUnit
    - Windows'a özgü modüller (SFC/DISM, AppX) bu platformda gizlenir.
    - Çıktı: AppImage, .deb, .rpm.
 2. **macOS:**
-   - `PcUtility.Platform.MacOS` projesi yazılır: Homebrew, .app kaldırma, launchd, Library/Caches temizliği.
+   - `Mop.Platform.MacOS` projesi yazılır: Homebrew, .app kaldırma, launchd, Library/Caches temizliği.
    - Çıktı: imzalı ve notarize edilmiş .dmg.
 3. **Değişmeden kalanlar:** Core (temizlik motoru, disk analizi, kopya dosya), arayüz ve ViewModel'ler, çeviriler.
 
@@ -358,11 +358,24 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 | Hedef sistem | Önce Windows 10 (1607+) ve 11 (x64, x86, ARM64). Linux ve macOS sonra port olarak | ✅ |
 | Teknoloji | C# .NET 10 + Avalonia 12 (MVVM). Rust yok, gerekirse sadece yan süreç. Şablon olarak UniGetUI yapısı | ✅ |
 | v0.1 kapsamı | Temizlik + Ana sayfa, Onarım, Disk Analizi, Programlar + Başlangıç. Ek fikirler (J) sonraya | ✅ |
-| Kaynak kontrol | Git + GitHub (private), `main` dalı | ✅ |
+| Kaynak kontrol | Git + GitHub (`umitturkmen/MOP`, private), `main` dalı | ✅ |
+| İsim | MOP — Master of PC (CLI: `mop`) | ✅ |
 
-## 8. Program adı (tartışılıyor)
+## 8. Program adı ✅ MOP — Master of PC
 
-İlk turda Türkçe isimler önerildi (Usta, Arı, Kâhya, Onar…). Daha geniş kitleye ulaşmak için **İngilizce isimde karar kılındı.**
+- **Adı:** MOP, açılımı **Master of PC** ("bilgisayarın ustası").
+- **Neden:** "Mop" İngilizcede paspas demek. Yani isim hem temizliği (paspas) hem tamiri (usta) aynı anda anlatıyor. İlk turdaki Türkçe favori "Usta" ile de bağı var.
+- **Kullanım:**
+  - Ürün adı: `MOP`
+  - Komut satırı: `mop clean`, `mop repair`
+  - .NET isim alanı: `Mop.*`
+  - GitHub reposu: `umitturkmen/MOP`
+- **Çakışma:** GitHub'da `mop` adlı bir CLI aracı var (borsa takipçisi, 2.2k ⭐, Linux/macOS). Windows'ta sorun çıkarmaz. Port aşamasında Linux ve macOS'ta komut adı çakışırsa yedek olarak `mopc` kullanılacak.
+- **Kalan kontroller:** winget, NuGet, alan adı ve marka uygunluğu ilk yayından önce yapılacak.
+
+<details><summary>Değerlendirilen diğer isimler</summary>
+
+İlk turda Türkçe isimler önerildi (Usta, Arı, Kâhya, Onar…). Sonra İngilizce bir isimde karar kılındı.
 
 | # | İsim | Anlamı / gerekçe | GitHub'da çakışma |
 |---|---|---|---|
@@ -387,7 +400,7 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 - Sparkle: macOS güncelleme kütüphanesi.
 - TuneUp: eski bir ticari ürün.
 
-**Öneri: Spruce.** Yedek seçenekler Kempt ve Broom. İsim seçildiğinde winget, NuGet, alan adı ve marka uygunluğu ayrıca kontrol edilecek.
+</details>
 
 ## 9. Hâlâ açık sorular
 1. Dağıtım: tek portable EXE mi, kurulum paketi mi, ikisi birden mi? İmzalama (SignPath ücretsiz OSS imzası) düşünülüyor mu?
