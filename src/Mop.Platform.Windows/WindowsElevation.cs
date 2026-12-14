@@ -15,7 +15,7 @@ public sealed class WindowsElevation : IElevation
 
     public bool IsElevated => WindowsSystemInfo.IsElevated();
 
-    public async Task<int> RunElevatedAsync(string command, CancellationToken cancellationToken = default)
+    public async Task<int> RunElevatedAsync(string command, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
     {
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Process path is unknown.");
         var startInfo = new ProcessStartInfo(exe)
@@ -26,6 +26,8 @@ public sealed class WindowsElevation : IElevation
         };
         startInfo.ArgumentList.Add(ElevatedCommand.Switch);
         startInfo.ArgumentList.Add(command);
+        foreach (var argument in arguments)
+            startInfo.ArgumentList.Add(argument);
 
         Log.Info($"Requesting elevation for '{command}'.");
         try

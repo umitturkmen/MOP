@@ -35,6 +35,10 @@ public static class Loc
 
     public static string T(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, T(key), args);
 
+    /// <summary>Anahtarın bu dilde (ya da İngilizcede) karşılığı varsa döndürür; yoksa null.</summary>
+    public static string? TryT(string key) =>
+        _current.TryGetValue(key, out var text) || Load(Fallback).TryGetValue(key, out text) ? text : null;
+
     /// <summary>Bir dildeki tüm anahtarlar (testler için).</summary>
     public static IReadOnlyCollection<string> Keys(string language) => Load(language).Keys;
 

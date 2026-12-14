@@ -68,7 +68,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         ElevationStatus = Loc.T("settings.admin.running");
         try
         {
-            var code = await _elevation.RunElevatedAsync(ElevatedCommand.SelfTest);
+            var code = await _elevation.RunElevatedAsync(ElevatedCommand.SelfTest, []);
             ElevationStatus = code == ElevatedCommand.Ok ? Loc.T("settings.admin.ok") : Loc.T("settings.admin.failed", code);
         }
         catch (OperationCanceledException)

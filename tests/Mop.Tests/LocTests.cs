@@ -2,6 +2,7 @@ using Mop.Core.Localization;
 
 namespace Mop.Tests;
 
+[Collection(nameof(LanguageState))]
 public class LocTests
 {
     [Fact]

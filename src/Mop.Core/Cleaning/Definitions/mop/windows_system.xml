@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MOP — Windows sistem temizleyicisi (GPL-3.0-or-later).
+  Yollar BleachBit'in Windows "System" temizleyicisi, Sophia Script'in temizlik görevleri ve
+  optimizerDuck/WindowsCleaner'ın disk temizliği listelerinden derlendi.
+  MOP ek nitelikleri: category, risk, admin, olderthan (gün).
+  C:\Windows altındaki yollar otomatik olarak "yönetici gerekir" sayılır.
+-->
+<cleaner id="mop_windows" os="windows" category="system">
+  <label>Windows</label>
+  <description>Temporary files, update leftovers and error reports</description>
+
+  <option id="tmp">
+    <label>Temporary files</label>
+    <description>Your temporary files older than one day</description>
+    <action command="delete" search="walk.all" path="%Temp%" olderthan="1" nwholeregex="\\Temp\\Low$"/>
+  </option>
+
+  <option id="windows_tmp">
+    <label>Windows temporary files</label>
+    <description>System temporary files older than one day</description>
+    <action command="delete" search="walk.all" path="%WinDir%\Temp" olderthan="1"/>
+  </option>
+
+  <option id="updates">
+    <label>Windows Update downloads</label>
+    <description>Update files that were already installed</description>
+    <action command="delete" search="walk.all" path="%WinDir%\SoftwareDistribution\Download"/>
+  </option>
+
+  <option id="delivery_optimization">
+    <label>Delivery Optimization cache</label>
+    <description>Update pieces kept to share with other PCs</description>
+    <action command="delete" search="walk.all" path="%WinDir%\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache"/>
+  </option>
+
+  <option id="error_reports">
+    <label>Error reports</label>
+    <description>Crash reports and dumps of your programs</description>
+    <action command="delete" search="walk.all" path="%LocalAppData%\Microsoft\Windows\WER\ReportArchive"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\Microsoft\Windows\WER\ReportQueue"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\CrashDumps"/>
+  </option>
+
+  <option id="system_error_reports" risk="caution">
+    <label>System error reports and memory dumps</label>
+    <description>Needed if you want to find out why Windows crashed</description>
+    <action command="delete" search="walk.all" path="%ProgramData%\Microsoft\Windows\WER\ReportArchive"/>
+    <action command="delete" search="walk.all" path="%ProgramData%\Microsoft\Windows\WER\ReportQueue"/>
+    <action command="delete" search="walk.all" path="%ProgramData%\Microsoft\Windows\WER\Temp"/>
+    <action command="delete" search="walk.files" path="%WinDir%\Minidump"/>
+    <action command="delete" search="file" path="%WinDir%\MEMORY.DMP"/>
+    <action command="delete" search="glob" path="%WinDir%\LiveKernelReports\*.dmp"/>
+  </option>
+
+  <option id="logs">
+    <label>Windows logs</label>
+    <description>Setup and update logs older than a week</description>
+    <action command="delete" search="glob" path="%WinDir%\*.log" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Debug\*.log" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Logs\CBS\*.log" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Logs\CBS\*.cab" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Logs\DISM\*.log" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Logs\MoSetup\*.log" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Logs\WindowsUpdate\*.etl" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Logs\SIH\*.etl" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Logs\waasmedic\*.etl" olderthan="7"/>
+    <action command="delete" search="glob" path="%WinDir%\Panther\*.log" olderthan="7"/>
+  </option>
+
+  <option id="setup_leftovers" risk="caution">
+    <label>Windows setup leftovers</label>
+    <description>Files left behind by feature updates and system resets</description>
+    <action command="delete" search="walk.all" path="%SystemDrive%\$WinREAgent"/>
+    <action command="delete" search="walk.all" path="%SystemDrive%\$Windows.~WS"/>
+    <action command="delete" search="walk.all" path="%SystemDrive%\$GetCurrent"/>
+    <action command="delete" search="walk.all" path="%SystemDrive%\$SysReset"/>
+  </option>
+
+  <option id="thumbnails">
+    <label>Thumbnail cache</label>
+    <description>Picture previews in File Explorer; Windows recreates them</description>
+    <action command="delete" search="glob" path="%LocalAppData%\Microsoft\Windows\Explorer\thumbcache_*.db"/>
+  </option>
+
+  <option id="shader_cache" risk="caution">
+    <label>Graphics shader cache</label>
+    <description>Games may stutter briefly the first time while it is rebuilt</description>
+    <action command="delete" search="walk.all" path="%LocalAppData%\D3DSCache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\NVIDIA\DXCache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\NVIDIA\GLCache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\AMD\DxCache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\AMD\DxcCache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\AMD\GLCache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\Intel\ShaderCache"/>
+  </option>
+
+  <option id="recycle_bin" risk="caution">
+    <label>Recycle Bin</label>
+    <description>Files you deleted earlier; they cannot be restored afterwards</description>
+    <action command="mop.recyclebin"/>
+  </option>
+</cleaner>

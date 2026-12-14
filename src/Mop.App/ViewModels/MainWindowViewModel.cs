@@ -7,14 +7,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
 {
     public MainWindowViewModel(string? startPage)
     {
-        var home = new HomeViewModel(Services.SystemInfo, page => CurrentPage = page);
-        ModulePlaceholderViewModel[] modules =
+        var cleanup = new CleanupViewModel(Services.Cleanup);
+        var home = new HomeViewModel(Services.SystemInfo, cleanup, page => CurrentPage = page);
+        PageViewModel[] modules =
         [
-            new("cleanup", "\uE74D", "v0.1.1"),
-            new("repair", "\uE90F", "v0.1.2"),
-            new("disk", "\uEDA2", "v0.1.3"),
-            new("programs", "\uE71D", "v0.1.4"),
-            new("startup", "\uE7E8", "v0.1.4"),
+            cleanup,
+            new ModulePlaceholderViewModel("repair", "\uE90F", "v0.1.2"),
+            new ModulePlaceholderViewModel("disk", "\uEDA2", "v0.1.3"),
+            new ModulePlaceholderViewModel("programs", "\uE71D", "v0.1.4"),
+            new ModulePlaceholderViewModel("startup", "\uE7E8", "v0.1.4"),
         ];
         home.Modules = modules;
 

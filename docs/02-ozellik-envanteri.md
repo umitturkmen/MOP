@@ -1,0 +1,182 @@
+# MOP — Özellik envanteri
+
+İncelenen 19 projedeki özelliklerin MOP'taki karşılığı. Amaç: hepsinin en iyisini tek programda toplamak ve neyin bittiğini, neyin sırada olduğunu tek yerden izlemek.
+
+**Durum işaretleri**
+
+| İşaret | Anlamı |
+|---|---|
+| ✅ | Yapıldı |
+| 🔨 | Şu an yapılıyor |
+| 🔜 | v0.1 içinde |
+| 📅 | Sonraki bir sürümde (sürüm belirtilmiş) |
+| ⛔ | Bilinçli olarak yok (gerekçesiyle) |
+
+Kaynak kısaltmaları:
+
+| Kısaltma | Proje |
+|---|---|
+| BB | BleachBit |
+| W2 | Winapp2 |
+| WDS | WinDirStat |
+| CZ | czkawka |
+| BCU | Bulk Crap Uninstaller |
+| UGU | UniGetUI |
+| CTT | ChrisTitusTech/winutil |
+| W11D | Win11Debloat |
+| SOP | Sophia Script / SophiApp |
+| PS | privacy.sexy |
+| OPT | optimizer |
+| ODK | optimizerDuck |
+| WH | Winhance (sadece fikir, kodu kullanılamaz) |
+| BN | Bloatynosy |
+| TRON | Tron |
+| RBT | RepairBadTweaks |
+| LHM | LibreHardwareMonitor |
+| CDI | CrystalDiskInfo |
+| WC | WindowsCleaner (sadece fikir, kodu kullanılamaz) |
+
+---
+
+## Temel altyapı
+| Özellik | Kaynak | Durum |
+|---|---|---|
+| Türkçe + İngilizce arayüz, açık/koyu tema | OPT, UGU | ✅ v0.1.0 |
+| Arayüz normal kullanıcı, yetkili işler ayrı süreçte (UAC) | UGU | ✅ v0.1.0 |
+| Günlük log dosyaları | Hepsi | ✅ v0.1.0 |
+| İşlem raporu (ne yapıldı, ne atlandı, ne yeniden başlatma istiyor) | BN, TRON | ✅ v0.1.1 (temizlik raporu) |
+| Geri yükleme noktası oluşturma | CTT, ODK, TRON, W11D | 🔜 v0.1.2 |
+| Komut satırı (`mop clean`, `mop repair`) ve sessiz çalıştırma | BB, OPT, W11D, TRON | 📅 v0.3 |
+| Profil/ön ayar dosyası ile çalıştırma (Minimal/Standart/Gelişmiş) | CTT, OPT, W11D | 📅 v0.2 |
+| Otomatik güncelleme kontrolü (isteğe bağlı) | OPT, UGU | 📅 v0.3 |
+| Taşınabilir (portable) mod | BB, UGU, WDS | 📅 v0.3 |
+
+## Temizlik
+| Özellik | Kaynak | Durum |
+|---|---|---|
+| CleanerML motoru (dosya silme: file, glob, walk.all, walk.files, walk.top; regex filtreleri) | BB | ✅ v0.1.1 |
+| BleachBit'in Windows temizleyicileri (62 uygulama) | BB | ✅ v0.1.1 |
+| Registry değeri/anahtarı silen temizleyiciler (winreg) | BB | ✅ v0.1.1 |
+| Silmeden önce önizleme (dosya sayısı, boyut) | BB, ODK | ✅ v0.1.1 |
+| Sistem: kullanıcı ve Windows Temp, Windows Update indirmeleri, Delivery Optimization, hata raporları (WER), crash dump, Windows logları, kurulum artıkları, küçük resim ve gölgelendirici önbelleği, Geri Dönüşüm Kutusu | BB, ODK, OPT, SOP, TRON, WC | ✅ v0.1.1 |
+| Geliştirici önbellekleri: npm, pnpm, yarn, NuGet, pip, Gradle, Maven, Cargo, Go, Dart/Flutter, Composer, node-gyp, Electron | BB, WC | ✅ v0.1.1 |
+| Çalışan uygulama uyarısı (ör. Chrome açıkken) | BB | ✅ v0.1.1 |
+| Bağlantıları (junction/symlink) asla takip etmeme, kritik klasör koruması | BB | ✅ v0.1.1 |
+| Tarayıcı geçmişi/çerez/otomatik doldurma (SQLite içinden satır silme) | BB | 📅 v0.1.5 |
+| "Giriş yaptığım siteleri koru" çerez beyaz listesi | BB, TRON | 📅 v0.1.5 |
+| SQLite veritabanı küçültme (vacuum) | BB | 📅 v0.1.5 |
+| JSON/INI içinden kayıt silme | BB | ✅ v0.1.1 |
+| Winapp2.ini desteği (4.000+ uygulama, isteğe bağlı indirme) | W2, BB, WC | 📅 v0.2 |
+| Bileşen deposu temizliği (`DISM /StartComponentCleanup`) | CTT, TRON, SOP | 🔜 v0.1.2 |
+| Windows.old ve eski kurulum dosyaları | ODK, SOP | 🔜 v0.1.2 |
+| Hariç tutma listesi (bu klasöre dokunma) | BB | 📅 v0.2 |
+| Güvenli silme (shred) ve boş alanı silme | BB | 📅 v0.3 |
+| Zamanlanmış otomatik temizlik | SOP, WC, OPT | 📅 v0.3 |
+| Sürücü deposu (DriverStore) eski paket temizliği | DriverStoreExplorer fikri | 📅 v0.4 |
+| Hazırda bekletme dosyası, Reserved Storage, CompactOS | CTT, ODK | 📅 v0.4 |
+| Programı başka diske taşıma (junction) | WC (fikir) | 📅 v0.4 |
+| Pano ve DNS önbelleği temizliği | BB, OPT | 🔜 v0.1.2 |
+
+## Onarım
+| Özellik | Kaynak | Durum |
+|---|---|---|
+| DISM RestoreHealth + SFC, canlı çıktı | CTT, TRON | 🔜 v0.1.2 |
+| chkdsk taraması / açılışa zamanlama | TRON | 🔜 v0.1.2 |
+| Windows Update sıfırlama | CTT | 🔜 v0.1.2 |
+| Ağ sıfırlama (winsock, TCP/IP, DNS, proxy) | CTT, TRON, OPT | 🔜 v0.1.2 |
+| Microsoft Store ve winget onarımı | CTT | 🔜 v0.1.2 |
+| WMI deposu doğrulama/onarım | TRON | 🔜 v0.1.2 |
+| Simge/küçük resim/font önbelleğini yeniden oluşturma | (genel) | 🔜 v0.1.2 |
+| Yazdırma kuyruğu sıfırlama | (genel) | 🔜 v0.1.2 |
+| Bozuk tweak onarımı (bcdedit, HPET, timer, Spectre, SvcHostSplit, Win32PrioritySeparation, SysMain, WER, MMCSS…) | RBT | 🔜 v0.1.2 |
+| Defender hızlı tarama ve imza güncelleme | TRON | 🔜 v0.1.2 |
+| Sayfa dosyası ve güç planını varsayılana döndürme | TRON | 🔜 v0.1.2 |
+| .NET önbelleğini yeniden derleme (ngen) | TRON | 📅 v0.4 |
+| Dosya ilişkilendirme onarımı (.exe, .lnk, .bat) | TRON | 📅 v0.4 |
+| "Neden çöktü?" mavi ekran/olay günlüğü analizi | (ek fikir) | 📅 v0.4 |
+| Sorun çözme sihirbazları (internet yok, ses yok…) | (ek fikir) | 📅 v0.4 |
+| Destek paketi (sistem özeti + loglar zip) | TRON | 📅 v0.4 |
+
+## Disk analizi
+| Özellik | Kaynak | Durum |
+|---|---|---|
+| NTFS MFT ile hızlı tarama, birden çok sürücü | WDS | 🔜 v0.1.3 |
+| Treemap, klasör ağacı, dosya türü dağılımı | WDS | 🔜 v0.1.3 |
+| En büyük dosyalar/klasörler | WDS, CZ | 🔜 v0.1.3 |
+| Kopya dosyalar (boyut → kısmi hash → tam hash), hardlink'e çevirme | CZ, WDS | 🔜 v0.1.3 |
+| Boş klasörler, boş dosyalar, kırık linkler | CZ | 🔜 v0.1.3 |
+| Geçici dosyalar (desen ile) | CZ | 🔜 v0.1.3 |
+| Arama/filtre (ad, boyut, tür, sahibi, regex) | WDS | 📅 v0.2 |
+| Taramayı kaydet/yükle (CSV/JSON) | WDS | 📅 v0.2 |
+| NTFS sıkıştırma | WDS | 📅 v0.4 |
+| Benzer resim/video, aynı müzik | CZ | 📅 v0.4 (czkawka CLI yan süreç) |
+| Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme | CZ | 📅 v0.4 |
+| Silinmiş dosya kurtarma | WDS | 📅 v0.5 |
+| Bulut depolama analizi, izin raporu | WDS | ⛔ ev kullanıcısı için gereksiz |
+
+## Programlar
+| Özellik | Kaynak | Durum |
+|---|---|---|
+| Win32, Store (AppX), winget, Steam programlarını tek listede gösterme | BCU, UGU | 🔜 v0.1.4 |
+| Toplu ve sessiz kaldırma | BCU | 🔜 v0.1.4 |
+| Kaldırma sonrası artık tarama (klasör, registry, başlangıç, servis) | BCU | 🔜 v0.1.4 |
+| "Muhtemel bloatware" etiketi | BCU, TRON | 🔜 v0.1.4 |
+| winget ile güncellemeler, "hepsini güncelle" | UGU, CTT | 🔜 v0.1.4 |
+| Önceden yüklü uygulamaları (AppX) kaldırma | W11D, CTT, SOP, BN | 📅 v0.2 |
+| Küratörlü uygulama kataloğu ile toplu kurulum | CTT (241 uygulama), OPT, WH | 📅 v0.2 |
+| Scoop, Chocolatey, pip, npm gibi diğer paket yöneticileri | UGU | 📅 v0.3 |
+| Windows isteğe bağlı özellikleri (WSL, Sandbox, Hyper-V, .NET 3.5) | CTT, W11D, WH | 📅 v0.2 |
+| OneDrive ve Edge kaldırma | CTT, W11D, SOP | 📅 v0.2 |
+
+## Başlangıç ve arka plan
+| Özellik | Kaynak | Durum |
+|---|---|---|
+| Başlangıç programları (Run, Startup klasörü) aç/kapat, konumu aç | OPT, ODK | 🔜 v0.1.4 |
+| Zamanlanmış görevler: çalıştır, durdur, aç/kapat, sil | ODK | 🔜 v0.1.4 |
+| Servisler: hazır güvenli profiller, geri alınabilir | CTT, OPT | 📅 v0.2 |
+| Sağ tık menüsü yöneticisi | ContextMenuManager fikri, OPT | 📅 v0.4 |
+| Çalıştır komutlarına özel komut ekleme, masaüstü menüsüne öğe ekleme | OPT | 📅 v0.4 |
+
+## Gizlilik ve sadeleştirme (tweak'ler)
+Tek bir tweak veritabanı. Her tweak'te şunlar bulunur: kontrol, uygula ve geri al adımları; risk seviyesi; OS filtresi; yeniden başlatma gereği. Format Bloatynosy'nin veri yaklaşımını, içerik W11D, CTT, SOP, PS ve ODK'nin listelerini temel alır.
+
+| Özellik grubu | Kaynak | Durum |
+|---|---|---|
+| Telemetri, tanılama verisi, etkinlik geçmişi, reklam kimliği, konum | W11D, CTT, SOP, PS, OPT, ODK | 📅 v0.2 |
+| İpuçları, öneriler, kilit ekranı ve Ayarlar reklamları, Spotlight | W11D, CTT, SOP | 📅 v0.2 |
+| Copilot, Recall, Click to Do, AI servisi; Edge/Chrome/Paint/Notepad AI | W11D, CTT, ODK | 📅 v0.2 |
+| Bing araması, Store önerileri, web araması | W11D, CTT, ODK | 📅 v0.2 |
+| Windows Update davranışı (erteleme, otomatik yeniden başlatma, sürücü güncellemesi, Delivery Optimization) | W11D, CTT, OPT | 📅 v0.2 |
+| Görev çubuğu, Başlat menüsü, Gezgin ayarları (hizalama, widget, eski sağ tık menüsü, uzantıları göster…) | W11D, CTT, ODK, SOP, WH | 📅 v0.2 |
+| Oyun ayarları (Game Mode, Game Bar, HAGS, MPO, fare ivmesi) | ODK, CTT, W11D | 📅 v0.2 |
+| Güç ayarları (hızlı başlatma, hazırda bekletme, USB askıya alma, güç planları) | ODK, CTT, W11D | 📅 v0.2 |
+| Office, NVIDIA, Edge, Brave telemetri/şişkinlik | OPT, TRON, CTT, W11D | 📅 v0.2 |
+| Üretici uygulamalarının otomatik kurulumunu engelleme (Razer, Logitech, Armoury…) | W11D, CTT | 📅 v0.2 |
+| hosts ile telemetri engelleme (geri alınabilir) | WindowsSpyBlocker fikri, OPT | 📅 v0.3 |
+| DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | 📅 v0.3 |
+| UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | 📅 v0.2 |
+| Kullanıcı klasörlerinin yerini değiştirme, varsayılan uygulama atama | SOP | 📅 v0.4 |
+| autounattend.xml oluşturucu | WH (fikir) | 📅 v0.5 |
+
+## Donanım ve sağlık
+| Özellik | Kaynak | Durum |
+|---|---|---|
+| Sistem özeti (CPU, RAM, GPU, anakart, diskler, OS) | ODK, OPT | 📅 v0.3 |
+| Sıcaklık, fan, voltaj (canlı) | LHM | 📅 v0.3 |
+| Disk SMART sağlık puanı, SSD ömrü | CDI, LHM | 📅 v0.3 |
+| Batarya raporu (kapasite kaybı) | (genel) | 📅 v0.3 |
+| Disk etkinliği izleme, dosya kilidini bulma ("kim kullanıyor") | OPT | 📅 v0.4 |
+| Ping/gecikme ölçümü | OPT | 📅 v0.4 |
+| hosts dosyası düzenleyici, sistem PATH düzenleyici | OPT | 📅 v0.4 |
+| Windows 11 uyumluluk kontrolü | WhyNotWin11 fikri | 📅 v0.4 |
+
+## Bilinçli olarak eklenmeyenler
+| Özellik | Kaynak | Neden yok |
+|---|---|---|
+| Kayıt defteri temizleyici | OPT ("Fix registry") | Performansa ölçülebilir etkisi yok, bozma riski yüksek |
+| RAM temizleyici | memreduct | Windows belleği kendisi yönetir; boşaltmak sistemi yavaşlatır |
+| HPET kapatma, Spectre korumasını kapatma, timer resolution, SvcHostSplit gibi "hızlandırma" tweak'leri | OPT, çeşitli | Zararlı veya etkisiz. MOP bunları onarır (RBT) |
+| Windows Defender'ı tamamen kaldırma | windows-defender-remover | Güvenlik açığı yaratır |
+| Üçüncü parti antivirüsleri paketleme (MBAM, KVRT) | TRON | Lisans ve güncellik sorunu; Windows Defender kullanılır |
+| SHODAN'da IP arama | OPT | Programın amacı dışında |
+| Sürücü güncelleyici | (genel) | Yanlış sürücü kurma riski |

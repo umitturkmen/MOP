@@ -46,14 +46,7 @@
       </DockPanel>
     </Border>
 
-    <!-- Seçili sayfa: sola hizalı, okunabilir genişlikte tek sütun. -->
-    <ScrollViewer Grid.Column="1">
-      <Grid Margin="56,44,56,48">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" MaxWidth="760" />
-        </Grid.ColumnDefinitions>
-        <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" />
-      </Grid>
-    </ScrollViewer>
+    <!-- Seçili sayfa: her sayfa kendi kaydırmasını yönetir (Temizlik'te eylem çubuğu sabit kalır). -->
+    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
   </Grid>
 </Window>

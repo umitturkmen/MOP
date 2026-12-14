@@ -1,5 +1,6 @@
 using Mop.Core;
 using Mop.Core.Abstractions;
+using Mop.Core.Cleaning;
 using Mop.Core.Settings;
 using Mop.Platform.Windows;
 
@@ -11,6 +12,11 @@ internal static class Services
     public static ISystemInfo SystemInfo { get; } = new WindowsSystemInfo();
 
     public static IElevation Elevation { get; } = new WindowsElevation();
+
+    private static readonly Lazy<CleanupService> LazyCleanup = new(() => new CleanupService(new WindowsCleaningPlatform(), Elevation));
+
+    /// <summary>Temizlik motoru; tanımlar ilk kullanımda yüklenir.</summary>
+    public static CleanupService Cleanup => LazyCleanup.Value;
 
     public static AppSettings Settings { get; } = AppSettings.Load(AppPaths.SettingsFile);
 

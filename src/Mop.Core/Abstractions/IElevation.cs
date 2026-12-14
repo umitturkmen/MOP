@@ -10,7 +10,7 @@ public interface IElevation
 
     /// <summary>Komutu yetkili süreçte çalıştırır ve çıkış kodunu döndürür.</summary>
     /// <exception cref="OperationCanceledException">Kullanıcı yetki istemini reddetti.</exception>
-    Task<int> RunElevatedAsync(string command, CancellationToken cancellationToken = default);
+    Task<int> RunElevatedAsync(string command, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Yetkili süreçte çalışabilen komutlar ve çıkış kodları.</summary>

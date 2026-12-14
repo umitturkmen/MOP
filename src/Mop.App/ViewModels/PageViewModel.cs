@@ -13,4 +13,10 @@ public abstract class PageViewModel(string key, string icon) : ObservableObject
     public string Icon { get; } = icon;
 
     public string Title { get; } = Loc.T($"nav.{key}");
+
+    /// <summary>Ana sayfadaki modül listesinde görünen tek satırlık açıklama.</summary>
+    public string Description { get; } = Loc.TryT($"{key}.desc") ?? "";
+
+    /// <summary>Ana sayfadaki modül listesinde sağda görünen durum (ör. "v0.1.2 ile geliyor").</summary>
+    public virtual string? StatusText => null;
 }

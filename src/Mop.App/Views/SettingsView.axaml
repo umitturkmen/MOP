@@ -11,63 +11,70 @@
     </Style>
   </UserControl.Styles>
 
-  <StackPanel Spacing="32">
-    <TextBlock Classes="title" Text="{l:T settings.title}" />
+  <ScrollViewer>
+    <Grid Classes="page">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="760" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="32">
+          <TextBlock Classes="title" Text="{l:T settings.title}" />
 
-    <StackPanel Spacing="10">
-      <TextBlock Classes="section" Text="{l:T settings.appearance}" />
-      <Border Classes="group">
-        <StackPanel>
-          <Grid Classes="setting" ColumnDefinitions="*,240">
-            <TextBlock Text="{l:T settings.language}" VerticalAlignment="Center" />
-            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
-          </Grid>
-          <Border Classes="rule" />
-          <Grid Classes="setting" ColumnDefinitions="*,240">
-            <TextBlock Text="{l:T settings.theme}" VerticalAlignment="Center" />
-            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
-          </Grid>
-        </StackPanel>
-      </Border>
-    </StackPanel>
-
-    <StackPanel Spacing="10">
-      <TextBlock Classes="section" Text="{l:T settings.admin.title}" />
-      <Border Classes="group">
-        <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
-          <StackPanel Spacing="6" VerticalAlignment="Center">
-            <TextBlock Classes="muted" Text="{l:T settings.admin.desc}" />
-            <TextBlock Text="{Binding ElevationStatus}" FontWeight="Medium"
-                       IsVisible="{Binding ElevationStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{l:T settings.appearance}" />
+            <Border Classes="group">
+              <StackPanel>
+                <Grid Classes="setting" ColumnDefinitions="*,240">
+                  <TextBlock Text="{l:T settings.language}" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+                </Grid>
+                <Border Classes="rule" />
+                <Grid Classes="setting" ColumnDefinitions="*,240">
+                  <TextBlock Text="{l:T settings.theme}" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+                </Grid>
+              </StackPanel>
+            </Border>
           </StackPanel>
-          <Button Grid.Column="1" Content="{l:T settings.admin.test}" Command="{Binding TestElevationCommand}"
-                  VerticalAlignment="Center" />
-        </Grid>
-      </Border>
-    </StackPanel>
 
-    <StackPanel Spacing="10">
-      <TextBlock Classes="section" Text="{l:T settings.about}" />
-      <Border Classes="group">
-        <StackPanel>
-          <Grid Classes="setting" ColumnDefinitions="*,Auto">
-            <TextBlock Text="{l:T settings.version}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Version}" VerticalAlignment="Center" />
-          </Grid>
-          <Border Classes="rule" />
-          <Grid Classes="setting" ColumnDefinitions="*,Auto">
-            <TextBlock Text="{l:T settings.license}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Classes="muted" Text="{l:T settings.license.value}" VerticalAlignment="Center" />
-          </Grid>
-          <Border Classes="rule" />
-          <Grid Classes="setting" ColumnDefinitions="*,Auto">
-            <TextBlock Text="{l:T settings.logs}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="{l:T settings.logs.open}" Command="{Binding OpenLogsCommand}" />
-          </Grid>
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{l:T settings.admin.title}" />
+            <Border Classes="group">
+              <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                <StackPanel Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Classes="muted" Text="{l:T settings.admin.desc}" />
+                  <TextBlock Text="{Binding ElevationStatus}" FontWeight="Medium"
+                             IsVisible="{Binding ElevationStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{l:T settings.admin.test}" Command="{Binding TestElevationCommand}"
+                        VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{l:T settings.about}" />
+            <Border Classes="group">
+              <StackPanel>
+                <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:T settings.version}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Version}" VerticalAlignment="Center" />
+                </Grid>
+                <Border Classes="rule" />
+                <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:T settings.license}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{l:T settings.license.value}" VerticalAlignment="Center" />
+                </Grid>
+                <Border Classes="rule" />
+                <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{l:T settings.logs}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="{l:T settings.logs.open}" Command="{Binding OpenLogsCommand}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
         </StackPanel>
-      </Border>
-    </StackPanel>
-  </StackPanel>
+    </Grid>
+  </ScrollViewer>
 </UserControl>

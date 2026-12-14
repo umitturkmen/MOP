@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MOP — geliştirici önbellekleri (GPL-3.0-or-later).
+  "safe": araç ihtiyaç duyduğunda kendiliğinden yeniden indirir, projeleri bozmaz.
+  "caution": paket deposudur; sonraki derlemede her şey yeniden indirilir.
+-->
+<cleaner id="mop_dev" os="windows" category="developer">
+  <label>Developer tools</label>
+  <description>Package manager and build caches</description>
+
+  <option id="npm">
+    <label>npm cache</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\npm-cache"/>
+  </option>
+  <option id="yarn">
+    <label>Yarn cache</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\Yarn\Cache"/>
+  </option>
+  <option id="pnpm" risk="caution">
+    <label>pnpm store</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\pnpm-cache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\pnpm\store"/>
+  </option>
+  <option id="nuget_http">
+    <label>NuGet download cache</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\NuGet\v3-cache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\NuGet\plugins-cache"/>
+    <action command="delete" search="walk.all" path="%Temp%\NuGetScratch"/>
+  </option>
+  <option id="nuget_packages" risk="caution">
+    <label>NuGet packages</label>
+    <action command="delete" search="walk.all" path="~\.nuget\packages"/>
+  </option>
+  <option id="pip">
+    <label>pip cache</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\pip\cache"/>
+  </option>
+  <option id="gradle" risk="caution">
+    <label>Gradle caches</label>
+    <action command="delete" search="walk.all" path="~\.gradle\caches"/>
+  </option>
+  <option id="maven" risk="caution">
+    <label>Maven repository</label>
+    <action command="delete" search="walk.all" path="~\.m2\repository"/>
+  </option>
+  <option id="cargo">
+    <label>Cargo download cache</label>
+    <action command="delete" search="walk.all" path="~\.cargo\registry\cache"/>
+  </option>
+  <option id="go_build">
+    <label>Go build cache</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\go-build"/>
+  </option>
+  <option id="pub" risk="caution">
+    <label>Dart and Flutter packages</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\Pub\Cache"/>
+  </option>
+  <option id="composer">
+    <label>Composer cache</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\Composer"/>
+  </option>
+  <option id="node_gyp">
+    <label>node-gyp headers</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\node-gyp\Cache"/>
+  </option>
+  <option id="electron">
+    <label>Electron downloads</label>
+    <action command="delete" search="walk.all" path="%LocalAppData%\electron\Cache"/>
+    <action command="delete" search="walk.all" path="%LocalAppData%\electron-builder\Cache"/>
+  </option>
+</cleaner>

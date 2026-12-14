@@ -5,6 +5,9 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Mop.Tests" />
     <EmbeddedResource Include="Localization\Strings\*.json" LogicalName="Mop.Strings.%(Filename).json" />
+    <EmbeddedResource Include="Cleaning\Definitions\bleachbit\*.xml" LogicalName="Mop.Cleaners.bleachbit.%(Filename).xml" />
+    <EmbeddedResource Include="Cleaning\Definitions\mop\*.xml" LogicalName="Mop.Cleaners.mop.%(Filename).xml" />
   </ItemGroup>
 </Project>
