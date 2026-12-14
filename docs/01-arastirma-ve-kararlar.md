@@ -1,6 +1,6 @@
 # PcUtility — Araştırma ve Karar Taslağı
 
-Tarih: 2026-12-14 · Durum: **tartışma taslağı** (kararlar henüz kesin değil)
+Tarih: 2026-12-14 · Durum: **teknoloji kesinleşti**, isim ve dağıtım açık
 
 İncelenen kaynak kodlar `research/` klasöründe (19 repo, sığ klon, hiçbiri çalıştırılmadı).
 Başlangıç noktası: klasördeki **BleachBit 6.0.6** (temizlik) ve **WinDirStat 2.9.3** (disk analizi).
@@ -356,7 +356,7 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 | Lisans | GPL-3.0 | ✅ |
 | Arayüz dili | Türkçe + İngilizce, baştan | ✅ |
 | Hedef sistem | Önce Windows 10 (1607+) ve 11 (x64, x86, ARM64). Linux ve macOS sonra port olarak | ✅ |
-| Teknoloji | C# .NET 10 + Avalonia 12 (MVVM). Rust yok, gerekirse sadece yan süreç | 🟡 öneri, onay bekliyor |
+| Teknoloji | C# .NET 10 + Avalonia 12 (MVVM). Rust yok, gerekirse sadece yan süreç. Şablon olarak UniGetUI yapısı | ✅ |
 | v0.1 kapsamı | Temizlik + Ana sayfa, Onarım, Disk Analizi, Programlar + Başlangıç. Ek fikirler (J) sonraya | ✅ |
 | Kaynak kontrol | Git + GitHub (private), `main` dalı | ✅ |
 
