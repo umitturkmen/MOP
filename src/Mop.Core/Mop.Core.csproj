@@ -5,6 +5,9 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Mop.Tests" />
     <EmbeddedResource Include="Localization\Strings\*.json" LogicalName="Mop.Strings.%(Filename).json" />
     <EmbeddedResource Include="Cleaning\Definitions\bleachbit\*.xml" LogicalName="Mop.Cleaners.bleachbit.%(Filename).xml" />

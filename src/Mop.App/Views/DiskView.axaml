@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:c="using:Mop.App.Controls"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.DiskView"
+             x:DataType="vm:DiskViewModel">
+  <UserControl.Styles>
+    <Style Selector="ProgressBar.bar">
+      <Setter Property="Height" Value="6" />
+      <Setter Property="MinHeight" Value="6" />
+      <Setter Property="Minimum" Value="0" />
+      <Setter Property="Maximum" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.iconbutton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <!-- Sürücü seçimi ve tarama durumu -->
+    <StackPanel Grid.Row="0" Margin="56,44,56,0" Spacing="14">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <TextBlock Classes="lead" Text="{l:T disk.lead}" MaxWidth="600" HorizontalAlignment="Left" />
+
+      <ItemsControl ItemsSource="{Binding Drives}" IsEnabled="{Binding IsIdle}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DriveItem">
+            <Button Classes="row" Width="230" Margin="0,0,10,10" Padding="14,12"
+                    Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="1"
+                    Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).ScanCommand}"
+                    CommandParameter="{Binding Path}">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <ProgressBar Classes="bar" Value="{Binding UsedFraction}" />
+                <TextBlock Classes="muted small" Text="{Binding SpaceText}" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Content="{l:T disk.choosefolder}" Click="OnChooseFolder" IsEnabled="{Binding IsIdle}" />
+        <Button Content="{l:T disk.cancel}" Command="{Binding CancelScanCommand}" IsVisible="{Binding IsBusy}" />
+        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+      </StackPanel>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+    </StackPanel>
+
+    <!-- Sonuçlar -->
+    <TabControl Grid.Row="1" Margin="48,8,48,20" IsVisible="{Binding HasResult}">
+
+      <TabItem Header="{l:T disk.tab.folders}">
+        <Grid RowDefinitions="Auto,2*,Auto,3*" Margin="0,10,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+            <Button Classes="iconbutton" Command="{Binding GoUpCommand}" ToolTip.Tip="{l:T disk.up}">
+              <TextBlock Classes="icon" Text="&#xE74A;" />
+            </Button>
+            <TextBlock Text="{Binding CurrentPath}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="PathSegmentEllipsis" />
+          </StackPanel>
+          <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource MopHairline}" BorderThickness="1">
+            <c:TreemapControl x:Name="Treemap" Node="{Binding Current}" />
+          </Border>
+          <TextBlock Grid.Row="2" Classes="muted small" Text="{Binding HoverText}" Margin="2,6" TextTrimming="CharacterEllipsis" MinHeight="18" />
+          <ListBox Grid.Row="3" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" Background="Transparent"
+                   DoubleTapped="OnEntryDoubleTapped">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FolderEntry">
+                <Grid ColumnDefinitions="Auto,*,160,90,Auto" ColumnSpacing="12">
+                  <TextBlock Classes="icon" Text="{Binding Icon}" VerticalAlignment="Center" Foreground="{DynamicResource MopAccent}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <ProgressBar Grid.Column="2" Classes="bar" Value="{Binding Fraction}" />
+                  <TextBlock Grid.Column="3" Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="Medium" />
+                  <StackPanel Grid.Column="4" Orientation="Horizontal">
+                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.reveal}"
+                            Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RevealCommand}" CommandParameter="{Binding}">
+                      <TextBlock Classes="icon" Text="&#xE838;" />
+                    </Button>
+                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.recycle}"
+                            Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RecycleCommand}" CommandParameter="{Binding}">
+                      <TextBlock Classes="icon" Text="&#xE74D;" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="{l:T disk.tab.largest}">
+        <ListBox ItemsSource="{Binding LargestFiles}" Background="Transparent" Margin="0,10,0,0">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FolderEntry">
+              <Grid ColumnDefinitions="*,120,90,Auto" ColumnSpacing="12">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted small" Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                </StackPanel>
+                <ProgressBar Grid.Column="1" Classes="bar" Value="{Binding Fraction}" />
+                <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="Medium" />
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                  <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.reveal}"
+                          Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RevealCommand}" CommandParameter="{Binding}">
+                    <TextBlock Classes="icon" Text="&#xE838;" />
+                  </Button>
+                  <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.recycle}"
+                          Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RecycleCommand}" CommandParameter="{Binding}">
+                    <TextBlock Classes="icon" Text="&#xE74D;" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </TabItem>
+
+      <TabItem Header="{l:T disk.tab.types}">
+        <Grid ColumnDefinitions="*,220" ColumnSpacing="32" Margin="0,10,0,0">
+          <ListBox ItemsSource="{Binding Extensions}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ExtensionItem">
+                <Grid ColumnDefinitions="120,*,90,110" ColumnSpacing="12">
+                  <TextBlock Text="{Binding Extension}" FontWeight="Medium" VerticalAlignment="Center" />
+                  <ProgressBar Grid.Column="1" Classes="bar" Value="{Binding Fraction}" />
+                  <TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Medium" />
+                  <TextBlock Grid.Column="3" Classes="muted small" Text="{Binding CountText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Column="1" Spacing="8" x:Name="Legend">
+            <TextBlock Classes="section" Text="{l:T disk.legend}" Margin="0,0,0,4" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="{l:T disk.tab.duplicates}">
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="muted" Text="{l:T disk.dup.lead}" TextWrapping="Wrap" MaxWidth="620" HorizontalAlignment="Left" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Button Classes="accent" Content="{l:T disk.dup.find}" Command="{Binding FindDuplicatesCommand}" />
+              <TextBlock Text="{Binding DuplicateStatus}" VerticalAlignment="Center" FontWeight="Medium" />
+            </StackPanel>
+          </StackPanel>
+          <ScrollViewer Grid.Row="1" Margin="0,12">
+            <ItemsControl ItemsSource="{Binding Duplicates}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DuplicateGroupItem">
+                  <StackPanel Margin="0,0,0,14" Spacing="4">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding Paths}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SelectablePath">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <CheckBox IsChecked="{Binding IsChecked}">
+                              <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                            </CheckBox>
+                            <Button Grid.Column="1" Classes="iconbutton" ToolTip.Tip="{l:T disk.reveal}"
+                                    Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RevealPathCommand}" CommandParameter="{Binding Path}">
+                              <TextBlock Classes="icon" Text="&#xE838;" />
+                            </Button>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Classes="rule" Margin="0,6,0,0" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Button Grid.Row="2" Content="{l:T disk.dup.recycle}" Command="{Binding RecycleDuplicatesCommand}" HorizontalAlignment="Left" />
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="{l:T disk.tab.empty}">
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+          <TextBlock Classes="muted" Text="{l:T disk.empty.lead}" TextWrapping="Wrap" MaxWidth="620" HorizontalAlignment="Left" />
+          <ListBox Grid.Row="1" ItemsSource="{Binding EmptyFolders}" Background="Transparent" Margin="0,10">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SelectablePath">
+                <CheckBox IsChecked="{Binding IsChecked}">
+                  <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                </CheckBox>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button Grid.Row="2" Content="{l:T disk.empty.recycle}" Command="{Binding RecycleEmptyFoldersCommand}" HorizontalAlignment="Left" />
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

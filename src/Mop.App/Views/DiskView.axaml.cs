@@ -1,0 +1,57 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Mop.App.Controls;
+using Mop.App.ViewModels;
+using Mop.Core.Formatting;
+using Mop.Core.Localization;
+
+namespace Mop.App.Views;
+
+public partial class DiskView : UserControl
+{
+    public DiskView()
+    {
+        InitializeComponent();
+        Treemap.DirectoryOpened += (_, node) => Vm?.Open(node);
+        Treemap.Hovered += (_, hit) =>
+        {
+            if (Vm is { } vm)
+                vm.HoverText = hit is { } h ? $"{h.Path}  ({ByteSize.Format(h.Size)})" : null;
+        };
+        foreach (var (key, color) in FileTypes.Colors)
+            Legend.Children.Add(LegendRow(Loc.T($"disk.type.{key}"), color));
+    }
+
+    private DiskViewModel? Vm => DataContext as DiskViewModel;
+
+    private static StackPanel LegendRow(string text, Color color) => new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 10,
+        Children =
+        {
+            new Rectangle { Width = 14, Height = 14, RadiusX = 3, RadiusY = 3, Fill = new SolidColorBrush(color), VerticalAlignment = VerticalAlignment.Center },
+            new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center },
+        },
+    };
+
+    private async void OnChooseFolder(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)
+            return;
+        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false });
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
+            await vm.ScanCommand.ExecuteAsync(path);
+    }
+
+    private void OnEntryDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (Vm is { SelectedEntry: { } entry } vm)
+            vm.OpenEntryCommand.Execute(entry);
+    }
+}

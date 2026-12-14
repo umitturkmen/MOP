@@ -17,6 +17,8 @@ internal static class Program
             return ElevatedHost.Run(args[1..]);
 
         Log.Info($"MOP {typeof(Program).Assembly.GetName().Version} starting.");
+        // Avalonia'nın uyarı ve hataları (ör. bağlama hataları) da log dosyasına gider.
+        System.Diagnostics.Trace.Listeners.Add(new LogTraceListener());
         try
         {
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
@@ -36,5 +38,19 @@ internal static class Program
             .ConfigureFonts(fonts => fonts.AddFontCollection(
                 new EmbeddedFontCollection(new Uri(FontKey), new Uri("avares://MOP/Assets/Fonts"))))
             .With(new FontManagerOptions { DefaultFamilyName = $"{FontKey}#Schibsted Grotesk" })
-            .LogToTrace();
+            .LogToTrace(Avalonia.Logging.LogEventLevel.Warning);
+}
+
+/// <summary>Trace çıktısını MOP log'una aktarır.</summary>
+internal sealed class LogTraceListener : System.Diagnostics.TraceListener
+{
+    public override void Write(string? message)
+    {
+    }
+
+    public override void WriteLine(string? message)
+    {
+        if (!string.IsNullOrWhiteSpace(message))
+            Log.Warn($"[Avalonia] {message}");
+    }
 }

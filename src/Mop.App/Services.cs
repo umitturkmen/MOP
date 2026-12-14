@@ -14,6 +14,8 @@ internal static class Services
 
     public static IElevation Elevation { get; } = new WindowsElevation();
 
+    public static IFileActions Files { get; } = new WindowsFileActions();
+
     private static readonly Lazy<CleanupService> LazyCleanup = new(() => new CleanupService(new WindowsCleaningPlatform(), Elevation));
 
     /// <summary>Temizlik motoru; tanımlar ilk kullanımda yüklenir.</summary>

@@ -10,6 +10,7 @@
     <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
     <DataTemplate DataType="vm:CleanupViewModel"><v:CleanupView /></DataTemplate>
     <DataTemplate DataType="vm:RepairViewModel"><v:RepairView /></DataTemplate>
+    <DataTemplate DataType="vm:DiskViewModel"><v:DiskView /></DataTemplate>
     <DataTemplate DataType="vm:ModulePlaceholderViewModel"><v:ModulePlaceholderView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
   </Application.DataTemplates>
@@ -96,6 +97,14 @@
     </Style>
     <Style Selector="TextBlock.icon">
       <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+    </Style>
+
+    <!-- Sekmeler yazı ölçeğine uysun (Fluent varsayılanı çok büyük). -->
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="0,0,20,0" />
     </Style>
 
     <!-- Sayfa gövdesi: sola hizalı, en fazla 760 piksel genişlikte tek sütun. -->

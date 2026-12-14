@@ -101,12 +101,13 @@ Kaynak kısaltmaları:
 ## Disk analizi
 | Özellik | Kaynak | Durum |
 |---|---|---|
-| NTFS MFT ile hızlı tarama, birden çok sürücü | WDS | 🔜 v0.1.3 |
-| Treemap, klasör ağacı, dosya türü dağılımı | WDS | 🔜 v0.1.3 |
-| En büyük dosyalar/klasörler | WDS, CZ | 🔜 v0.1.3 |
-| Kopya dosyalar (boyut → kısmi hash → tam hash), hardlink'e çevirme | CZ, WDS | 🔜 v0.1.3 |
-| Boş klasörler, boş dosyalar, kırık linkler | CZ | 🔜 v0.1.3 |
-| Geçici dosyalar (desen ile) | CZ | 🔜 v0.1.3 |
+| Silme yerine Geri Dönüşüm Kutusu'na taşıma, Gezgin'de gösterme | WDS | ✅ v0.1.3 |
+| NTFS MFT ile hızlı tarama, birden çok sürücü | WDS | ✅ v0.1.3 (paralel tarama: 2,3 milyon dosya 18–42 sn; MFT okuma 📅 v0.2) |
+| Treemap, klasör ağacı, dosya türü dağılımı | WDS | ✅ v0.1.3 |
+| En büyük dosyalar/klasörler | WDS, CZ | ✅ v0.1.3 |
+| Kopya dosyalar (boyut → kısmi hash → tam hash), hardlink'e çevirme | CZ, WDS | ✅ v0.1.3 (hardlink'e çevirme 📅 v0.4) |
+| Boş klasörler, boş dosyalar, kırık linkler | CZ | ✅ v0.1.3 (boş klasörler; boş dosya ve kırık link 📅 v0.2) |
+| Geçici dosyalar (desen ile) | CZ | ✅ Temizlik modülünde |
 | Arama/filtre (ad, boyut, tür, sahibi, regex) | WDS | 📅 v0.2 |
 | Taramayı kaydet/yükle (CSV/JSON) | WDS | 📅 v0.2 |
 | NTFS sıkıştırma | WDS | 📅 v0.4 |

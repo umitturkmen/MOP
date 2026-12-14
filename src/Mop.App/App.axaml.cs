@@ -15,6 +15,8 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
+            Mop.Core.Logging.Log.Error("Unhandled UI exception.", e.Exception);
         Loc.SetLanguage(Loc.Resolve(Services.Settings.Language));
         ApplyTheme(Services.Settings.Theme);
 
