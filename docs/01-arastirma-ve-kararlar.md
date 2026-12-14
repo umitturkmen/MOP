@@ -59,42 +59,48 @@ GPL-3 kod alırsak **programımız da GPL-3 olmak zorunda**. MIT, Apache ve MPL 
 
 ---
 
-## 3. Teknoloji önerisi
+## 3. Teknoloji kararı
 
+### Değişen durum: hedef artık üç platform
+Hedef sistem Windows 10 ve 11'in tüm sürümleri, **Linux ve macOS** olarak belirlendi. Bu karar WPF'yi eledi, çünkü WPF yalnızca Windows'ta çalışıyor. Rust sorusunun cevabı da bununla değişti.
+
+### Platformlar arasında ortak olan ve olmayan işler
+| Modül | Windows | Linux | macOS | Ortak çekirdek mi? |
+|---|---|---|---|---|
+| Temizlik motoru (CleanerML) | ✅ | ✅ | ✅ | **Evet.** BleachBit'in 109 temizleyicisinin 73'ü Linux'ta da çalışıyor |
+| Disk analizi, kopya dosya | ✅ | ✅ | ✅ | **Evet.** En çok hız isteyen kısım |
+| Programlar | Win32, AppX, winget | apt, dnf, pacman, flatpak, snap | .app, Homebrew | Arayüz ortak, arka uç platforma özel |
+| Başlangıç | Registry, Görevler | systemd, autostart | launchd, Login Items | Arayüz ortak, arka uç platforma özel |
+| Onarım | SFC, DISM, chkdsk… | paket yöneticisi onarımı, fsck | diskutil, Spotlight yeniden indeksleme | Platforma özel |
+
+### Seçenekler
 | Seçenek | Artı | Eksi |
 |---|---|---|
-| **C# / .NET 10 + WPF (Fluent tema)** ✅ öneri | Ekosistemin yarısı C#: BCU, LibreHardwareMonitor, optimizer, optimizerDuck, Bloatynosy, UniGetUI kodları doğrudan kullanılabilir. Windows API'lerine (WMI, registry, COM, winget COM API) en kolay erişim. Tek dosya EXE | Self-contained EXE yaklaşık 70–100 MB. Framework-dependent seçilirse yaklaşık 5 MB ama .NET runtime gerekir |
-| Rust + Tauri | Küçük (yaklaşık 10 MB), çok hızlı. czkawka çekirdeği Rust | C# kütüphanelerinin hiçbiri kullanılamaz, WMI/COM işleri zahmetli, web arayüzü |
-| PowerShell + WPF (winutil gibi) | En hızlı prototip | Yavaş, antivirüsler sık işaretliyor, büyük projede bakımı zor |
+| **Rust çekirdek + Tauri 2 arayüz (React/TS)** ✅ **öneri** | Tek dil (Rust) her platformda çalışır. Runtime gerektirmez, uygulama yaklaşık 10–15 MB. czkawka_core (MIT, crates.io'da) kopya dosya, boş klasör ve büyük dosya bulmayı **hazır kütüphane** olarak verir. Microsoft'un resmi `windows` crate'i tüm Win32/COM/WMI API'lerini kapsıyor. Aynı kategorideki WindowsCleaner (5.5k ⭐) bu yapıyla çalışıyor, yani yöntem kanıtlanmış. Tauri 113k ⭐, Apache-2.0 | Rust öğrenme eğrisi dik, derleme süresi uzun. Windows'ta WebView2 gerekir: Win11'de ve güncel Win10'da hazır var, eski Win10 LTSC'ye kurulumla birlikte gelir. C# kütüphaneleri (BCU, LibreHardwareMonitor) kullanılamaz |
+| C# .NET 10 + Avalonia | Avalonia üç platformda çalışıyor (UniGetUI bunu kullanıyor). C# kodu kullanılabilir. Hızlı geliştirme | .NET runtime gömülürse her platformda 40–80 MB. Kopya dosya motorunu sıfırdan yazmak gerekir. C# kütüphanelerimizin çoğu zaten yalnızca Windows'ta çalışıyor, bu yüzden çoklu platformda avantajı azalıyor |
+| C# + Rust hibrit | İki dünyanın en iyisi | **İki derleme zinciri × üç platform.** En ağır bakım yükü bu, elendi |
+| Rust + Slint (yerel arayüz, czkawka'nın Krokiet'i gibi) | Web görünümü yok, çok hafif | Arayüz bileşenleri az. Treemap ve tablo gibi karmaşık ekranları yapmak zor |
 
-### Hibrit: C# + WPF ve Rust çekirdek (önerilen yapı)
+### Karar: Rust + Tauri 2
+**Rust burada yük değil, işe yarıyor.** Gerekçeler:
+1. **Üç platformda ortak olan kısım tam olarak Rust'ın güçlü olduğu kısım.** Dosya tarama, hash'leme, toplu silme ve disk analizi milyonlarca dosyayla çalışıyor.
+2. **czkawka_core'u yeniden yazmıyoruz, kütüphane olarak ekliyoruz.** Kopya dosya, büyük dosya, boş klasör ve kırık link bulma hazır geliyor.
+3. **Kodun büyük kısmı veri, kod değil.** BCU, LibreHardwareMonitor ve optimizer'dan almak istediğimiz şey çoğunlukla listeler ve yöntemler (tweak listeleri, onarım adımları). Bunlar dilden bağımsız.
+4. **Tek dosya, küçük boyut, runtime yok.** "Hızlı ve basit" hedefine uyuyor.
+5. **Arayüz web teknolojisiyle yazılıyor.** Treemap, grafikler ve iki dil desteği web ekosisteminde hazır.
 
-Kullanıcının sorusu üzerine değerlendirdim: hibrit yapı mantıklı, ama **Rust sadece gerçekten hız gereken yerde** kullanılmalı.
+**Yükü azaltmak için alınan önlemler:**
+- Cargo workspace: `core` (platformdan bağımsız) + `platform/windows|linux|macos` (trait'lerle ayrılmış) + `app` (Tauri).
+- **Yetki ayrımı:** Arayüz normal kullanıcı olarak çalışır. Yönetici/root gerektiren işler ayrı bir yardımcı süreçte yapılır (Windows'ta UAC, Linux'ta pkexec, macOS'ta yetkilendirme). Böylece arayüz tarafında güvenlik açığı olsa bile sistem korunur.
+- **Ertelenen kısım:** Donanım sensörleri (sıcaklık) Windows'ta kernel sürücüsü gerektiriyor ve v0.1'de yok. Zamanı gelince LibreHardwareMonitor küçük bir yan süreç olarak, SMART bilgisi için ise smartmontools (GPL-2+, üç platform) kullanılacak.
 
-```
-PcUtility.App      (C# WPF)      arayüz, ayarlar, raporlar
-PcUtility.Core     (C#)          temizlik motoru, tweak'ler, onarım, programlar, WMI/registry/COM
-pcu_native.dll     (Rust, cdylib) MFT tarama, kopya dosya hash'leme, benzer resim
-        ▲  C ABI + P/Invoke (Cysharp/csbindgen ile C# bağları otomatik üretilir)
-```
-
-- **Rust'ın kazandırdığı:**
-  - Disk analizi ve kopya dosya tarafında czkawka çekirdeğinin (MIT) algoritmaları doğrudan kullanılabilir.
-  - Milyonlarca dosyada bellek kullanımı düşük kalır.
-- **Bedeli:**
-  - İki derleme zinciri gerekir (cargo + dotnet).
-  - FFI sınırında hata ayıklamak zorlaşır.
-  - Temizlik, registry ve WMI gibi işler zaten I/O ağırlıklı, Rust buralara hız katmaz.
-- **Karar önerisi:**
-  - v0.1 tamamen C# olsun.
-  - Disk Analizi modülü baştan `IDiskScanner` arayüzünün arkasına yazılsın.
-  - Rust DLL, disk analizine gelince ölçerek eklensin. Hedef: 1 milyon dosyalık C: diski 5 saniyenin altında taransın.
-  - C# sürümü bu hedefi tutturursa Rust'a hiç gerek kalmayabilir. Tutturamazsa arayüz değişmeden Rust'a geçilir.
+### Platform sırası
+Mimari ilk günden üç platforma göre kurulur, ama **v0.1 Windows için yayınlanır.** Linux ve macOS, ortak çekirdek oturduktan sonra platform katmanları yazılarak eklenir. Windows'un tüm sürümleri desteklenir: Windows 10 (1507'den itibaren) ve 11, x64 ve ARM64. Rust'ın Windows hedefi de Windows 10 ve üstünü kapsıyor.
 
 **Hız için:**
-- Disk taraması NTFS MFT'yi doğrudan okuyarak yapılır (WinDirStat ve WizTree yöntemi, saniyeler sürer).
-- Temizlik taramaları paralel çalışır.
-- Arayüz asla donmaz, her iş arka planda çalışır.
+- Windows'ta disk taraması NTFS MFT'yi doğrudan okuyarak yapılır (WinDirStat ve WizTree yöntemi). Diğer platformlarda paralel dizin taraması kullanılır.
+- Temizlik taramaları paralel çalışır (rayon).
+- Arayüz asla donmaz. Rust tarafındaki işler ilerlemeyi olaylarla arayüze bildirir.
 
 ---
 
@@ -218,7 +224,7 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 - **Komut satırı (CLI):** `pcutility clean --preset safe`, `pcutility repair --sfc`
 - Profil dosyası ile sessiz çalıştırma
 
-### J. Ek fikirler (ikinci tur beyin fırtınası)
+### J. Ek fikirler (v0.1 sonrasına ertelendi)
 
 **Tamir tarafı:**
 - **"Neden çöktü?" analizi:** Olay günlüğündeki BugCheck/Kernel-Power kayıtları, Güvenilirlik İzleyicisi verileri ve `C:\Windows\Minidump` dosyaları okunur. Çökmeye yol açan sürücü veya program sade dille özetlenir.
@@ -258,16 +264,15 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 
 ---
 
-## 6. Önerilen yol haritası
+## 6. Yol haritası
 
-| Sürüm | İçerik | Neden bu sırada |
-|---|---|---|
-| **v0.1** | Uygulama iskeleti (yönetici yetkisi, tema, log, rapor), Temizlik motoru (CleanerML + sistem/tarayıcı/geliştirici), Ana sayfa taraması | En çok kullanılan ve en görünür fayda |
-| **v0.2** | Onarım modülü (SFC/DISM/ağ/WU/Store), geri yükleme noktası | Basit ama "tamir" vaadinin özü |
-| **v0.3** | Disk analizi (MFT tarama + treemap + kopya dosya) | En zor teknik parça, motor oturduktan sonra |
-| **v0.4** | Programlar (kaldırma + artık tarama + winget güncelleme), Başlangıç yöneticisi | |
-| **v0.5** | Gizlilik/Sadeleştirme (tweak veritabanı + geri alma + profiller) | En riskli modül, güvenlik altyapısı hazır olunca |
-| **v0.6** | Donanım/SMART, otomasyon, CLI | |
+| Sürüm | İçerik |
+|---|---|
+| **v0.1 (Windows)** | Ara adımlar: **0.1.0** iskelet (Tauri, yetki ayrımı, i18n, log, rapor) → **0.1.1** Temizlik + Ana sayfa → **0.1.2** Onarım → **0.1.3** Disk Analizi → **0.1.4** Programlar + Başlangıç |
+| **v0.2** | Linux platform katmanı (temizlik, disk, programlar, başlangıç) |
+| **v0.3** | macOS platform katmanı |
+| **v0.4** | Gizlilik/Sadeleştirme (tweak veritabanı + geri alma + profiller) |
+| **v0.5+** | Donanım/SMART, otomasyon/CLI, J bölümündeki ek fikirler |
 
 ---
 
@@ -275,13 +280,29 @@ Tek tıkla tüm sistem taranır ve kartlar halinde gösterilir:
 
 | Konu | Karar | Durum |
 |---|---|---|
-| Lisans | GPL-3.0 | ✅ kararlaştı |
-| Arayüz dili | Türkçe + İngilizce, baştan | ✅ kararlaştı |
-| Teknoloji | C# .NET 10 + WPF. Rust çekirdek (`pcu_native.dll`) disk analizinde ölçüme göre eklenecek | 🟡 öneri, onay bekliyor |
-| İlk sürüm kapsamı | Temizlik + Ana sayfa, Onarım, Disk Analizi, Programlar + Başlangıç | ✅ kararlaştı. v0.1 büyüdüğü için kendi içinde ara kilometre taşlarına bölünecek |
-| Kaynak kontrol | Git + GitHub, `main` dalı. `research/` ve hazır binary'ler repoya girmez | ✅ kararlaştı |
+| Lisans | GPL-3.0 | ✅ |
+| Arayüz dili | Türkçe + İngilizce, baştan | ✅ |
+| Hedef sistem | Windows 10 ve 11'in tüm sürümleri (x64 + ARM64), Linux, macOS. İlk yayın Windows | ✅ |
+| Teknoloji | Rust çekirdek + Tauri 2 + React/TypeScript arayüz. C# yok | 🟡 öneri, onay bekliyor |
+| v0.1 kapsamı | Temizlik + Ana sayfa, Onarım, Disk Analizi, Programlar + Başlangıç. Ek fikirler (J) sonraya | ✅ |
+| Kaynak kontrol | Git + GitHub (private), `main` dalı | ✅ |
 
-## 8. Hâlâ açık sorular
-1. Hedef sistem: sadece Windows 10 22H2+ ve 11 (x64 + ARM64) mı?
-2. Program adı? ("PcUtility" çalışma adı)
-3. Dağıtım: tek portable EXE mi, kurulum paketi mi, ikisi birden mi? İmzalama (SignPath ücretsiz OSS imzası) düşünülüyor mu?
+## 8. Program adı (tartışılıyor)
+
+| # | İsim | Anlamı / gerekçe | Not |
+|---|---|---|---|
+| 1 | **Usta** | Türkçede bir şeyi tamir eden kişi. "Bilgisayarının ustası." Yabancılar da kolayca okur | GitHub'da bu alanda çakışma yok |
+| 2 | **Arı** | Çift anlam: *arı* = temiz, saf (arı su) ve çalışkan böcek. Logosu hazır: arı | Kısa, akılda kalıcı |
+| 3 | **Broom** | İngilizcede süpürge. Sürekli söylediğin "brom"la kelime oyunu | Genel bir kelime, R'da "broom" paketi var ama alan farklı |
+| 4 | **Kâhya** | Evin bakımını üstlenen kişi. Bilgisayarın kâhyası | Yabancılar için "Kahya" |
+| 5 | **Onar** | "Onar!" emir kipi, aynı zamanda bir Türk ismi | Kısa ve net |
+| 6 | **Ferah** | Hem boş alan hem rahatlama hissi | "ferahla" adlı 1 ⭐'lık küçük bir disk temizleyici var |
+| 7 | **Derli** | "Derli toplu"dan geliyor | Sevimli ama yabancılara anlamı geçmez |
+| 8 | **Pırıl** | "Pırıl pırıl" temizlik | ı harfi URL ve paket adında sorun çıkarır, "Piril" yazılır |
+| 9 | **Pakla** | *Pak* = temiz, "paklamak" = temizlemek | Az bilinen bir kelime |
+| 10 | **Nefes** | "Bilgisayarına nefes aldır" | Duygusal bir isim, ama tamir çağrışımı zayıf |
+
+**Öneri:** 1. Usta, 2. Arı, 3. Broom. İsim seçildikten sonra GitHub, crates.io, winget ve alan adı uygunluğu kontrol edilecek.
+
+## 9. Hâlâ açık sorular
+1. Dağıtım: tek portable EXE mi, kurulum paketi mi, ikisi birden mi? İmzalama (SignPath ücretsiz OSS imzası) düşünülüyor mu?
