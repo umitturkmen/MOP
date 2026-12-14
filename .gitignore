@@ -1,0 +1,24 @@
+# İncelenen üçüncü taraf projeler (kaynak kodu, repoya girmez)
+/research/
+
+# Referans olarak bırakılan hazır programlar
+/BleachBit-Portable/
+/WinDirStat.exe
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+publish/
+
+# Rust
+target/
+
+# Genel
+*.log
+Thumbs.db
+desktop.ini
+.env

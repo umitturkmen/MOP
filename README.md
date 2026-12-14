@@ -1,0 +1,19 @@
+# PcUtility
+
+Windows için açık kaynaklı, hızlı ve basit bir **bilgisayar temizleme ve onarım** aracı. Şu an tasarım aşamasında.
+
+Hedef: BleachBit, WinDirStat, Bulk Crap Uninstaller, Win11Debloat, winutil, Tron ve benzeri en sevilen açık kaynak araçların en iyi fikirlerini tek, güvenli ve geri alınabilir bir programda toplamak.
+
+## Planlanan modüller
+- **Sağlık Kontrolü:** Tek tıkla sistem taraması
+- **Temizlik:** Sistem, tarayıcı, uygulama ve geliştirici önbellekleri
+- **Onarım:** SFC, DISM, chkdsk, ağ, Windows Update ve Store sıfırlama
+- **Disk Analizi:** Treemap, büyük dosyalar, kopya dosyalar
+- **Programlar ve Başlangıç:** Toplu kaldırma, artık temizleme, winget güncellemeleri
+- **Gizlilik ve Sadeleştirme:** Geri alınabilir tweak'ler
+- **Donanım:** Sıcaklıklar ve disk SMART sağlığı
+
+Ayrıntılar: [docs/01-arastirma-ve-kararlar.md](docs/01-arastirma-ve-kararlar.md)
+
+## Lisans
+[GPL-3.0](LICENSE)
