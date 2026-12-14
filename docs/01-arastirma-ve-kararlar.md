@@ -34,6 +34,51 @@ Başlangıç noktası: klasördeki **BleachBit 6.0.6** (temizlik) ve **WinDirSta
 
 **Elenenler:** Aramada çıkan "Revo Uninstaller Full Setup", "Geek Uninstaller Professional", "SpaceSniffer" (redtrillix), "master-uninstaller" gibi repolar korsan/repack tuzağı (büyük olasılıkla zararlı yazılım). Hiçbiri indirilmedi.
 
+### Dil ve arayüz dağılımı
+Kaynak: GitHub'ın dil istatistikleri ve proje dosyaları (.csproj) incelenerek.
+
+| Proje | ⭐ | Gerçek dil dağılımı | Arayüz teknolojisi |
+|---|---|---|---|
+| winutil | 67.7k | PowerShell %97 | PowerShell içinde WPF XAML |
+| Win11Debloat | 65.5k | PowerShell %99 | Konsol + basit arayüz |
+| czkawka | 36.1k | Rust %44, Fluent %42 (çeviri dosyaları), Slint %10 | Slint |
+| UniGetUI | 27.7k | C# %94 | **Avalonia + NativeAOT**, ayrı yetkili yardımcı süreç |
+| Bulk Crap Uninstaller | 23.3k | C# %95 | WinForms (.NET 8) |
+| optimizer | 18.7k | C# %98 | WinForms (.NET Framework 4.8) |
+| Winhance | 15.7k | C# %90, PowerShell %9 | WinUI 3 (.NET 10) |
+| optimizerDuck | 14.3k | C# %97 | WPF (.NET 10) |
+| Sophia Script | 10.0k | PowerShell %99 | Konsol |
+| LibreHardwareMonitor | 9.6k | C# %97 | WinForms + Avalonia |
+| BleachBit | 7.8k | Python %78 | GTK 3 |
+| Tron | 6.6k | Batch %44, C %44 (paketlenen araçlar) | Konsol |
+| privacy.sexy | 6.2k | TypeScript %91, Vue %6 | Electron + Vue |
+| Bloatynosy | 6.0k | C# %84 | WinForms + WebView2 |
+| WindowsCleaner | 5.5k | Rust %53, TypeScript %45 | Tauri + React |
+| SophiApp | 5.3k | C# %99 | WinUI 3 (.NET 11) |
+| WinDirStat | 4.8k | C++ %74 | MFC |
+| CrystalDiskInfo | 3.6k | C++ %89 | MFC |
+| Winapp2 | 1.1k | VB.NET %98 (araç) + INI (veri) | WinForms/konsol |
+| RepairBadTweaks | 0.3k | PowerShell %100 | Konsol |
+
+**Gruplar (proje sayısı / toplam yıldız):**
+- C#: 8 proje, yaklaşık 121k ⭐
+- PowerShell: 4 proje, yaklaşık 144k ⭐
+- Rust: 2 proje, yaklaşık 42k ⭐
+- Batch, C++, Python ve TypeScript: her biri 1–2 proje, 6–8k ⭐
+
+**Çıkarımlar:**
+1. **En popüler araçlar PowerShell betikleri, ama değerleri koddan değil veriden geliyor.** winutil ve Win11Debloat'ın gücü, hangi registry ayarının ve hangi uygulamanın neden değiştirildiğini anlatan listelerinde. Bu listeleri dilden bağımsız olarak alıp kendi veri formatımıza çevireceğiz. PowerShell'i çalışma zamanında kullanmayacağız, çünkü yavaş ve antivirüsler işaretliyor. Aynı işler doğrudan C# ve yerel araçlarla (`reg`, `sc`, `netsh`, `DISM`) yapılacak.
+2. **Arayüzlü yeni nesil araçların neredeyse hepsi C# .NET 10.** optimizerDuck WPF, Winhance ve SophiApp WinUI 3, UniGetUI Avalonia kullanıyor. Seçtiğimiz yol ekosistemin ana akımı.
+3. **Bizim planımızı daha önce uygulayan tek proje UniGetUI.** Önce Windows için yazılmış, sonra macOS ve Linux'a port edilmiş. Kullandığı yapı bizim önerdiğimizle aynı:
+   - C# + Avalonia + NativeAOT
+   - Ayrı bir yetkili yardımcı süreç (`ElevatedHelper`)
+   - Her platform için ayrı bir paket yöneticisi projesi (`Managers.WinGet`, `Managers.Homebrew`, `Managers.Pacman`…)
+
+   Bu kararımızın gerçek dünyada kanıtı. Proje yapısını (MIT) şablon olarak kullanabiliriz.
+4. **Rust iki yerde seçilmiş, ikisinde de amaç farklı.** czkawka baştan çoklu platform için yazılmış. WindowsCleaner'ın amacı küçük boyut, ve kapsamı dar (yaklaşık 4.700 satır Rust). Derin Windows entegrasyonu isteyen hiçbir araç Rust'ı seçmemiş.
+5. **Eski kuşak araçlar C++ ve MFC kullanıyor** (WinDirStat, CrystalDiskInfo). Arayüzlerini değil, algoritmalarını alacağız: MFT tarama, treemap yerleşimi, SMART yorumlama. Bunları C#'a çevireceğiz.
+6. **BleachBit'in Python + GTK yapısı ağır.** Klasördeki portable sürümde 100'den fazla DLL var. Bu, ağır bir yan teknoloji yığınının bedelini gösteriyor. CleanerML ise XML olduğu için C#'ta okuyabiliriz.
+
 ### Öne çıkan dersler
 1. **En iyi araçlar mantığı koda gömmüyor, veriye yazıyor:** BleachBit'te CleanerML XML, Winapp2'de INI, winutil'de JSON, Bloatynosy'de tweak tablosu. Bizim çekirdeğimiz de *motor + veri dosyaları* olmalı.
 2. **Güveni kazandıran şey geri alınabilirlik:** Sophia, privacy.sexy, optimizerDuck ve Bloatynosy her değişikliği geri alabiliyor. Winutil ve Tron bunu yapamıyor, şikâyetlerin çoğu da buradan geliyor.
