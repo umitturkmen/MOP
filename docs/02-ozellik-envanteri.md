@@ -140,23 +140,23 @@ Kaynak kısaltmaları:
 | Çalıştır komutlarına özel komut ekleme, masaüstü menüsüne öğe ekleme | OPT | 📅 v0.4 |
 
 ## Gizlilik ve sadeleştirme (tweak'ler)
-Tek bir tweak veritabanı. Her tweak'te şunlar bulunur: kontrol, uygula ve geri al adımları; risk seviyesi; OS filtresi; yeniden başlatma gereği. Format Bloatynosy'nin veri yaklaşımını, içerik W11D, CTT, SOP, PS ve ODK'nin listelerini temel alır.
+Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN metinleriyle). Her ayar uygulanmadan önce dokunduğu tüm değerlerin ve silinen anahtarların yedeği alınır; geri alma bu yedeğe birebir döner. Uygulamadan önce geri yükleme noktası oluşturulur. Başta planlanan ve hâlâ geçerli olan yapı: kontrol, uygula ve geri al adımları; risk seviyesi; OS filtresi; yeniden başlatma gereği. Format Bloatynosy'nin veri yaklaşımını, içerik W11D, CTT, SOP, PS ve ODK'nin listelerini temel alır.
 
 | Özellik grubu | Kaynak | Durum |
 |---|---|---|
-| Telemetri, tanılama verisi, etkinlik geçmişi, reklam kimliği, konum | W11D, CTT, SOP, PS, OPT, ODK | 📅 v0.2 |
-| İpuçları, öneriler, kilit ekranı ve Ayarlar reklamları, Spotlight | W11D, CTT, SOP | 📅 v0.2 |
-| Copilot, Recall, Click to Do, AI servisi; Edge/Chrome/Paint/Notepad AI | W11D, CTT, ODK | 📅 v0.2 |
-| Bing araması, Store önerileri, web araması | W11D, CTT, ODK | 📅 v0.2 |
-| Windows Update davranışı (erteleme, otomatik yeniden başlatma, sürücü güncellemesi, Delivery Optimization) | W11D, CTT, OPT | 📅 v0.2 |
-| Görev çubuğu, Başlat menüsü, Gezgin ayarları (hizalama, widget, eski sağ tık menüsü, uzantıları göster…) | W11D, CTT, ODK, SOP, WH | 📅 v0.2 |
-| Oyun ayarları (Game Mode, Game Bar, HAGS, MPO, fare ivmesi) | ODK, CTT, W11D | 📅 v0.2 |
-| Güç ayarları (hızlı başlatma, hazırda bekletme, USB askıya alma, güç planları) | ODK, CTT, W11D | 📅 v0.2 |
+| Telemetri, tanılama verisi, etkinlik geçmişi, reklam kimliği, konum | W11D, CTT, SOP, PS, OPT, ODK | ✅ v0.2 |
+| İpuçları, öneriler, kilit ekranı ve Ayarlar reklamları, Spotlight | W11D, CTT, SOP | ✅ v0.2 |
+| Copilot, Recall, Click to Do, AI servisi; Edge/Chrome/Paint/Notepad AI | W11D, CTT, ODK | ✅ v0.2 (registry kısmı; Copilot uygulamasını kaldırma Programlar'dan) |
+| Bing araması, Store önerileri, web araması | W11D, CTT, ODK | ✅ v0.2 |
+| Windows Update davranışı (erteleme, otomatik yeniden başlatma, sürücü güncellemesi, Delivery Optimization) | W11D, CTT, OPT | ✅ v0.2 |
+| Görev çubuğu, Başlat menüsü, Gezgin ayarları (hizalama, widget, eski sağ tık menüsü, uzantıları göster…) | W11D, CTT, ODK, SOP, WH | ✅ v0.2 |
+| Oyun ayarları (Game Mode, Game Bar, HAGS, MPO, fare ivmesi) | ODK, CTT, W11D | ✅ v0.2 (Game Bar/DVR, fare ivmesi; HAGS/MPO 📅 v0.3) |
+| Güç ayarları (hızlı başlatma, hazırda bekletme, USB askıya alma, güç planları) | ODK, CTT, W11D | ✅ v0.2 (hızlı başlatma, modern bekleme ağı; güç planları 📅 v0.3) |
 | Office, NVIDIA, Edge, Brave telemetri/şişkinlik | OPT, TRON, CTT, W11D | 📅 v0.2 |
-| Üretici uygulamalarının otomatik kurulumunu engelleme (Razer, Logitech, Armoury…) | W11D, CTT | 📅 v0.2 |
+| Üretici uygulamalarının otomatik kurulumunu engelleme (Razer, Logitech, Armoury…) | W11D, CTT | ✅ v0.2 |
 | hosts ile telemetri engelleme (geri alınabilir) | WindowsSpyBlocker fikri, OPT | 📅 v0.3 |
 | DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | 📅 v0.3 |
-| UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | 📅 v0.2 |
+| UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | ✅ v0.2 (BitLocker otomatik şifreleme, kilit ekranı; UAC 📅 v0.3) |
 | Kullanıcı klasörlerinin yerini değiştirme, varsayılan uygulama atama | SOP | 📅 v0.4 |
 | autounattend.xml oluşturucu | WH (fikir) | 📅 v0.5 |
 

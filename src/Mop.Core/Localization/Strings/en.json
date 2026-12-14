@@ -339,5 +339,20 @@
   "startup.source.FolderUser": "Startup folder",
   "startup.source.FolderCommon": "Common Startup folder",
   "startup.source.ScheduledTask": "Scheduled task",
-  "programs.updates.unavailable": "winget was not found or did not run. \"Repair winget\" on the Repair page may help."
+  "programs.updates.unavailable": "winget was not found or did not run. \"Repair winget\" on the Repair page may help.",
+  "privacy.lead": "Turn off telemetry, ads and AI features and simplify Windows. Settings come from Win11Debloat; the previous value of everything is saved first and restored exactly when you switch it off.",
+  "privacy.apply": "Apply changes ({0})",
+  "privacy.recommended": "Select recommended",
+  "privacy.restartexplorer": "Restart Explorer",
+  "privacy.loading": "Reading settings…",
+  "privacy.count": "{0} of {1} settings are applied.",
+  "privacy.applying": "Applying; creating a restore point first…",
+  "privacy.done": "{0} changes applied.",
+  "privacy.done.explorer": "Taskbar and File Explorer settings show after Explorer restarts.",
+  "privacy.declined": "Changes were not applied because Windows approval was not given.",
+  "privacy.failed": "Some changes could not be applied; the screen shows the actual state.",
+  "privacy.state.applied": "Applied",
+  "privacy.state.unknown": "State not readable",
+  "privacy.tag.recommended": "Recommended",
+  "privacy.tag.pending": "Pending"
 }

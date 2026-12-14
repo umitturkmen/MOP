@@ -22,6 +22,7 @@ public static class ElevatedHost
                 RepairService.ElevatedCommandName when args.Count == 3 => Repair(args[1], args[2]),
                 Programs.WindowsAppInventory.LeftoversCommand when args.Count == 2 => Programs.WindowsAppInventory.RemoveElevated(args[1], new WindowsFileActions()),
                 Startup.WindowsStartupManager.ElevatedCommandName when args.Count == 2 => new Startup.WindowsStartupManager(elevation: null).ApplyElevated(args[1]),
+                Mop.Core.Tweaks.TweakService.ElevatedCommandName when args.Count == 2 => Tweaks(args[1]),
                 _ => ElevatedCommand.UnknownCommand,
             };
         }
@@ -46,6 +47,17 @@ public static class ElevatedHost
         var report = service.CleanByKeys(request.OptionKeys);
         File.WriteAllText(reportPath, JsonSerializer.Serialize(report, CleanupJsonContext.Default.CleanReport));
         return ElevatedCommand.Ok;
+    }
+
+    /// <summary>Önce geri yükleme noktası, sonra kimliği verilen ayarlar (registry işlemleri programın içinden gelir).</summary>
+    private static int Tweaks(string requestPath)
+    {
+        var request = JsonSerializer.Deserialize(File.ReadAllText(requestPath), Mop.Core.Tweaks.TweakRequestJsonContext.Default.TweakRequest);
+        if (request is null)
+            return ElevatedCommand.Failed;
+        RepairRunner.RunAsync(new WindowsRepairPlatform().RestorePoint.Steps.Select(s => s with { ContinueOnError = true }), _ => { })
+            .GetAwaiter().GetResult();
+        return Mop.Platform.Windows.Tweaks.WindowsTweaks.CreateService(elevation: null).RunHere(request) ? ElevatedCommand.Ok : ElevatedCommand.Failed;
     }
 
     /// <summary>İstekte sadece görev kimlikleri vardır; çalıştırılan komutlar programın içinden gelir.</summary>

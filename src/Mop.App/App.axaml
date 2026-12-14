@@ -13,6 +13,7 @@
     <DataTemplate DataType="vm:DiskViewModel"><v:DiskView /></DataTemplate>
     <DataTemplate DataType="vm:ProgramsViewModel"><v:ProgramsView /></DataTemplate>
     <DataTemplate DataType="vm:StartupViewModel"><v:StartupView /></DataTemplate>
+    <DataTemplate DataType="vm:PrivacyViewModel"><v:PrivacyView /></DataTemplate>
     <DataTemplate DataType="vm:ModulePlaceholderViewModel"><v:ModulePlaceholderView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
   </Application.DataTemplates>

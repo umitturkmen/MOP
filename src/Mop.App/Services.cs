@@ -6,6 +6,8 @@ using Mop.Core.Repair;
 using Mop.Core.Startup;
 using Mop.Platform.Windows.Programs;
 using Mop.Platform.Windows.Startup;
+using Mop.Platform.Windows.Tweaks;
+using Mop.Core.Tweaks;
 using Mop.Core.Settings;
 using Mop.Platform.Windows;
 
@@ -23,6 +25,15 @@ internal static class Services
     public static IAppInventory Apps { get; } = new WindowsAppInventory(Elevation, Files);
 
     public static IStartupManager Startup { get; } = new WindowsStartupManager(Elevation);
+
+    private static readonly Lazy<TweakService> LazyTweaks = new(() => WindowsTweaks.CreateService(Elevation));
+
+    public static TweakService Tweaks => LazyTweaks.Value;
+
+    public static IReadOnlyList<(string Id, string Label)> TweakCategories =>
+        WindowsTweakCatalog.Load(Mop.Core.Localization.Loc.Language, Environment.OSVersion.Version.Build).Categories.Select(c => (c.Id, c.Label)).ToList();
+
+    public static void RestartExplorer() => WindowsShell.RestartExplorer();
 
     private static readonly Lazy<CleanupService> LazyCleanup = new(() => new CleanupService(new WindowsCleaningPlatform(), Elevation));
 

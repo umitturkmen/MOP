@@ -339,5 +339,20 @@
   "startup.source.FolderUser": "Başlangıç klasörü",
   "startup.source.FolderCommon": "Ortak Başlangıç klasörü",
   "startup.source.ScheduledTask": "Zamanlanmış görev",
-  "programs.updates.unavailable": "winget bulunamadı ya da çalışmadı. Onarım sayfasındaki \"winget'i onar\" işe yarayabilir."
+  "programs.updates.unavailable": "winget bulunamadı ya da çalışmadı. Onarım sayfasındaki \"winget'i onar\" işe yarayabilir.",
+  "privacy.lead": "Telemetriyi, reklamları ve yapay zekâ özelliklerini kapat, Windows'u sadeleştir. Ayarlar Win11Debloat'tan gelir; uygulamadan önce her değerin eski hali saklanır ve kapatınca tam olarak geri döner.",
+  "privacy.apply": "Değişiklikleri uygula ({0})",
+  "privacy.recommended": "Önerilenleri seç",
+  "privacy.restartexplorer": "Explorer'ı yeniden başlat",
+  "privacy.loading": "Ayarlar okunuyor…",
+  "privacy.count": "{1} ayardan {0} tanesi uygulanmış.",
+  "privacy.applying": "Uygulanıyor; önce geri yükleme noktası oluşturuluyor…",
+  "privacy.done": "{0} değişiklik uygulandı.",
+  "privacy.done.explorer": "Görev çubuğu ve Gezgin ayarları Explorer yeniden başlayınca görünür.",
+  "privacy.declined": "Windows onayı verilmediği için değişiklikler uygulanmadı.",
+  "privacy.failed": "Bazı değişiklikler uygulanamadı; ekran şu anki gerçek durumu gösteriyor.",
+  "privacy.state.applied": "Uygulandı",
+  "privacy.state.unknown": "Durum okunamadı",
+  "privacy.tag.recommended": "Önerilen",
+  "privacy.tag.pending": "Uygulanacak"
 }
