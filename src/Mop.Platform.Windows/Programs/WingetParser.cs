@@ -56,6 +56,31 @@ public static class WingetParser
         return ids;
     }
 
+    /// <summary>"winget search" tablosundaki ad, kimlik ve sürüm sütunlarını ayrıştırır.</summary>
+    public static IReadOnlyList<WingetSearchResult> ParseSearch(string output)
+    {
+        var lines = output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        var dashes = Array.FindIndex(lines, l => l.Trim().Length > 10 && l.Trim().All(c => c == '-'));
+        if (dashes <= 0)
+            return [];
+
+        var starts = ColumnStarts(lines[dashes - 1]);
+        if (starts.Count < 3)
+            return [];
+
+        var results = new List<WingetSearchResult>();
+        foreach (var line in lines.Skip(dashes + 1))
+        {
+            var name = Cell(line, starts, 0);
+            var id = Cell(line, starts, 1);
+            var version = Cell(line, starts, 2);
+            if (name.Length == 0 || id.Length == 0 || id.Contains(' ') || id.Contains('…'))
+                continue;
+            results.Add(new WingetSearchResult(name, id, version));
+        }
+        return results;
+    }
+
     private static List<int> ColumnStarts(string header)
     {
         var starts = new List<int>();

@@ -8,12 +8,15 @@
     <StackPanel Grid.Row="0" Margin="56,44,56,0" Spacing="14">
       <TextBlock Classes="title" Text="{Binding Title}" />
       <TextBlock Classes="lead" Text="{l:T install.lead}" MaxWidth="600" HorizontalAlignment="Left" />
-      <Grid ColumnDefinitions="440,220" ColumnSpacing="12" HorizontalAlignment="Left">
+      <Grid ColumnDefinitions="360,Auto,200" ColumnSpacing="10" HorizontalAlignment="Left">
         <TextBox Text="{Binding Search}" PlaceholderText="{l:T install.search}" />
-        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+        <Button Grid.Column="1" Content="{l:T install.winget.search}" Command="{Binding SearchWingetCommand}" />
+        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
       </Grid>
-      <StackPanel Orientation="Horizontal" Spacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="10">
         <Button Classes="accent primary" Content="{Binding InstallText}" Command="{Binding InstallCommand}" />
+        <Button Content="{l:T install.bundle.export}" Click="OnExportBundle" />
+        <Button Content="{l:T install.bundle.import}" Click="OnImportBundle" />
         <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
       </StackPanel>
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />

@@ -854,5 +854,15 @@
   "disk.lens.other": "Other items",
   "disk.lens.summary": "{0}   •   {1} items",
   "disk.lens.selected": "{0} items selected   •   {1}",
-  "disk.lens.remove": "Remove selected"
+  "disk.lens.remove": "Remove selected",
+  "install.winget.search": "Search winget",
+  "install.winget.searching": "Searching winget repository…",
+  "install.winget.found": "{0} packages found in winget.",
+  "install.winget.none": "No matching packages found in winget.",
+  "install.bundle.export": "Export list (JSON)",
+  "install.bundle.import": "Import list (JSON)",
+  "install.bundle.type": "MOP app bundle",
+  "install.bundle.exported": "Exported {0} packages to JSON.",
+  "install.bundle.imported": "Selected {0} packages to install.",
+  "install.bundle.invalid": "Not a valid MOP app bundle."
 }

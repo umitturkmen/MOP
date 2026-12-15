@@ -368,6 +368,17 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
         return exitCode == -1 ? null : WingetParser.ParseIds(output);
     }
 
+    public async Task<IReadOnlyList<WingetSearchResult>?> SearchWingetAsync(string query, CancellationToken cancellationToken = default)
+    {
+        var q = query.Trim();
+        if (q.Length < 2)
+            return [];
+        var (exitCode, output) = await RunWingetAsync(
+            ["search", "--query", q, "--accept-source-agreements", "--disable-interactivity", "-n", "30"],
+            null, cancellationToken);
+        return exitCode == -1 ? null : WingetParser.ParseSearch(output);
+    }
+
     public async Task<bool> InstallAsync(string wingetId, Action<string> output, CancellationToken cancellationToken = default)
     {
         Log.Info($"Installing {wingetId} with winget.");

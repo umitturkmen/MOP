@@ -98,6 +98,10 @@ public interface IAppInventory
     /// <summary>winget'in kurulu saydığı paket kimlikleri; winget çalışmazsa null.</summary>
     Task<IReadOnlySet<string>?> ListInstalledIdsAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>winget deposunda canlı uygulama arar.</summary>
+    Task<IReadOnlyList<WingetSearchResult>?> SearchWingetAsync(string query, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<WingetSearchResult>?>([]);
+
     Task<bool> InstallAsync(string wingetId, Action<string> output, CancellationToken cancellationToken = default);
 
     /// <summary>Tek bir paketi (id) ya da hepsini (id null) günceller.</summary>

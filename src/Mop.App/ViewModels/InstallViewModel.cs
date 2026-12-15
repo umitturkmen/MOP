@@ -26,7 +26,8 @@ public sealed partial class CatalogItem(CatalogApp app) : ObservableObject
 public sealed partial class InstallViewModel : PageViewModel
 {
     private readonly IAppInventory _inventory;
-    private readonly IReadOnlyList<CatalogItem> _all;
+    private readonly List<CatalogItem> _all;
+    private IReadOnlySet<string>? _installedIds;
 
     public InstallViewModel(IAppInventory inventory, IReadOnlyList<CatalogApp> catalog) : base("install", "\uE896")
     {
@@ -53,7 +54,7 @@ public sealed partial class InstallViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(InstallCommand))]
+    [NotifyCanExecuteChangedFor(nameof(InstallCommand), nameof(SearchWingetCommand))]
     public partial bool IsBusy { get; private set; }
 
     public bool IsIdle => !IsBusy;
@@ -86,10 +87,84 @@ public sealed partial class InstallViewModel : PageViewModel
     private async Task MarkInstalledAsync()
     {
         Status = Loc.T("install.checking");
-        var ids = await _inventory.ListInstalledIdsAsync();
+        _installedIds = await _inventory.ListInstalledIdsAsync();
         foreach (var item in _all)
-            item.IsInstalled = ids?.Contains(item.App.WingetId) == true;
-        Status = ids is null ? Loc.T("programs.updates.unavailable") : null;
+            item.IsInstalled = _installedIds?.Contains(item.App.WingetId) == true;
+        Status = _installedIds is null ? Loc.T("programs.updates.unavailable") : null;
+    }
+
+    private CatalogItem AddOrGetItem(string name, string wingetId, string? description = null)
+    {
+        var existing = _all.FirstOrDefault(i => string.Equals(i.App.WingetId, wingetId, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+            return existing;
+        var item = new CatalogItem(new CatalogApp(wingetId, name, "winget", description ?? wingetId, wingetId, false, null))
+        {
+            IsInstalled = _installedIds?.Contains(wingetId) == true,
+        };
+        item.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CatalogItem.IsChecked)) UpdateSelection(); };
+        _all.Add(item);
+        return item;
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SearchWingetAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Search) || Search.Trim().Length < 2)
+            return;
+        IsBusy = true;
+        Status = Loc.T("install.winget.searching");
+        try
+        {
+            var found = await _inventory.SearchWingetAsync(Search.Trim());
+            if (found is null)
+            {
+                Status = Loc.T("programs.updates.unavailable");
+                return;
+            }
+            var shown = new List<CatalogItem>();
+            foreach (var res in found)
+                shown.Add(AddOrGetItem(res.Name, res.Id, $"{res.Id}  ({res.Version})"));
+            Items = shown;
+            Status = found.Count == 0
+                ? Loc.T("install.winget.none")
+                : Loc.T("install.winget.found", ByteSize.Count(found.Count));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public async Task<string> ExportBundleJsonAsync()
+    {
+        var selected = _all.Where(i => i.IsChecked).Select(i => i.App.WingetId).ToList();
+        IEnumerable<string> ids = selected.Count > 0
+            ? selected
+            : (_installedIds ?? await _inventory.ListInstalledIdsAsync() ?? (IReadOnlySet<string>)new HashSet<string>());
+        var idList = ids.ToList();
+        Status = Loc.T("install.bundle.exported", ByteSize.Count(idList.Count));
+        return AppBundle.Serialize(idList);
+    }
+
+    public void ImportBundleJson(string json)
+    {
+        var ids = AppBundle.Deserialize(json);
+        if (ids is null || ids.Count == 0)
+        {
+            Status = Loc.T("install.bundle.invalid");
+            return;
+        }
+        foreach (var id in ids)
+        {
+            var item = AddOrGetItem(id, id, id);
+            item.IsChecked = true;
+        }
+        SelectedCategory = Categories[0];
+        Search = "";
+        Filter();
+        UpdateSelection();
+        Status = Loc.T("install.bundle.imported", ByteSize.Count(ids.Count));
     }
 
     private bool CanInstall() => IsIdle && SelectedCount > 0;
