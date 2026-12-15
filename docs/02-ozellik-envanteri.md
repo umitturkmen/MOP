@@ -66,7 +66,7 @@ Kaynak kısaltmaları:
 | "Giriş yaptığım siteleri koru" çerez beyaz listesi | BB, TRON | ✅ v0.5 |
 | SQLite veritabanı küçültme (vacuum) | BB | ✅ v0.5 |
 | JSON/INI içinden kayıt silme | BB | ✅ v0.1.1 |
-| Winapp2.ini desteği (4.000+ uygulama, isteğe bağlı indirme) | W2, BB, WC | 📅 v0.2 |
+| Winapp2.ini desteği (4.000+ uygulama, isteğe bağlı indirme) | W2, BB, WC | ✅ v0.5 (Ayarlar'dan indirilir; sadece kurulu uygulamalar, hiçbiri varsayılan seçili değil; bu bilgisayarda 183 giriş) |
 | Bileşen deposu temizliği (`DISM /StartComponentCleanup`) | CTT, TRON, SOP | ✅ v0.1.2 |
 | Windows.old ve eski kurulum dosyaları | ODK, SOP | ✅ v0.4 (Onarım → Alan kazan → Windows Disk Temizleme) |
 | Hariç tutma listesi (bu klasöre dokunma) | BB | ✅ v0.4 (yetkili temizlikte de geçerli) |

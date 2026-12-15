@@ -641,5 +641,18 @@
   "disk.compress.running": "Processing {0}…",
   "disk.compress.done": "{0} was compressed.",
   "disk.compress.undone": "{0} was uncompressed.",
-  "disk.compress.failed": "{0} could not be processed (admin rights may be needed)."
+  "disk.compress.failed": "{0} could not be processed (admin rights may be needed).",
+  "cleanup.winapp2.applications": "Applications",
+  "cleanup.winapp2.internet": "Internet",
+  "cleanup.winapp2.multimedia": "Multimedia",
+  "cleanup.winapp2.utilities": "Utilities",
+  "cleanup.winapp2.windows": "Windows",
+  "cleanup.winapp2.browsers": "Browsers",
+  "settings.winapp2": "Extra cleaners (Winapp2)",
+  "settings.winapp2.desc": "More than 4,000 community-made app definitions (CC BY-SA 4.0, github.com/MoscaDotTo/Winapp2). Once downloaded, the Cleanup page shows only those installed on this computer; none of them are selected by default.",
+  "settings.winapp2.none": "Not installed.",
+  "settings.winapp2.installed": "Installed (dated {0}).",
+  "settings.winapp2.downloading": "Downloading…",
+  "settings.winapp2.failed": "Could not download. Check your internet connection.",
+  "settings.winapp2.download": "Download or update"
 }

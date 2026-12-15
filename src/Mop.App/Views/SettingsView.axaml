@@ -75,6 +75,20 @@
         </StackPanel>
 
         <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.winapp2}" />
+          <Border Classes="group">
+            <StackPanel Margin="20,14" Spacing="8">
+              <TextBlock Classes="muted" Text="{l:T settings.winapp2.desc}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Winapp2Status}" FontWeight="Medium" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="{l:T settings.winapp2.download}" Command="{Binding DownloadWinapp2Command}" />
+                <Button Content="{l:T settings.exclusions.remove}" Command="{Binding RemoveWinapp2Command}" IsVisible="{Binding HasWinapp2}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
           <TextBlock Classes="section" Text="{l:T settings.cookies}" />
           <Border Classes="group">
             <StackPanel Margin="20,14" Spacing="8">

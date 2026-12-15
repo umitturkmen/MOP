@@ -641,5 +641,18 @@
   "disk.compress.running": "{0} işleniyor…",
   "disk.compress.done": "{0} sıkıştırıldı.",
   "disk.compress.undone": "{0} sıkıştırması açıldı.",
-  "disk.compress.failed": "{0} işlenemedi (yetki gerekebilir)."
+  "disk.compress.failed": "{0} işlenemedi (yetki gerekebilir).",
+  "cleanup.winapp2.applications": "Uygulamalar",
+  "cleanup.winapp2.internet": "İnternet",
+  "cleanup.winapp2.multimedia": "Multimedya",
+  "cleanup.winapp2.utilities": "Araçlar",
+  "cleanup.winapp2.windows": "Windows",
+  "cleanup.winapp2.browsers": "Tarayıcılar",
+  "settings.winapp2": "Ek temizleyiciler (Winapp2)",
+  "settings.winapp2.desc": "Topluluğun hazırladığı 4.000'den fazla uygulama tanımı (CC BY-SA 4.0, github.com/MoscaDotTo/Winapp2). İndirilince Temizlik sayfasında sadece bu bilgisayarda kurulu olanlar görünür; hiçbiri kendiliğinden seçili gelmez.",
+  "settings.winapp2.none": "Yüklü değil.",
+  "settings.winapp2.installed": "Yüklü ({0} tarihli).",
+  "settings.winapp2.downloading": "İndiriliyor…",
+  "settings.winapp2.failed": "İndirilemedi. İnternet bağlantını kontrol et.",
+  "settings.winapp2.download": "İndir ya da güncelle"
 }

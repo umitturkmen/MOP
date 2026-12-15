@@ -25,6 +25,58 @@ public sealed partial class SettingsViewModel : PageViewModel
         _ = LoadAutoCleanAsync();
     }
 
+    // --- Winapp2 ---
+
+    private const string Winapp2Url = "https://raw.githubusercontent.com/MoscaDotTo/Winapp2/master/Winapp2.ini";
+
+    [ObservableProperty]
+    public partial string Winapp2Status { get; private set; } = Winapp2Text();
+
+    public bool HasWinapp2 => File.Exists(Mop.Core.AppPaths.Winapp2File);
+
+    private static string Winapp2Text()
+    {
+        var file = new FileInfo(Mop.Core.AppPaths.Winapp2File);
+        return file.Exists ? Loc.T("settings.winapp2.installed", file.LastWriteTime.ToString("d", Mop.Core.Formatting.ByteSize.Culture)) : Loc.T("settings.winapp2.none");
+    }
+
+    [RelayCommand]
+    private async Task DownloadWinapp2Async()
+    {
+        Winapp2Status = Loc.T("settings.winapp2.downloading");
+        try
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("MOP");
+            var text = await http.GetStringAsync(Winapp2Url);
+            // Beklenen dosya mı: Winapp2 başlığı ve en az birkaç yüz giriş.
+            if (!text.Contains("Winapp2", StringComparison.Ordinal) || text.Split("\n[", StringSplitOptions.None).Length < 500)
+            {
+                Winapp2Status = Loc.T("settings.winapp2.failed");
+                return;
+            }
+            Directory.CreateDirectory(Mop.Core.AppPaths.DataDir);
+            var temp = Mop.Core.AppPaths.Winapp2File + ".tmp";
+            await File.WriteAllTextAsync(temp, text);
+            File.Move(temp, Mop.Core.AppPaths.Winapp2File, overwrite: true);
+            Services.Cleanup.ReloadCatalog();
+            App.ReloadMainWindow(Key);
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
+        {
+            Mop.Core.Logging.Log.Warn($"Winapp2 download failed: {ex.Message}");
+            Winapp2Status = Loc.T("settings.winapp2.failed");
+        }
+    }
+
+    [RelayCommand]
+    private void RemoveWinapp2()
+    {
+        File.Delete(Mop.Core.AppPaths.Winapp2File);
+        Services.Cleanup.ReloadCatalog();
+        App.ReloadMainWindow(Key);
+    }
+
     /// <summary>Temizliğin asla dokunmayacağı klasörler.</summary>
     public System.Collections.ObjectModel.ObservableCollection<string> Exclusions { get; } = new(Services.Settings.Exclusions);
 

@@ -16,4 +16,7 @@ public static class AppPaths
     public static string LogDir { get; } = Path.Combine(DataDir, "logs");
 
     public static string SettingsFile { get; } = Path.Combine(DataDir, "settings.json");
+
+    /// <summary>Kullanıcının indirdiği Winapp2.ini (varsa ek temizleyiciler).</summary>
+    public static string Winapp2File { get; } = Path.Combine(DataDir, "winapp2.ini");
 }

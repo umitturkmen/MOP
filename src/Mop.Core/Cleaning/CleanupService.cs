@@ -35,10 +35,34 @@ public sealed class CleanupService
         _elevation = elevation;
         _scanner = new CleanupScanner(platform);
         _executor = new CleanupExecutor(platform);
-        Cleaners = CleanerCatalog.Load(platform);
+        _cleaners = new Lazy<IReadOnlyList<CleanerDefinition>>(LoadCleaners);
     }
 
-    public IReadOnlyList<CleanerDefinition> Cleaners { get; }
+    private Lazy<IReadOnlyList<CleanerDefinition>> _cleaners;
+
+    /// <summary>Gömülü tanımlar ve (indirildiyse) Winapp2; ilk kullanımda yüklenir, Winapp2 algılaması birkaç saniye sürebilir.</summary>
+    public IReadOnlyList<CleanerDefinition> Cleaners => _cleaners.Value;
+
+    /// <summary>Winapp2 dosyası değişince bir sonraki analizde yeniden okunur.</summary>
+    public void ReloadCatalog() => _cleaners = new Lazy<IReadOnlyList<CleanerDefinition>>(LoadCleaners);
+
+    private IReadOnlyList<CleanerDefinition> LoadCleaners()
+    {
+        var cleaners = CleanerCatalog.Load(_platform).ToList();
+        if (File.Exists(AppPaths.Winapp2File))
+        {
+            try
+            {
+                cleaners.AddRange(Winapp2Reader.Parse(File.ReadAllText(AppPaths.Winapp2File), _platform,
+                    key => Localization.Loc.TryT($"cleanup.winapp2.{key}") ?? key));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                Logging.Log.Warn($"Winapp2.ini could not be read: {ex.Message}");
+            }
+        }
+        return cleaners;
+    }
 
     /// <summary>Bu bilgisayarda gösterilecek temizleyiciler: sistem temizleyicileri her zaman, diğerleri kuruluysa.</summary>
     public IReadOnlyList<CleanerDefinition> Detected() =>
