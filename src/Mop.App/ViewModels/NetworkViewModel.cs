@@ -48,14 +48,17 @@ public sealed partial class NetworkViewModel : PageViewModel
 {
     private readonly INetworkTools _tools;
     private readonly IHostsEditor _hosts;
+    private readonly IAppFirewall _firewall;
 
-    public NetworkViewModel(INetworkTools tools, IHostsEditor hosts) : base("network", "\uE968")
+    public NetworkViewModel(INetworkTools tools, IHostsEditor hosts, IAppFirewall firewall) : base("network", "\uE968")
     {
         _tools = tools;
         _hosts = hosts;
+        _firewall = firewall;
         Providers = DnsProviders.All.Select(p => new DnsChoice(p)).ToList();
         ReloadHosts();
         _ = RefreshAsync();
+        _ = RefreshFirewallAsync();
     }
 
     public bool SupportsDoh => _tools.SupportsDoh;
@@ -267,6 +270,60 @@ public sealed partial class NetworkViewModel : PageViewModel
             {
                 HostsStatus = Loc.T("network.hosts.failed");
             }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // --- Uygulama bazlı güvenlik duvarı (Firewall) ---
+
+    public ObservableCollection<FirewallRuleInfo> BlockedApps { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasNoBlockedApps { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial string? FirewallStatus { get; private set; }
+
+    private async Task RefreshFirewallAsync()
+    {
+        var rules = await _firewall.ListBlockedAsync();
+        BlockedApps.Clear();
+        foreach (var rule in rules)
+            BlockedApps.Add(rule);
+        HasNoBlockedApps = BlockedApps.Count == 0;
+    }
+
+    public async Task BlockAppAsync(string exePath)
+    {
+        IsBusy = true;
+        FirewallStatus = null;
+        try
+        {
+            var ok = await _firewall.BlockAppAsync(exePath);
+            FirewallStatus = ok ? Loc.T("network.fw.blocked", Path.GetFileName(exePath)) : Loc.T("network.fw.failed");
+            if (ok)
+                await RefreshFirewallAsync();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task UnblockAppAsync(FirewallRuleInfo rule)
+    {
+        IsBusy = true;
+        FirewallStatus = null;
+        try
+        {
+            var ok = await _firewall.UnblockAppAsync(rule.RuleName);
+            FirewallStatus = ok ? Loc.T("network.fw.unblocked") : Loc.T("network.fw.failed");
+            if (ok)
+                await RefreshFirewallAsync();
         }
         finally
         {

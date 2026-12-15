@@ -885,5 +885,14 @@
   "programs.reset": "Sıfırla",
   "programs.reset.tip": "Programı silmeden yalnızca AppData ayar ve önbellek klasörlerini Geri Dönüşüm Kutusu'na taşır",
   "programs.reset.done": "{0} sıfırlandı ({1} veri klasörü Geri Dönüşüm Kutusu'na taşındı).",
-  "programs.reset.none": "{0} için sıfırlanacak AppData klasörü bulunamadı."
+  "programs.reset.none": "{0} için sıfırlanacak AppData klasörü bulunamadı.",
+  "network.fw.title": "Uygulama internet engeli (Güvenlik Duvarı)",
+  "network.fw.desc": "Seçtiğin bir programın internete erişimini Windows Güvenlik Duvarı üzerinden tek tıkla keser. Yalnızca MOP'un eklediği kurallar listelenir ve geri kaldırılabilir.",
+  "network.fw.block": "Program seç ve engelle (.exe)",
+  "network.fw.unblock": "Engeli kaldır",
+  "network.fw.empty": "MOP ile engellenmiş uygulama yok.",
+  "network.fw.type": "Uygulama (.exe)",
+  "network.fw.blocked": "{0} için internet erişimi engellendi.",
+  "network.fw.unblocked": "İnternet engeli kaldırıldı.",
+  "network.fw.failed": "Güvenlik Duvarı kuralı değiştirilemedi."
 }

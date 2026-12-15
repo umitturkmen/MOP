@@ -26,6 +26,7 @@ public static class ElevatedHost
                 Hardware.WindowsHardwareInfo.SmartCommand when args.Count == 2 => Hardware.WindowsHardwareInfo.WriteHealthElevated(args[1]),
                 Network.WindowsNetworkTools.ElevatedCommandName when args.Count == 2 => Network.WindowsNetworkTools.ApplyElevated(args[1]),
                 Network.WindowsHostsEditor.ElevatedCommandName when args.Count == 2 => Network.WindowsHostsEditor.ApplyElevated(args[1]),
+                Network.WindowsAppFirewall.ElevatedCommandName when args.Count == 3 => Network.WindowsAppFirewall.ApplyElevated(args[1], args[2]),
                 SystemTools.WindowsPathManager.ElevatedCommandName when args.Count == 2 => SystemTools.WindowsPathManager.ApplyElevated(args[1]),
                 DiskAnalysis.WindowsMftReader.ElevatedCommandName when args.Count == 3 => DiskAnalysis.WindowsMftReader.ScanElevated(args[1], args[2]),
                 DiskAnalysis.WindowsDeletedRecovery.ScanCommandName when args.Count == 3 => DiskAnalysis.WindowsDeletedRecovery.ScanDeletedElevated(args[1], args[2]),

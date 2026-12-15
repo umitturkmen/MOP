@@ -885,5 +885,14 @@
   "programs.reset": "Reset",
   "programs.reset.tip": "Moves only the app's AppData settings and cache folders to the Recycle Bin without uninstalling",
   "programs.reset.done": "Reset {0} ({1} data folders moved to the Recycle Bin).",
-  "programs.reset.none": "No AppData folders found to reset for {0}."
+  "programs.reset.none": "No AppData folders found to reset for {0}.",
+  "network.fw.title": "App internet blocker (Windows Firewall)",
+  "network.fw.desc": "Blocks a chosen program's internet access via Windows Firewall in one click. Only MOP-created rules are listed and can be removed anytime.",
+  "network.fw.block": "Choose program to block (.exe)",
+  "network.fw.unblock": "Unblock",
+  "network.fw.empty": "No apps blocked by MOP.",
+  "network.fw.type": "Executable (.exe)",
+  "network.fw.blocked": "Blocked internet access for {0}.",
+  "network.fw.unblocked": "Internet block removed.",
+  "network.fw.failed": "Could not update Windows Firewall rule."
 }

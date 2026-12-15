@@ -46,6 +46,8 @@ internal static class Services
 
     public static Mop.Core.Network.IHostsEditor Hosts { get; } = new Mop.Platform.Windows.Network.WindowsHostsEditor(Elevation);
 
+    public static Mop.Core.Network.IAppFirewall Firewall { get; } = new Mop.Platform.Windows.Network.WindowsAppFirewall(Elevation);
+
     public static Mop.Core.SystemTools.IPathManager PathManager { get; } = new Mop.Platform.Windows.SystemTools.WindowsPathManager(Elevation);
 
     public static Mop.Core.SystemTools.IUserFoldersManager UserFolders { get; } = new Mop.Platform.Windows.SystemTools.WindowsUserFolders();

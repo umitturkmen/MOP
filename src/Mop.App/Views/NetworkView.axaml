@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:net="using:Mop.Core.Network"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.NetworkView"
              x:DataType="vm:NetworkViewModel">
@@ -122,6 +123,35 @@
             <TextBox Grid.Column="2" Text="{Binding NewHostComment}" PlaceholderText="{l:T network.hosts.comment}" />
             <Button Grid.Column="3" Content="{l:T network.hosts.add}" Command="{Binding AddHostEntryCommand}" />
           </Grid>
+        </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,24,0,0">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock Classes="section" Text="{l:T network.fw.title}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{l:T network.fw.block}" Click="OnBlockApp" />
+          </Grid>
+          <TextBlock Classes="muted small" Text="{l:T network.fw.desc}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding FirewallStatus}" FontWeight="Medium" TextWrapping="Wrap"
+                     IsVisible="{Binding FirewallStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes="rule" />
+          <TextBlock Classes="muted" Text="{l:T network.fw.empty}" IsVisible="{Binding HasNoBlockedApps}" Margin="0,4" />
+          <ItemsControl ItemsSource="{Binding BlockedApps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="net:FirewallRuleInfo">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,6">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding RuleName}" FontWeight="SemiBold" />
+                      <TextBlock Classes="muted small" Text="{Binding ProgramPath}" TextTrimming="PathSegmentEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{l:T network.fw.unblock}" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:NetworkViewModel)DataContext).UnblockAppCommand}" VerticalAlignment="Center" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </StackPanel>
       </StackPanel>
     </Grid>
