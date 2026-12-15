@@ -4,6 +4,7 @@ using Mop.Core.Abstractions;
 using Mop.Core.Localization;
 using Mop.Core.Logging;
 using Mop.Core.Settings;
+using Mop.Platform.Windows;
 
 namespace Mop.App.ViewModels;
 
@@ -21,6 +22,33 @@ public sealed partial class SettingsViewModel : PageViewModel
         _elevation = elevation;
         SelectedLanguage = Languages.First(l => l.Value == Loc.Language);
         SelectedTheme = Themes.First(t => t.Value == Services.Settings.Theme);
+        _ = LoadAutoCleanAsync();
+    }
+
+    public IReadOnlyList<Choice<AutoCleanFrequency>> AutoCleanChoices { get; } =
+        Enum.GetValues<AutoCleanFrequency>().Select(f => new Choice<AutoCleanFrequency>(f, Loc.T($"autoclean.{f}"))).ToList();
+
+    private bool _loadingAutoClean = true;
+
+    [ObservableProperty]
+    public partial Choice<AutoCleanFrequency>? SelectedAutoClean { get; set; }
+
+    [ObservableProperty]
+    public partial string? AutoCleanStatus { get; private set; }
+
+    private async Task LoadAutoCleanAsync()
+    {
+        var current = await Task.Run(AutoCleanSchedule.Current);
+        SelectedAutoClean = AutoCleanChoices.First(c => c.Value == current);
+        _loadingAutoClean = false;
+    }
+
+    async partial void OnSelectedAutoCleanChanged(Choice<AutoCleanFrequency>? value)
+    {
+        if (_loadingAutoClean || value is null)
+            return;
+        var ok = await Task.Run(() => AutoCleanSchedule.Set(value.Value, Environment.ProcessPath!));
+        AutoCleanStatus = ok ? Loc.T("settings.autoclean.saved") : Loc.T("settings.autoclean.failed");
     }
 
     public IReadOnlyList<Choice<string>> Languages { get; } = [new("tr", "Türkçe"), new("en", "English")];

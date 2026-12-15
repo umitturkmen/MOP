@@ -16,6 +16,10 @@ internal static class Program
         if (args.Length > 0 && args[0] == ElevatedCommand.Switch)
             return ElevatedHost.Run(args[1..]);
 
+        // Komut satırı: pencere açılmaz.
+        if (args.Length > 0 && Cli.Commands.Contains(args[0], StringComparer.OrdinalIgnoreCase))
+            return Cli.Run(args);
+
         Log.Info($"MOP {typeof(Program).Assembly.GetName().Version} starting.");
         // Avalonia'nın uyarı ve hataları (ör. bağlama hataları) da log dosyasına gider.
         System.Diagnostics.Trace.Listeners.Add(new LogTraceListener());

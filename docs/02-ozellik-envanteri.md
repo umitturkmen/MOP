@@ -46,7 +46,7 @@ Kaynak kısaltmaları:
 | Günlük log dosyaları | Hepsi | ✅ v0.1.0 |
 | İşlem raporu (ne yapıldı, ne atlandı, ne yeniden başlatma istiyor) | BN, TRON | ✅ v0.1.1 (temizlik raporu) |
 | Geri yükleme noktası oluşturma | CTT, ODK, TRON, W11D | ✅ v0.1.2 |
-| Komut satırı (`mop clean`, `mop repair`) ve sessiz çalıştırma | BB, OPT, W11D, TRON | 📅 v0.3 |
+| Komut satırı (`mop clean`, `mop repair`) ve sessiz çalıştırma | BB, OPT, W11D, TRON | ✅ v0.4 (`MOP.exe clean [--dry-run] [--admin]`, `repair <görev>`, `schedule`) |
 | Profil/ön ayar dosyası ile çalıştırma (Minimal/Standart/Gelişmiş) | CTT, OPT, W11D | 📅 v0.2 |
 | Otomatik güncelleme kontrolü (isteğe bağlı) | OPT, UGU | 📅 v0.3 |
 | Taşınabilir (portable) mod | BB, UGU, WDS | 📅 v0.3 |
@@ -71,7 +71,7 @@ Kaynak kısaltmaları:
 | Windows.old ve eski kurulum dosyaları | ODK, SOP | ✅ v0.4 (Onarım → Alan kazan → Windows Disk Temizleme) |
 | Hariç tutma listesi (bu klasöre dokunma) | BB | 📅 v0.2 |
 | Güvenli silme (shred) ve boş alanı silme | BB | 📅 v0.3 |
-| Zamanlanmış otomatik temizlik | SOP, WC, OPT | 📅 v0.3 |
+| Zamanlanmış otomatik temizlik | SOP, WC, OPT | ✅ v0.4 (Ayarlar ya da `MOP.exe schedule weekly`) |
 | Sürücü deposu (DriverStore) eski paket temizliği | DriverStoreExplorer fikri | ✅ v0.4 (Windows'un "Device Driver Packages" temizleyicisiyle) |
 | Hazırda bekletme dosyası, Reserved Storage, CompactOS | CTT, ODK | ✅ v0.4 |
 | Programı başka diske taşıma (junction) | WC (fikir) | 📅 v0.4 |

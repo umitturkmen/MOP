@@ -438,5 +438,14 @@
   "bugcheck.0x133": "Bir sürücü ya da SSD yazılımı çok uzun süre yanıt vermedi. Yonga seti ve SSD sürücülerini güncelle.",
   "bugcheck.0x139": "Çekirdek güvenlik denetimi başarısız oldu; genelde bozuk sürücü ya da bellek.",
   "bugcheck.0x154": "Bellek sıkıştırma deposunda beklenmeyen hata; disk ya da RAM.",
-  "bugcheck.0x1E0": "Bir sürücü geçersiz bir işlem yaptı."
+  "bugcheck.0x1E0": "Bir sürücü geçersiz bir işlem yaptı.",
+  "settings.autoclean": "Otomatik temizlik",
+  "settings.autoclean.desc": "Seçtiğin aralıkla, pazar öğlen (aylıkta ayın 1'i) güvenli öğeleri sessizce temizler. Windows onayı istemez; yönetici gerektiren öğelere dokunmaz.",
+  "settings.autoclean.saved": "Kaydedildi.",
+  "settings.autoclean.failed": "Görev Zamanlayıcı'ya kaydedilemedi.",
+  "autoclean.Off": "Kapalı",
+  "autoclean.Weekly": "Haftalık",
+  "autoclean.Monthly": "Aylık",
+  "cli.unknown": "Bilinmeyen görev: {0}. Liste için: MOP.exe repair",
+  "cli.help": "MOP komut satırı\n\n  MOP.exe clean              Güvenli öğeleri temizler (yönetici gerektirenler hariç)\n  MOP.exe clean --dry-run    Sadece ne silineceğini gösterir\n  MOP.exe clean --admin      Yönetici gerektiren güvenli öğeleri de temizler (Windows onayı ister)\n  MOP.exe repair             Onarım görevlerini listeler\n  MOP.exe repair <görev>     Bir onarım görevini çalıştırır, ör. MOP.exe repair system_files\n  MOP.exe schedule           Otomatik temizlik ayarını gösterir\n  MOP.exe schedule weekly|monthly|off\n\nÇıktıyı beklemek için PowerShell'de: MOP.exe clean | Out-Host"
 }

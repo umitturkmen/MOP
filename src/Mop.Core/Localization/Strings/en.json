@@ -438,5 +438,14 @@
   "bugcheck.0x133": "A driver or SSD firmware did not respond for too long. Update chipset and SSD drivers.",
   "bugcheck.0x139": "A kernel security check failed; usually a broken driver or memory.",
   "bugcheck.0x154": "Unexpected error in the memory compression store; disk or RAM.",
-  "bugcheck.0x1E0": "A driver performed an invalid operation."
+  "bugcheck.0x1E0": "A driver performed an invalid operation.",
+  "settings.autoclean": "Automatic cleanup",
+  "settings.autoclean.desc": "Silently cleans the safe items on the interval you choose, Sundays at noon (monthly: on the 1st). No Windows approval is asked; items needing admin rights are left alone.",
+  "settings.autoclean.saved": "Saved.",
+  "settings.autoclean.failed": "Could not save to Task Scheduler.",
+  "autoclean.Off": "Off",
+  "autoclean.Weekly": "Weekly",
+  "autoclean.Monthly": "Monthly",
+  "cli.unknown": "Unknown task: {0}. For the list: MOP.exe repair",
+  "cli.help": "MOP command line\n\n  MOP.exe clean              Cleans the safe items (except those needing admin rights)\n  MOP.exe clean --dry-run    Only shows what would be deleted\n  MOP.exe clean --admin      Also cleans safe items that need admin rights (asks for Windows approval)\n  MOP.exe repair             Lists the repair tasks\n  MOP.exe repair <task>      Runs a repair task, e.g. MOP.exe repair system_files\n  MOP.exe schedule           Shows the automatic cleanup setting\n  MOP.exe schedule weekly|monthly|off\n\nTo wait for the output in PowerShell: MOP.exe clean | Out-Host"
 }

@@ -20,6 +20,15 @@ Ayrıntılar: [docs/01-arastirma-ve-kararlar.md](docs/01-arastirma-ve-kararlar.m
 ## Lisans
 [GPL-3.0](LICENSE)
 
+## Komut satırı
+```powershell
+MOP.exe clean --dry-run   # ne silineceğini göster
+MOP.exe clean             # güvenli öğeleri temizle
+MOP.exe repair            # onarım görevlerini listele
+MOP.exe repair system_files
+MOP.exe schedule weekly   # haftalık otomatik temizlik
+```
+
 ## Geliştirme
 Gereken: .NET 10 SDK.
 
