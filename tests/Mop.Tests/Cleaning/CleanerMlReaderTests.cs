@@ -17,11 +17,11 @@ public class CleanerMlReaderTests
           <option id="cache">
             <label>Cache</label>
             <action command="delete" search="walk.all" path="$$profile$$\Cache"/>
-            <action command="sqlite.vacuum" search="file" path="$$profile$$\db"/>
+            <action command="win.shell.change.notify" search="file" path="$$profile$$\db"/>
           </option>
           <option id="history">
             <label>History</label>
-            <action command="chrome.history" search="file" path="$$profile$$\History"/>
+            <action command="office_registrymodifications" search="file" path="$$profile$$\History"/>
             <action command="delete" search="file" path="$$profile$$\History-journal"/>
           </option>
           <option id="linux_only">
@@ -40,7 +40,7 @@ public class CleanerMlReaderTests
     }
 
     [Fact]
-    public void Vacuum_is_skipped_but_the_option_stays() =>
+    public void Ignorable_commands_are_skipped_but_the_option_stays() =>
         Assert.Single(CleanerMlReader.Parse(Sample, "windows")!.Options.Single(o => o.Id == "cache").Actions);
 
     [Fact]

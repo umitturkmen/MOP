@@ -10,11 +10,11 @@ public static class CleanerMlReader
 {
     /// <summary>Motorun çalıştırabildiği komutlar.</summary>
     public static readonly IReadOnlySet<string> SupportedCommands =
-        new HashSet<string>(StringComparer.Ordinal) { "delete", "winreg", "json", "ini", "mop.recyclebin", "mop.clipboard" };
+        new HashSet<string>(BrowserDatabases.Commands, StringComparer.Ordinal) { "delete", "winreg", "json", "ini", "mop.recyclebin", "mop.clipboard" };
 
     /// <summary>Atlanması veri kaybına ya da yanıltıcı sonuca yol açmayan komutlar (sadece optimizasyon).</summary>
     public static readonly IReadOnlySet<string> IgnorableCommands =
-        new HashSet<string>(StringComparer.Ordinal) { "sqlite.vacuum", "win.shell.change.notify" };
+        new HashSet<string>(StringComparer.Ordinal) { "win.shell.change.notify" };
 
     /// <summary>Kullanıcı verisi sildiği için varsayılan seçili gelmeyen BleachBit seçenekleri.</summary>
     private static readonly HashSet<string> CautionOptionIds = new(StringComparer.Ordinal)

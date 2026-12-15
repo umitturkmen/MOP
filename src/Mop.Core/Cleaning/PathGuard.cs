@@ -14,6 +14,12 @@ public sealed class PathGuard
     public void SetUserExclusions(IEnumerable<string> folders) =>
         _userExclusions = folders.Where(f => f.Length > 0).Select(Trim).ToArray();
 
+    /// <summary>Çerezleri silinmeyen siteler (alt alan adları dahil); oturumlar açık kalır.</summary>
+    public IReadOnlyList<string> KeepCookies { get; private set; } = [];
+
+    public void SetKeepCookies(IEnumerable<string> domains) =>
+        KeepCookies = domains.Select(d => d.Trim()).Where(d => d.Length > 0).ToArray();
+
     /// <param name="protectedExact">Kendisi silinemeyen klasörler (içindekiler silinebilir), ör. C:\Windows\Temp.</param>
     /// <param name="protectedTrees">Kendisi de içindeki hiçbir şey de silinemeyen klasörler, ör. Belgeler.</param>
     public PathGuard(IEnumerable<string> protectedExact, IEnumerable<string> protectedTrees, bool caseInsensitive)

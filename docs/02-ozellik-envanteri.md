@@ -62,9 +62,9 @@ Kaynak kısaltmaları:
 | Geliştirici önbellekleri: npm, pnpm, yarn, NuGet, pip, Gradle, Maven, Cargo, Go, Dart/Flutter, Composer, node-gyp, Electron | BB, WC | ✅ v0.1.1 |
 | Çalışan uygulama uyarısı (ör. Chrome açıkken) | BB | ✅ v0.1.1 |
 | Bağlantıları (junction/symlink) asla takip etmeme, kritik klasör koruması | BB | ✅ v0.1.1 |
-| Tarayıcı geçmişi/çerez/otomatik doldurma (SQLite içinden satır silme) | BB | 📅 v0.1.5 |
-| "Giriş yaptığım siteleri koru" çerez beyaz listesi | BB, TRON | 📅 v0.1.5 |
-| SQLite veritabanı küçültme (vacuum) | BB | 📅 v0.1.5 |
+| Tarayıcı geçmişi/çerez/otomatik doldurma (SQLite içinden satır silme) | BB | ✅ v0.5 |
+| "Giriş yaptığım siteleri koru" çerez beyaz listesi | BB, TRON | ✅ v0.5 |
+| SQLite veritabanı küçültme (vacuum) | BB | ✅ v0.5 |
 | JSON/INI içinden kayıt silme | BB | ✅ v0.1.1 |
 | Winapp2.ini desteği (4.000+ uygulama, isteğe bağlı indirme) | W2, BB, WC | 📅 v0.2 |
 | Bileşen deposu temizliği (`DISM /StartComponentCleanup`) | CTT, TRON, SOP | ✅ v0.1.2 |

@@ -21,6 +21,10 @@ public sealed class AppSettings
     /// <summary>Temizliğin asla dokunmayacağı klasörler.</summary>
     public List<string> Exclusions { get; set; } = [];
 
+    /// <summary>Çerez temizliğinde oturumu korunan siteler.</summary>
+    public List<string> KeepCookies { get; set; } =
+        ["google.com", "youtube.com", "github.com", "microsoft.com", "live.com", "outlook.com"];
+
     public static AppSettings Load(string path)
     {
         try

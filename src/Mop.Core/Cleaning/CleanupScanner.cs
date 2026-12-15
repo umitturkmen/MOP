@@ -9,6 +9,9 @@ public sealed record RegistryTarget(string Key, string? ValueName);
 /// <summary>Bir ayar dosyasından tek kaydın silinmesi (json/ini).</summary>
 public sealed record EditTarget(string Path, string Command, string? Address, string? Section, string? Parameter);
 
+/// <summary>Bir veritabanının içinden kayıt silme ya da küçültme (bkz. <see cref="BrowserDatabases"/>).</summary>
+public sealed record DatabaseTarget(string Path, string Command, long Rows, long Bytes);
+
 /// <summary>Bir seçeneğin analiz sonucu: silinecek her şey ve toplam boyut.</summary>
 public sealed class OptionScanResult(CleanerDefinition cleaner, CleanerOption option)
 {
@@ -17,6 +20,7 @@ public sealed class OptionScanResult(CleanerDefinition cleaner, CleanerOption op
     public List<FileTarget> Files { get; } = [];
     public List<RegistryTarget> Registry { get; } = [];
     public List<EditTarget> Edits { get; } = [];
+    public List<DatabaseTarget> Databases { get; } = [];
     public List<string> Specials { get; } = [];
     public long SpecialBytes { get; set; }
     public long SpecialItems { get; set; }
@@ -24,9 +28,9 @@ public sealed class OptionScanResult(CleanerDefinition cleaner, CleanerOption op
     /// <summary>Bazı klasörler okunamadı; gerçek boyut daha büyük olabilir (genelde yönetici yetkisi gerekir).</summary>
     public bool AccessDenied { get; set; }
 
-    public long Bytes => Files.Sum(f => f.Size) + SpecialBytes;
+    public long Bytes => Files.Sum(f => f.Size) + Databases.Sum(d => d.Bytes) + SpecialBytes;
 
-    public long ItemCount => Files.Count(f => !f.IsDirectory) + Registry.Count + Edits.Count + SpecialItems;
+    public long ItemCount => Files.Count(f => !f.IsDirectory) + Registry.Count + Edits.Count + Databases.Sum(d => d.Rows) + SpecialItems;
 }
 
 /// <summary>Bir seçeneğin neyi sileceğini bulur; hiçbir şeyi değiştirmez.</summary>
@@ -54,6 +58,9 @@ public sealed class CleanupScanner(ICleaningPlatform platform)
                 case "ini":
                     ScanEdits(action, result);
                     break;
+                case var db when BrowserDatabases.Commands.Contains(db):
+                    ScanDatabases(action, result);
+                    break;
                 case "winreg":
                     foreach (var key in action.Paths)
                     {
@@ -77,7 +84,7 @@ public sealed class CleanupScanner(ICleaningPlatform platform)
     /// <summary>Uygulama bu bilgisayarda var mı: yollarından en az biri gerçekten mevcut mu.</summary>
     public bool IsDetected(CleanerDefinition cleaner) =>
         cleaner.Options.SelectMany(o => o.Actions)
-            .Where(a => a.Command is "delete" or "json" or "ini")
+            .Where(a => a.Command is "delete" or "json" or "ini" || BrowserDatabases.Commands.Contains(a.Command))
             .SelectMany(a => a.Paths)
             .SelectMany(platform.Expander.Expand)
             .Where(Path.IsPathFullyQualified)
@@ -94,6 +101,18 @@ public sealed class CleanupScanner(ICleaningPlatform platform)
                 : action.Section is { } section && ConfigFileEditor.IniHas(file, section, action.Parameter);
             if (found)
                 result.Edits.Add(new EditTarget(file, action.Command, action.Address, action.Section, action.Parameter));
+        }
+    }
+
+    private void ScanDatabases(CleanerAction action, OptionScanResult result)
+    {
+        foreach (var file in action.Paths.SelectMany(platform.Expander.Expand).SelectMany(p => Glob.Expand(p, platform.CaseInsensitivePaths)))
+        {
+            if (!File.Exists(file) || !platform.Guard.CanDelete(file))
+                continue;
+            var (rows, bytes) = BrowserDatabases.Preview(action.Command, file, platform.Guard.KeepCookies);
+            if (rows > 0 && (bytes > 0 || action.Command != "sqlite.vacuum"))
+                result.Databases.Add(new DatabaseTarget(file, action.Command, action.Command == "sqlite.vacuum" ? 0 : rows, bytes));
         }
     }
 

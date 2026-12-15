@@ -45,9 +45,9 @@ public static class ElevatedHost
         if (request is null)
             return ElevatedCommand.Failed;
 
-        // Kullanıcının hariç tuttuğu klasörler yetkili süreçte de geçerlidir.
-        var exclusions = Mop.Core.Settings.AppSettings.Load(Mop.Core.AppPaths.SettingsFile).Exclusions;
-        var service = new CleanupService(new WindowsCleaningPlatform(exclusions), elevation: null);
+        // Kullanıcının hariç tuttuğu klasörler ve korunan çerezler yetkili süreçte de geçerlidir.
+        var settings = Mop.Core.Settings.AppSettings.Load(Mop.Core.AppPaths.SettingsFile);
+        var service = new CleanupService(new WindowsCleaningPlatform(settings), elevation: null);
         var report = service.CleanByKeys(request.OptionKeys);
         File.WriteAllText(reportPath, JsonSerializer.Serialize(report, CleanupJsonContext.Default.CleanReport));
         return ElevatedCommand.Ok;

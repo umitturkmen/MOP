@@ -47,6 +47,30 @@ public sealed partial class SettingsViewModel : PageViewModel
         Services.SetExclusions(Exclusions);
     }
 
+    /// <summary>Çerez temizliğinde oturumu korunan siteler.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<string> KeepCookies { get; } = new(Services.Settings.KeepCookies);
+
+    [ObservableProperty]
+    public partial string NewKeepCookie { get; set; } = "";
+
+    [RelayCommand]
+    private void AddKeepCookie()
+    {
+        var domain = Mop.Core.Cleaning.BrowserDatabases.NormalizeDomain(NewKeepCookie);
+        NewKeepCookie = "";
+        if (domain is null || KeepCookies.Contains(domain, StringComparer.OrdinalIgnoreCase))
+            return;
+        KeepCookies.Add(domain);
+        Services.SetKeepCookies(KeepCookies);
+    }
+
+    [RelayCommand]
+    private void RemoveKeepCookie(string domain)
+    {
+        KeepCookies.Remove(domain);
+        Services.SetKeepCookies(KeepCookies);
+    }
+
     public IReadOnlyList<Choice<AutoCleanFrequency>> AutoCleanChoices { get; } =
         Enum.GetValues<AutoCleanFrequency>().Select(f => new Choice<AutoCleanFrequency>(f, Loc.T($"autoclean.{f}"))).ToList();
 

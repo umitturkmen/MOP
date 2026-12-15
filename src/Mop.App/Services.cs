@@ -49,7 +49,7 @@ internal static class Services
 
     public static void RestartExplorer() => WindowsShell.RestartExplorer();
 
-    private static readonly Lazy<WindowsCleaningPlatform> CleaningPlatform = new(() => new WindowsCleaningPlatform(Settings.Exclusions));
+    private static readonly Lazy<WindowsCleaningPlatform> CleaningPlatform = new(() => new WindowsCleaningPlatform(Settings));
 
     private static readonly Lazy<CleanupService> LazyCleanup = new(() => new CleanupService(CleaningPlatform.Value, Elevation));
 
@@ -59,6 +59,14 @@ internal static class Services
         Settings.Exclusions = folders.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         SaveSettings();
         CleaningPlatform.Value.Guard.SetUserExclusions(Settings.Exclusions);
+    }
+
+    /// <summary>Çerezleri korunan siteler değişince kaydeder ve hemen uygular.</summary>
+    public static void SetKeepCookies(IEnumerable<string> domains)
+    {
+        Settings.KeepCookies = domains.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        SaveSettings();
+        CleaningPlatform.Value.Guard.SetKeepCookies(Settings.KeepCookies);
     }
 
     /// <summary>Temizlik motoru; tanımlar ilk kullanımda yüklenir.</summary>

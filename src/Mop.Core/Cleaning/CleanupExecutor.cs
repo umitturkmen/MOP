@@ -68,6 +68,21 @@ public sealed class CleanupExecutor(ICleaningPlatform platform)
                     report.ItemsFailed++;
             }
 
+            // Sıra korunur: önce kayıtlar silinir, sonra aynı dosya küçültülür.
+            foreach (var database in scan.Databases)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (platform.Guard.CanDelete(database.Path) && BrowserDatabases.Clean(database.Command, database.Path, platform.Guard.KeepCookies))
+                {
+                    report.BytesFreed += database.Bytes;
+                    report.ItemsDeleted += database.Rows;
+                }
+                else
+                {
+                    report.ItemsFailed += Math.Max(1, database.Rows);
+                }
+            }
+
             foreach (var special in scan.Specials)
             {
                 if (platform.RunSpecial(special))

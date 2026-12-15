@@ -75,6 +75,30 @@
         </StackPanel>
 
         <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.cookies}" />
+          <Border Classes="group">
+            <StackPanel Margin="20,14" Spacing="8">
+              <TextBlock Classes="muted" Text="{l:T settings.cookies.desc}" />
+              <ItemsControl ItemsSource="{Binding KeepCookies}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                      <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Content="{l:T settings.exclusions.remove}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveKeepCookieCommand}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding NewKeepCookie}" PlaceholderText="{l:T settings.cookies.placeholder}" />
+                <Button Grid.Column="1" Content="{l:T settings.cookies.add}" Command="{Binding AddKeepCookieCommand}" IsDefault="False" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
           <TextBlock Classes="section" Text="{l:T settings.admin.title}" />
           <Border Classes="group">
             <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
