@@ -6,7 +6,7 @@
         x:Class="Mop.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="MOP — Master of PC"
-        Icon="avares://Mop.App/Assets/mop.ico"
+        Icon="avares://MOP/Assets/mop.ico"
         Width="1240" Height="780" MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterScreen">
   <Grid ColumnDefinitions="Auto,*">
@@ -23,7 +23,7 @@
                     Width="36" Height="36" Padding="0" CornerRadius="8"
                     Background="Transparent" BorderThickness="0"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand">
-              <Image Source="avares://Mop.App/Assets/mop-logo.png" Width="36" Height="36" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <Image Source="avares://MOP/Assets/mop-logo.png" Width="36" Height="36" RenderOptions.BitmapInterpolationMode="HighQuality" />
             </Button>
             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsNavExpanded}">
               <TextBlock Text="MOP" FontSize="15" FontWeight="ExtraBold" LetterSpacing="-0.5" />
