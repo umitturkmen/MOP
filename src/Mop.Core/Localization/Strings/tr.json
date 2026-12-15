@@ -567,5 +567,20 @@
   "hardware.win11.cpu_cores": "2 çekirdek, 1 GHz, 64 bit",
   "hardware.win11.sse42": "SSE4.2 (24H2 ve sonrası)",
   "hardware.win11.ram": "4 GB bellek",
-  "hardware.win11.disk": "64 GB sistem diski"
+  "hardware.win11.disk": "64 GB sistem diski",
+  "features.edge.title": "Tehlikeli bölge: Microsoft Edge'i kaldır",
+  "features.edge.warning": "Microsoft bunu desteklemiyor. Ne yaptığını bilmiyorsan dokunma.",
+  "features.edge.risks": "• Microsoft Edge'in kaldırılmasını Avrupa Birliği dışında kilitler; MOP bu kilidi resmi olmayan bir yolla açar.\n• Windows Update ya da başka bir Microsoft programı Edge'i haber vermeden geri yükleyebilir.\n• Windows'un bazı bölümleri (Pencere Öğeleri, Yardım bağlantıları, bazı Ayarlar sayfaları) Edge'i açmaya çalışır; başka bir tarayıcı kurulu değilse bu bağlantılar açılmaz.\n• WebView2 kaldırılmaz; Teams, Outlook gibi ona dayanan uygulamalar çalışmaya devam eder.\n• Yer imlerin ve şifrelerin silinmez, ama Edge olmadan açamazsın. Önce başka bir tarayıcıya aktar ya da eşitlemeyi aç.\n• Geri almak istersen aşağıdaki düğmeyle Edge'i yeniden yükleyebilirsin.",
+  "features.edge.accept": "Riskleri okudum ve anladım; Edge'i yine de kaldırmak istiyorum.",
+  "features.edge.remove": "Edge'i kaldır",
+  "features.edge.removing": "Edge kaldırılıyor…",
+  "features.edge.reinstall": "Edge'i yeniden yükle",
+  "features.edge.installing": "Edge winget ile yükleniyor…",
+  "features.edge.installed": "Edge yeniden yüklendi.",
+  "features.edge.install_failed": "Edge yüklenemedi.",
+  "features.edge.not_installed": "Edge bu bilgisayarda kurulu değil.",
+  "features.edge.result.Removed": "Edge kaldırıldı.",
+  "features.edge.result.NotInstalled": "Edge zaten kurulu değil.",
+  "features.edge.result.Declined": "Yönetici onayı verilmedi; Edge kaldırılmadı.",
+  "features.edge.result.Failed": "Edge kaldırılamadı. Ayrıntılar günlükte."
 }

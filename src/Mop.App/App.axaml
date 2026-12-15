@@ -40,6 +40,8 @@
           <SolidColorBrush x:Key="MopHairline" Color="#D3DCDF" />
           <SolidColorBrush x:Key="MopAccent" Color="#0B7A75" />
           <SolidColorBrush x:Key="MopAccentSoft" Color="#D3E7E5" />
+          <SolidColorBrush x:Key="MopDanger" Color="#A8321F" />
+          <SolidColorBrush x:Key="MopDangerSoft" Color="#F6DED8" />
           <SolidColorBrush x:Key="MopHover" Color="#D8E0E3" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
@@ -51,6 +53,8 @@
           <SolidColorBrush x:Key="MopHairline" Color="#2B373D" />
           <SolidColorBrush x:Key="MopAccent" Color="#3DBDB2" />
           <SolidColorBrush x:Key="MopAccentSoft" Color="#1D3739" />
+          <SolidColorBrush x:Key="MopDanger" Color="#F09A86" />
+          <SolidColorBrush x:Key="MopDangerSoft" Color="#3A2420" />
           <SolidColorBrush x:Key="MopHover" Color="#1B2428" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>

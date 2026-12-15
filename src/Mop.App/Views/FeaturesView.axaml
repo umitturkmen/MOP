@@ -41,6 +41,28 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+
+          <!-- Tehlikeli bölge: Edge kaldırma -->
+          <StackPanel Spacing="10" Margin="0,30,0,0">
+            <TextBlock Classes="section" Text="{l:T features.edge.title}" Foreground="{DynamicResource MopDanger}" />
+            <Border Background="{DynamicResource MopDangerSoft}" BorderBrush="{DynamicResource MopDanger}" BorderThickness="1" CornerRadius="8">
+              <StackPanel Margin="20,16" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Classes="icon" Text="&#xE7BA;" Foreground="{DynamicResource MopDanger}" FontSize="20" VerticalAlignment="Center" />
+                  <TextBlock Text="{l:T features.edge.warning}" FontWeight="SemiBold" Foreground="{DynamicResource MopDanger}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{l:T features.edge.risks}" TextWrapping="Wrap" LineHeight="22" />
+                <CheckBox IsChecked="{Binding EdgeRiskAccepted}" IsVisible="{Binding EdgeInstalled}" Content="{l:T features.edge.accept}" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <Button Content="{l:T features.edge.remove}" Command="{Binding RemoveEdgeCommand}" IsVisible="{Binding EdgeInstalled}"
+                          Background="{DynamicResource MopDanger}" Foreground="White" FontWeight="SemiBold" />
+                  <Button Content="{l:T features.edge.reinstall}" Command="{Binding ReinstallEdgeCommand}" IsVisible="{Binding !EdgeInstalled}" />
+                  <TextBlock Text="{Binding EdgeStatus}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Classes="muted small" Text="{l:T features.edge.not_installed}" IsVisible="{Binding !EdgeInstalled}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
         </StackPanel>
       </Grid>
     </ScrollViewer>

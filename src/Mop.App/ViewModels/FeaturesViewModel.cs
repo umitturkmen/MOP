@@ -8,6 +8,9 @@ using Mop.Core.Repair;
 
 namespace Mop.App.ViewModels;
 
+/// <summary>Edge kaldırma ve geri yükleme; App katmanı platform sınıflarını buradan çağırır.</summary>
+public sealed record EdgeTools(Func<bool> IsInstalled, Func<Task<string>> Remove, Func<Action<string>, Task<bool>> Reinstall);
+
 public sealed partial class FeatureItem : ObservableObject
 {
     public FeatureItem(WindowsFeature feature, FeatureState state)
@@ -38,11 +41,67 @@ public sealed partial class FeaturesViewModel : PageViewModel
     private readonly IFeatureInventory _inventory;
     private readonly RepairService _repair;
 
-    public FeaturesViewModel(IFeatureInventory inventory, RepairService repair) : base("features", "\uEA86")
+    public FeaturesViewModel(IFeatureInventory inventory, RepairService repair, EdgeTools edge) : base("features", "\uEA86")
     {
         _inventory = inventory;
         _repair = repair;
+        _edge = edge;
+        EdgeInstalled = edge.IsInstalled();
         _ = LoadAsync();
+    }
+
+    private readonly EdgeTools _edge;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveEdgeCommand), nameof(ReinstallEdgeCommand))]
+    public partial bool EdgeInstalled { get; private set; }
+
+    /// <summary>"Riskleri okudum" kutusu işaretlenmeden kaldırma düğmesi çalışmaz.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveEdgeCommand))]
+    public partial bool EdgeRiskAccepted { get; set; }
+
+    [ObservableProperty]
+    public partial string? EdgeStatus { get; private set; }
+
+    private bool CanRemoveEdge() => IsIdle && EdgeInstalled && EdgeRiskAccepted;
+
+    [RelayCommand(CanExecute = nameof(CanRemoveEdge))]
+    private async Task RemoveEdgeAsync()
+    {
+        IsBusy = true;
+        EdgeStatus = Loc.T("features.edge.removing");
+        try
+        {
+            var result = await _edge.Remove();
+            EdgeInstalled = _edge.IsInstalled();
+            EdgeRiskAccepted = false;
+            EdgeStatus = Loc.T($"features.edge.result.{result}");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private bool CanReinstallEdge() => IsIdle && !EdgeInstalled;
+
+    [RelayCommand(CanExecute = nameof(CanReinstallEdge))]
+    private async Task ReinstallEdgeAsync()
+    {
+        IsBusy = true;
+        Output.Clear();
+        EdgeStatus = Loc.T("features.edge.installing");
+        try
+        {
+            var ok = await _edge.Reinstall(line => Dispatcher.UIThread.Post(() => Output.Add(line)));
+            EdgeInstalled = _edge.IsInstalled();
+            EdgeStatus = Loc.T(ok && EdgeInstalled ? "features.edge.installed" : "features.edge.install_failed");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [ObservableProperty]
@@ -50,7 +109,7 @@ public sealed partial class FeaturesViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyCommand), nameof(RemoveEdgeCommand), nameof(ReinstallEdgeCommand))]
     public partial bool IsBusy { get; private set; }
 
     public bool IsIdle => !IsBusy;

@@ -128,7 +128,7 @@ Kaynak kısaltmaları:
 | Küratörlü uygulama kataloğu ile toplu kurulum | CTT (241 uygulama), OPT, WH | ✅ v0.4 (Uygulama yükle sayfası, winget ile sessiz) |
 | Scoop, Chocolatey, pip, npm gibi diğer paket yöneticileri | UGU | 📅 v0.3 |
 | Windows isteğe bağlı özellikleri (WSL, Sandbox, Hyper-V, .NET 3.5) | CTT, W11D, WH | ✅ v0.5 (14 bileşen; SMB1, PowerShell 2.0, Recall için "kapalı kalsın" önerisi) |
-| OneDrive ve Edge kaldırma | CTT, W11D, SOP | OneDrive ✅ (Programlar listesinden kendi kaldırıcısıyla, Win11Debloat ile aynı yol); Edge ⛔ (AB dışında Microsoft kaldırmayı kilitliyor; winutil'in sahte exe hilesi güncellemeleri ve WebView2 kullanan uygulamaları bozabilir) |
+| OneDrive ve Edge kaldırma | CTT, W11D, SOP | ✅ v0.5 (OneDrive Programlar listesinden; Edge "Tehlikeli bölge"de, riskleri okuduğunu onaylayınca, Win11Debloat yöntemiyle; profil silinmez, winget ile geri yüklenir) |
 
 ## Başlangıç ve arka plan
 | Özellik | Kaynak | Durum |

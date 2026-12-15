@@ -567,5 +567,20 @@
   "hardware.win11.cpu_cores": "2 cores, 1 GHz, 64-bit",
   "hardware.win11.sse42": "SSE4.2 (24H2 and later)",
   "hardware.win11.ram": "4 GB memory",
-  "hardware.win11.disk": "64 GB system disk"
+  "hardware.win11.disk": "64 GB system disk",
+  "features.edge.title": "Danger zone: remove Microsoft Edge",
+  "features.edge.warning": "Microsoft does not support this. Leave it alone unless you know what you are doing.",
+  "features.edge.risks": "• Microsoft blocks removing Edge outside the European Union; MOP opens that lock in an unofficial way.\n• Windows Update or another Microsoft program may put Edge back without asking.\n• Some parts of Windows (Widgets, Help links, some Settings pages) try to open Edge; without another browser those links will not open.\n• WebView2 stays, so apps built on it, such as Teams and Outlook, keep working.\n• Your bookmarks and passwords are not deleted, but you cannot open them without Edge. Export them to another browser or turn on sync first.\n• To undo, reinstall Edge with the button below.",
+  "features.edge.accept": "I have read and understood the risks and still want to remove Edge.",
+  "features.edge.remove": "Remove Edge",
+  "features.edge.removing": "Removing Edge…",
+  "features.edge.reinstall": "Reinstall Edge",
+  "features.edge.installing": "Installing Edge with winget…",
+  "features.edge.installed": "Edge was reinstalled.",
+  "features.edge.install_failed": "Edge could not be installed.",
+  "features.edge.not_installed": "Edge is not installed on this computer.",
+  "features.edge.result.Removed": "Edge was removed.",
+  "features.edge.result.NotInstalled": "Edge is already not installed.",
+  "features.edge.result.Declined": "Admin approval was not given; Edge was not removed.",
+  "features.edge.result.Failed": "Edge could not be removed. Details are in the log."
 }
