@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:c="using:Mop.App.Controls"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.ScanResultsView"
+             x:DataType="vm:ScanResultsViewModel">
+  <Grid RowDefinitions="Auto,*">
+
+    <!-- Üst Özet ve Eylemler -->
+    <Border Grid.Row="0" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,0,1" Padding="32,22,32,16">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{Binding Title}" />
+            <TextBlock Classes="muted" Text="{Binding SummaryText}" FontWeight="Medium" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Content="{l:T scan.select_safe}" Command="{Binding SelectSafeOnlyCommand}" />
+            <Button Content="{l:T scan.select_none}" Command="{Binding SelectNoneCommand}" />
+            <Button Content="{l:T scan.rescan}" Command="{Binding RescanCommand}" />
+            <Button Classes="accent primary" Content="{Binding ApplyButtonText}" Command="{Binding ApplySelectedCommand}" />
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Classes="muted small" Text="{Binding Description}" TextWrapping="Wrap" />
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="4" MinHeight="4" />
+        <TextBlock Text="{Binding Status}" FontWeight="Medium" TextWrapping="Wrap"
+                   IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+        <!-- Uygulama onayı -->
+        <Border Classes="group" IsVisible="{Binding IsConfirming}" Background="{DynamicResource MopAccentSoft}" Padding="16,12">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <TextBlock Text="{Binding ConfirmText}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Content="{l:T cleanup.confirm.no}" Command="{Binding CancelApplyCommand}" />
+              <Button Classes="accent" Content="{l:T cleanup.confirm.yes}" Command="{Binding ConfirmApplyCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- İki sütunlu gövde: Sol kapsam listesi + Sağ detaylı seçim listesi -->
+    <Grid Grid.Row="1" ColumnDefinitions="260,*">
+
+      <!-- Sol Kapsamlar -->
+      <Border Grid.Column="0" Background="{DynamicResource MopSidebar}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0">
+        <ListBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}" Classes="nav" Margin="10,12">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ScanScopeGroup">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="10,9">
+                <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="16" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="1">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted small" Text="{Binding CountText}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                  <TextBlock Classes="small" Text="{Binding BytesText}" FontWeight="Medium" HorizontalAlignment="Right" />
+                  <Border Background="{DynamicResource MopAccentSoft}" CornerRadius="10" Padding="6,1" HorizontalAlignment="Right"
+                          IsVisible="{Binding SelectedCount, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter=0}">
+                    <TextBlock Text="{Binding SelectedCount}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MopAccent}" />
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <!-- Sağ Seçilen Kapsamın Detaylı Maddeleri -->
+      <ScrollViewer Grid.Column="1">
+        <StackPanel Margin="32,22,32,36" Spacing="12" IsEnabled="{Binding IsIdle}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="section" Text="{Binding SelectedScope.Title}" FontSize="18" />
+            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SelectedScope.BytesText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+          </Grid>
+          <Border Classes="rule" />
+
+          <TextBlock Classes="muted" Text="{l:T scan.scope.empty}" IsVisible="{Binding SelectedScope.IsEmpty}" Margin="0,12" />
+
+          <ItemsControl ItemsSource="{Binding SelectedScope.Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ScanFindingItem">
+                <StackPanel>
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Margin="0,9">
+                    <CheckBox IsChecked="{Binding IsChecked}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" MinWidth="0" />
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Classes="muted small" Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <c:SafetyBadge Grid.Column="2" Level="{Binding SafetyLevel}" Reason="{Binding SafetyReason}" />
+                    <TextBlock Grid.Column="3" Text="{Binding BadgeText}" FontWeight="Medium" VerticalAlignment="Center" MinWidth="70" TextAlignment="Right" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+    </Grid>
+  </Grid>
+</UserControl>

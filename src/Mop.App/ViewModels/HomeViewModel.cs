@@ -1,24 +1,50 @@
-using System.ComponentModel;
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Abstractions;
+using Mop.Core.Cleaning;
+using Mop.Core.DiskAnalysis;
+using Mop.Core.Features;
 using Mop.Core.Formatting;
 using Mop.Core.Localization;
+using Mop.Core.Logging;
+using Mop.Core.Programs;
+using Mop.Core.Repair;
+using Mop.Core.Safety;
+using Mop.Core.Startup;
 
 namespace Mop.App.ViewModels;
+
+public sealed partial class ScanStepStatus(string title) : ObservableObject
+{
+    public string Title { get; } = title;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IconGlyph))]
+    public partial int State { get; set; } // 0: bekliyor, 1: aktif, 2: bitti
+
+    public string IconGlyph => State switch
+    {
+        2 => "\uE73E", // CheckMark
+        1 => "\uE895", // Sync
+        _ => "\uEA3A", // RadioBtnOff
+    };
+}
 
 public sealed partial class HomeViewModel : PageViewModel
 {
     private readonly SystemSummary _summary;
-    private readonly CleanupViewModel _cleanup;
     private readonly Action<PageViewModel> _navigate;
+    private CancellationTokenSource? _cts;
 
-    public HomeViewModel(ISystemInfo systemInfo, CleanupViewModel cleanup, Action<PageViewModel> navigate) : base("home", "\uE80F")
+    public HomeViewModel(ISystemInfo systemInfo, ScanResultsViewModel results, Action<PageViewModel> navigate) : base("home", "\uE80F")
     {
         _summary = systemInfo.GetSummary();
-        _cleanup = cleanup;
+        Results = results;
         _navigate = navigate;
-        _cleanup.PropertyChanged += OnCleanupChanged;
     }
+
+    public ScanResultsViewModel Results { get; }
 
     public string OsName => _summary.OsName;
     public string OsVersion => _summary.OsVersion;
@@ -29,40 +55,413 @@ public sealed partial class HomeViewModel : PageViewModel
     /// <summary>Ana sayfada listelenen modüller (ana pencere doldurur).</summary>
     public IReadOnlyList<PageViewModel> Modules { get; set; } = [];
 
-    public bool IsScanning => _cleanup.IsBusy;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasScanned), nameof(HeroTitle), nameof(HeroText))]
+    public partial bool IsScanning { get; private set; }
 
-    public bool HasScanned => _cleanup.FoundBytes is not null && !IsScanning;
+    [ObservableProperty]
+    public partial double ScanProgress { get; private set; }
 
-    public string HeroTitle => _cleanup.FoundBytes switch
+    [ObservableProperty]
+    public partial string? ScanStatus { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasScanned), nameof(HeroTitle), nameof(HeroText))]
+    public partial long? LastCleanableBytes { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HeroTitle), nameof(HeroText))]
+    public partial int LastFindingCount { get; private set; }
+
+    public ObservableCollection<ScanStepStatus> ScanSteps { get; } = [];
+
+    public bool HasScanned => LastCleanableBytes is not null && !IsScanning;
+
+    public string HeroTitle => LastCleanableBytes switch
     {
         null => Loc.T("home.hero.title"),
-        0 => Loc.T("home.hero.clean"),
+        0 when LastFindingCount == 0 => Loc.T("home.hero.clean"),
         var bytes => Loc.T("home.hero.found", ByteSize.Format(bytes.Value)),
     };
 
-    public string HeroText => _cleanup.FoundBytes is > 0 ? Loc.T("home.hero.found.text") : Loc.T("home.hero.text");
-
-    public string? ScanStatus => IsScanning ? _cleanup.Status : null;
+    public string HeroText => LastCleanableBytes is not null
+        ? Loc.T("scan.home.done", ByteSize.Count(LastFindingCount), ByteSize.Format(LastCleanableBytes.Value))
+        : Loc.T("home.hero.text");
 
     [RelayCommand]
-    private async Task ScanAsync()
+    public async Task ScanAsync()
     {
-        if (_cleanup.AnalyzeCommand.CanExecute(null))
-            await _cleanup.AnalyzeAsync();
+        if (IsScanning)
+            return;
+
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+
+        IsScanning = true;
+        ScanProgress = 0.02;
+        ScanSteps.Clear();
+        ScanStepStatus[] steps =
+        [
+            new(Loc.T("scan.step.cleanup")),
+            new(Loc.T("scan.step.repair")),
+            new(Loc.T("scan.step.disk")),
+            new(Loc.T("scan.step.programs")),
+            new(Loc.T("scan.step.startup")),
+            new(Loc.T("scan.step.privacy")),
+            new(Loc.T("scan.step.hardware")),
+        ];
+        foreach (var s in steps)
+            ScanSteps.Add(s);
+
+        var scopes = new List<ScanScopeGroup>();
+
+        try
+        {
+            // 1. Temizlik & Önbellekler
+            steps[0].State = 1;
+            ScanStatus = steps[0].Title;
+            var cleanupFindings = await ScanCleanupAsync(ct);
+            scopes.Add(new ScanScopeGroup("cleanup", Loc.T("scan.scope.cleanup"), "\uEA99", cleanupFindings));
+            steps[0].State = 2;
+            ScanProgress = 1.0 / 7.0;
+
+            // 2. Onarım, Zararlı Ayarlar ve Çökmeler
+            ct.ThrowIfCancellationRequested();
+            steps[1].State = 1;
+            ScanStatus = steps[1].Title;
+            var repairFindings = await ScanRepairAsync(ct);
+            scopes.Add(new ScanScopeGroup("repair", Loc.T("scan.scope.repair"), "\uE90F", repairFindings));
+            steps[1].State = 2;
+            ScanProgress = 2.0 / 7.0;
+
+            // 3. Disk Doluluğu ve Kırık Kısayollar
+            ct.ThrowIfCancellationRequested();
+            steps[2].State = 1;
+            ScanStatus = steps[2].Title;
+            var diskFindings = await ScanDiskAsync(ct);
+            scopes.Add(new ScanScopeGroup("disk", Loc.T("scan.scope.disk"), "\uEDA2", diskFindings));
+            steps[2].State = 2;
+            ScanProgress = 3.0 / 7.0;
+
+            // 4. Program Analizi (Bloatware + Eksik Kaldırıcılar)
+            ct.ThrowIfCancellationRequested();
+            steps[3].State = 1;
+            ScanStatus = steps[3].Title;
+            var programFindings = await ScanProgramsAsync(ct);
+            scopes.Add(new ScanScopeGroup("programs", Loc.T("scan.scope.programs"), "\uE71D", programFindings));
+            steps[3].State = 2;
+            ScanProgress = 4.0 / 7.0;
+
+            // 5. Başlangıç Öğeleri
+            ct.ThrowIfCancellationRequested();
+            steps[4].State = 1;
+            ScanStatus = steps[4].Title;
+            var startupFindings = await ScanStartupAsync(ct);
+            scopes.Add(new ScanScopeGroup("startup", Loc.T("scan.scope.startup"), "\uE7E8", startupFindings));
+            steps[4].State = 2;
+            ScanProgress = 5.0 / 7.0;
+
+            // 6. Gizlilik & Riskli Windows Özellikleri
+            ct.ThrowIfCancellationRequested();
+            steps[5].State = 1;
+            ScanStatus = steps[5].Title;
+            var privacyFindings = await ScanPrivacyAndFeaturesAsync(ct);
+            scopes.Add(new ScanScopeGroup("privacy", Loc.T("scan.scope.privacy"), "\uE72E", privacyFindings));
+            steps[5].State = 2;
+            ScanProgress = 6.0 / 7.0;
+
+            // 7. Donanım & SMART Özeti
+            ct.ThrowIfCancellationRequested();
+            steps[6].State = 1;
+            ScanStatus = steps[6].Title;
+            var hardwareFindings = await ScanHardwareAsync(ct);
+            scopes.Add(new ScanScopeGroup("hardware", Loc.T("scan.scope.hardware"), "\uE950", hardwareFindings));
+            steps[6].State = 2;
+            ScanProgress = 1.0;
+
+            await Task.Delay(260, ct);
+
+            Results.LoadReport(scopes);
+            LastCleanableBytes = Results.CleanableBytes;
+            LastFindingCount = Results.TotalFindings;
+            _navigate(Results);
+        }
+        catch (OperationCanceledException)
+        {
+            ScanStatus = null;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Full system scan failed.", ex);
+            ScanStatus = ex.Message;
+        }
+        finally
+        {
+            IsScanning = false;
+        }
     }
 
     [RelayCommand]
-    private void OpenCleanup() => _navigate(_cleanup);
+    private void CancelScan() => _cts?.Cancel();
+
+    [RelayCommand]
+    private void OpenResults() => _navigate(Results);
 
     [RelayCommand]
     private void Open(PageViewModel page) => _navigate(page);
 
-    private void OnCleanupChanged(object? sender, PropertyChangedEventArgs e)
+    private static async Task<IReadOnlyList<ScanFindingItem>> ScanCleanupAsync(CancellationToken ct)
     {
-        OnPropertyChanged(nameof(IsScanning));
-        OnPropertyChanged(nameof(HasScanned));
-        OnPropertyChanged(nameof(HeroTitle));
-        OnPropertyChanged(nameof(HeroText));
-        OnPropertyChanged(nameof(ScanStatus));
+        var list = new List<ScanFindingItem>();
+        var allOptions = Services.Cleanup.Cleaners
+            .SelectMany(c => c.Options.Select(o => (Cleaner: c, Option: o)))
+            .ToList();
+        var results = await Services.Cleanup.ScanAsync(allOptions.Select(x => x.Option).ToList(), ct);
+        var byKey = allOptions.ToDictionary(x => x.Option.Key, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (key, scan) in results.OrderByDescending(kv => kv.Value.Bytes))
+        {
+            if (scan.Bytes <= 0 && scan.ItemCount <= 0)
+                continue;
+            if (!byKey.TryGetValue(key, out var pair))
+                continue;
+            var safety = SafetyClassifier.ForCleaner(pair.Cleaner, pair.Option);
+            var appLabel = Loc.TryT($"cleaner.{pair.Cleaner.Id}") ?? pair.Cleaner.Label;
+            var optLabel = Loc.TryT($"cleaner.{pair.Cleaner.Id}.{pair.Option.Id}") ?? Loc.TryT($"option.{pair.Option.Id}") ?? pair.Option.Label;
+            list.Add(new ScanFindingItem(
+                ScanFindingKind.CleanupOption,
+                $"{appLabel} — {optLabel}",
+                Loc.T("cleanup.items", ByteSize.Count(scan.ItemCount)),
+                safety,
+                isChecked: safety.Level == SafetyLevel.Safe,
+                bytes: scan.Bytes,
+                payload: pair.Option));
+        }
+        return list;
     }
+
+    private static Task<IReadOnlyList<ScanFindingItem>> ScanRepairAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    {
+        var list = new List<ScanFindingItem>();
+        foreach (var check in Services.Repair.Platform.TweakChecks)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (check.Detect() == TweakState.Changed)
+            {
+                var title = Loc.T($"repair.tweak.{check.Id}");
+                list.Add(new ScanFindingItem(
+                    ScanFindingKind.RepairBadTweak,
+                    title,
+                    Loc.T($"repair.tweak.{check.Id}.desc"),
+                    new SafetyRating(SafetyLevel.Safe, Loc.T("safety.repair.safe", title)),
+                    isChecked: true,
+                    badgeText: Loc.T("repair.state.Changed"),
+                    payload: check));
+            }
+        }
+
+        try
+        {
+            var crashes = Services.Crashes.Read(90);
+            if (crashes.SystemCrashes.Count > 0)
+            {
+                list.Add(new ScanFindingItem(
+                    ScanFindingKind.InfoOnly,
+                    Loc.T("scan.crash.found", ByteSize.Count(crashes.SystemCrashes.Count)),
+                    crashes.SystemCrashes.First().Summary,
+                    new SafetyRating(SafetyLevel.Preference, Loc.T("crash.lead")),
+                    isChecked: false));
+            }
+        }
+        catch (Exception)
+        {
+        }
+
+        // Önerilen güvenli temel onarım görevleri (isteğe bağlı seçilebilir)
+        foreach (var task in Services.Repair.Platform.Tasks.Where(t => !t.Hidden && t.Id is "sfc" or "dism_health" or "dns_flush" or "icon_cache"))
+        {
+            var safety = SafetyClassifier.ForRepair(task);
+            list.Add(new ScanFindingItem(
+                ScanFindingKind.RepairTask,
+                Loc.T($"repair.task.{task.Id}"),
+                Loc.T($"repair.task.{task.Id}.desc"),
+                safety,
+                isChecked: false,
+                payload: task));
+        }
+        return list;
+    }, ct);
+
+    private static Task<IReadOnlyList<ScanFindingItem>> ScanDiskAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    {
+        var list = new List<ScanFindingItem>();
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed))
+        {
+            ct.ThrowIfCancellationRequested();
+            var usedPct = drive.TotalSize == 0 ? 0 : (int)Math.Round((1.0 - (double)drive.AvailableFreeSpace / drive.TotalSize) * 100);
+            var level = usedPct >= 90 ? SafetyLevel.Risky : usedPct >= 75 ? SafetyLevel.Preference : SafetyLevel.Safe;
+            var text = Loc.T("scan.disk.drive_usage", drive.Name.TrimEnd('\\'), usedPct, ByteSize.Format(drive.AvailableFreeSpace), ByteSize.Format(drive.TotalSize));
+            list.Add(new ScanFindingItem(
+                ScanFindingKind.InfoOnly,
+                text,
+                null,
+                new SafetyRating(level, text),
+                isChecked: false,
+                badgeText: $"{usedPct}%"));
+        }
+
+        var folders = new[]
+        {
+            Environment.SpecialFolder.DesktopDirectory,
+            Environment.SpecialFolder.CommonDesktopDirectory,
+            Environment.SpecialFolder.StartMenu,
+            Environment.SpecialFolder.CommonStartMenu,
+        }.Select(Environment.GetFolderPath).Where(f => f.Length > 0);
+
+        var broken = BrokenShortcuts.Find(folders.SelectMany(BrokenShortcuts.ShortcutsIn)).Take(50);
+        foreach (var b in broken)
+        {
+            ct.ThrowIfCancellationRequested();
+            list.Add(new ScanFindingItem(
+                ScanFindingKind.BrokenShortcut,
+                Loc.T("scan.disk.broken_lnk", Path.GetFileName(b.Path)),
+                b.Path,
+                new SafetyRating(SafetyLevel.Safe, Loc.T("safety.leftover.shortcut", Path.GetFileName(b.Path))),
+                isChecked: true,
+                payload: b.Path));
+        }
+        return list;
+    }, ct);
+
+    private static async Task<IReadOnlyList<ScanFindingItem>> ScanProgramsAsync(CancellationToken ct)
+    {
+        var list = new List<ScanFindingItem>();
+        var apps = await Services.Apps.ListAsync(ct);
+        foreach (var app in apps)
+        {
+            if (app.IsSystemComponent || app.IsUpdate)
+                continue;
+            if (app.Bloat is BloatRating.Safe or BloatRating.Optional)
+            {
+                var safety = SafetyClassifier.ForApp(app);
+                list.Add(new ScanFindingItem(
+                    ScanFindingKind.ProgramUninstall,
+                    app.Name,
+                    app.BloatNote ?? app.Publisher,
+                    safety,
+                    isChecked: false,
+                    bytes: app.SizeBytes ?? 0,
+                    badgeText: Loc.T($"programs.bloat.{app.Bloat}"),
+                    payload: app));
+            }
+            else if (app.HasMissingUninstaller && !app.IsUnregistered)
+            {
+                var safety = SafetyClassifier.ForApp(app);
+                list.Add(new ScanFindingItem(
+                    ScanFindingKind.ProgramUninstall,
+                    app.Name,
+                    app.RegistryKeyPath ?? app.Publisher,
+                    safety,
+                    isChecked: false,
+                    bytes: app.SizeBytes ?? 0,
+                    badgeText: Loc.T("programs.bcu.cert.NotFound"),
+                    payload: app));
+            }
+        }
+        return list;
+    }
+
+    private static Task<IReadOnlyList<ScanFindingItem>> ScanStartupAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    {
+        var list = new List<ScanFindingItem>();
+        foreach (var item in Services.Startup.List().Where(i => i.Enabled && i.Source != StartupSource.ScheduledTask))
+        {
+            ct.ThrowIfCancellationRequested();
+            var safety = SafetyClassifier.ForStartup(item);
+            list.Add(new ScanFindingItem(
+                ScanFindingKind.StartupDisable,
+                item.Name,
+                item.Command,
+                safety,
+                isChecked: false,
+                badgeText: Loc.T($"startup.source.{item.Source}"),
+                payload: item));
+        }
+        return list;
+    }, ct);
+
+    private static async Task<IReadOnlyList<ScanFindingItem>> ScanPrivacyAndFeaturesAsync(CancellationToken ct)
+    {
+        var list = new List<ScanFindingItem>();
+
+        // Riskli açık Windows özellikleri (SMB1, PowerShell 2.0, Recall vb.)
+        var states = await Services.Features.ReadStatesAsync(ct);
+        if (states is not null)
+        {
+            foreach (var f in Services.Features.Catalog.Where(f => f.RecommendOff))
+            {
+                if (f.StateIn(states) == FeatureState.Enabled)
+                {
+                    var safety = SafetyClassifier.ForFeature(f);
+                    list.Add(new ScanFindingItem(
+                        ScanFindingKind.DisableRiskyFeature,
+                        Loc.T($"features.{f.Id}"),
+                        Loc.T($"features.{f.Id}.desc"),
+                        safety,
+                        isChecked: true,
+                        payload: f));
+                }
+            }
+        }
+
+        // Uygulanmamış önerilen gizlilik ayarları
+        await Task.Run(() =>
+        {
+            var svc = Services.Tweaks;
+            foreach (var tweak in svc.Tweaks.Where(t => t.Recommended).Take(30))
+            {
+                ct.ThrowIfCancellationRequested();
+                if (svc.IsApplied(tweak) == false)
+                {
+                    var safety = SafetyClassifier.ForTweak(tweak);
+                    list.Add(new ScanFindingItem(
+                        ScanFindingKind.PrivacyTweak,
+                        tweak.Label,
+                        tweak.Description,
+                        safety,
+                        isChecked: false,
+                        payload: tweak));
+                }
+            }
+        }, ct);
+
+        return list;
+    }
+
+    private static Task<IReadOnlyList<ScanFindingItem>> ScanHardwareAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    {
+        var list = new List<ScanFindingItem>();
+        try
+        {
+            var summary = Services.Hardware.ReadSummary();
+            foreach (var disk in summary.Disks)
+            {
+                ct.ThrowIfCancellationRequested();
+                var ok = string.Equals(disk.Status, "Healthy", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(disk.Status);
+                var statusText = ok ? Loc.T("scan.hw.smart_ok") : Loc.T("scan.hw.smart_warn");
+                list.Add(new ScanFindingItem(
+                    ScanFindingKind.InfoOnly,
+                    disk.Model,
+                    $"{ByteSize.Format(disk.SizeBytes)}  •  {disk.Status}",
+                    new SafetyRating(ok ? SafetyLevel.Safe : SafetyLevel.Risky, $"{disk.Model}: {statusText}"),
+                    isChecked: false,
+                    badgeText: statusText));
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return list;
+    }, ct);
 }

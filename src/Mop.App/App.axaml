@@ -8,6 +8,7 @@
 
   <Application.DataTemplates>
     <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
+    <DataTemplate DataType="vm:ScanResultsViewModel"><v:ScanResultsView /></DataTemplate>
     <DataTemplate DataType="vm:CleanupViewModel"><v:CleanupView /></DataTemplate>
     <DataTemplate DataType="vm:RepairViewModel"><v:RepairView /></DataTemplate>
     <DataTemplate DataType="vm:DiskViewModel"><v:DiskView /></DataTemplate>

@@ -1,75 +1,103 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:c="using:Mop.App.Controls"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.HomeView"
              x:DataType="vm:HomeViewModel">
-  <ScrollViewer>
-    <Grid Classes="page">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MaxWidth="760" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Spacing="52">
+  <Grid>
+    <!-- Normal Ana Sayfa Görünümü -->
+    <ScrollViewer IsVisible="{Binding !IsScanning}">
+      <Grid Classes="page">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="760" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="52">
 
-        <!-- Durum: sayfanın tek büyük öğesi; tarama sonucunu söyler. -->
-        <StackPanel Spacing="14" MaxWidth="600" HorizontalAlignment="Left">
-          <TextBlock Classes="hero" Text="{Binding HeroTitle}" />
-          <TextBlock Classes="lead" Text="{Binding HeroText}" />
-          <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
-            <Button Classes="accent primary" Content="{l:T home.scan}" Command="{Binding ScanCommand}"
-                    IsEnabled="{Binding !IsScanning}" />
-            <Button Classes="primary" Content="{l:T home.gotocleanup}" Command="{Binding OpenCleanupCommand}"
-                    IsVisible="{Binding HasScanned}" />
+          <!-- Durum: sayfanın tek büyük öğesi; tarama sonucunu söyler. -->
+          <StackPanel Spacing="14" MaxWidth="620" HorizontalAlignment="Left">
+            <TextBlock Classes="hero" Text="{Binding HeroTitle}" />
+            <TextBlock Classes="lead" Text="{Binding HeroText}" />
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
+              <Button Classes="accent primary" Content="{l:T home.scan}" Command="{Binding ScanCommand}"
+                      IsEnabled="{Binding !IsScanning}" />
+              <Button Classes="primary" Content="{l:T scan.open_results}" Command="{Binding OpenResultsCommand}"
+                      IsVisible="{Binding HasScanned}" />
+            </StackPanel>
           </StackPanel>
-          <StackPanel Spacing="8" IsVisible="{Binding IsScanning}">
-            <ProgressBar IsIndeterminate="True" Width="280" HorizontalAlignment="Left" />
-            <TextBlock Classes="muted small" Text="{Binding ScanStatus}" />
+
+          <!-- Bu bilgisayar: etiket / değer satırları. -->
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{l:T home.system}" />
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Margin="0,4,0,0">
+              <TextBlock Grid.Row="0" Classes="muted" Text="{l:T home.os}" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OsName}" FontWeight="Medium" />
+              <TextBlock Grid.Row="1" Classes="muted" Text="{l:T home.version}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OsVersion}" />
+              <TextBlock Grid.Row="2" Classes="muted" Text="{l:T home.arch}" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Architecture}" />
+              <TextBlock Grid.Row="3" Classes="muted" Text="{l:T home.machine}" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding MachineName}" />
+              <TextBlock Grid.Row="4" Classes="muted" Text="{l:T home.admin}" />
+              <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AdminStatus}" />
+            </Grid>
+          </StackPanel>
+
+          <!-- Modüller: tıklanınca o modüle gider. -->
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{l:T home.modules}" />
+            <Border Classes="rule" />
+            <ItemsControl ItemsSource="{Binding Modules}" Margin="-12,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageViewModel">
+                  <Button Classes="row"
+                          Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                      <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="18" Foreground="{DynamicResource MopAccent}"
+                                 VerticalAlignment="Top" Margin="0,2,0,0" />
+                      <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Classes="muted" Text="{Binding Description}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="muted small" Text="{Binding StatusText}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
         </StackPanel>
+      </Grid>
+    </ScrollViewer>
 
-        <!-- Bu bilgisayar: etiket / değer satırları. -->
-        <StackPanel Spacing="10">
-          <TextBlock Classes="section" Text="{l:T home.system}" />
-          <Border Classes="rule" />
-          <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Margin="0,4,0,0">
-            <TextBlock Grid.Row="0" Classes="muted" Text="{l:T home.os}" />
-            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OsName}" FontWeight="Medium" />
-            <TextBlock Grid.Row="1" Classes="muted" Text="{l:T home.version}" />
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OsVersion}" />
-            <TextBlock Grid.Row="2" Classes="muted" Text="{l:T home.arch}" />
-            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Architecture}" />
-            <TextBlock Grid.Row="3" Classes="muted" Text="{l:T home.machine}" />
-            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding MachineName}" />
-            <TextBlock Grid.Row="4" Classes="muted" Text="{l:T home.admin}" />
-            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AdminStatus}" />
-          </Grid>
+    <!-- Animasyonlu Kapsamlı Tarama Yükleme Ekranı -->
+    <Grid IsVisible="{Binding IsScanning}" Background="{DynamicResource MopBackground}">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="20" MaxWidth="540" Margin="32">
+        <c:ScanRadarControl Width="190" Height="190" HorizontalAlignment="Center"
+                            IsActive="{Binding IsScanning}" Progress="{Binding ScanProgress}" />
+
+        <StackPanel Spacing="6" HorizontalAlignment="Center">
+          <TextBlock Classes="title" Text="{l:T scan.running.title}" HorizontalAlignment="Center" TextAlignment="Center" />
+          <TextBlock Classes="muted" Text="{l:T scan.running.sub}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- Modüller: tıklanınca o modüle gider. -->
-        <StackPanel Spacing="10">
-          <TextBlock Classes="section" Text="{l:T home.modules}" />
-          <Border Classes="rule" />
-          <ItemsControl ItemsSource="{Binding Modules}" Margin="-12,0">
+        <Border Classes="group" Padding="20,16">
+          <ItemsControl ItemsSource="{Binding ScanSteps}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:PageViewModel">
-                <Button Classes="row"
-                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
-                        CommandParameter="{Binding}">
-                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                    <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="18" Foreground="{DynamicResource MopAccent}"
-                               VerticalAlignment="Top" Margin="0,2,0,0" />
-                    <StackPanel Grid.Column="1" Spacing="3">
-                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                      <TextBlock Classes="muted" Text="{Binding Description}" />
-                    </StackPanel>
-                    <TextBlock Grid.Column="2" Classes="muted small" Text="{Binding StatusText}" VerticalAlignment="Center" />
-                  </Grid>
-                </Button>
+              <DataTemplate x:DataType="vm:ScanStepStatus">
+                <Grid ColumnDefinitions="24,*" ColumnSpacing="10" Margin="0,5">
+                  <TextBlock Classes="icon" Text="{Binding IconGlyph}" FontSize="14" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13.5" VerticalAlignment="Center" />
+                </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-        </StackPanel>
+        </Border>
+
+        <Button Content="{l:T scan.cancel}" Command="{Binding CancelScanCommand}" HorizontalAlignment="Center" Padding="20,8" />
       </StackPanel>
     </Grid>
-  </ScrollViewer>
+  </Grid>
 </UserControl>

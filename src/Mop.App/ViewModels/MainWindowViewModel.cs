@@ -10,7 +10,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var cleanup = new CleanupViewModel(Services.Cleanup);
         var repair = new RepairViewModel(Services.Repair, Services.Crashes);
         var privacy = new PrivacyViewModel(() => Services.Tweaks, () => Services.TweakCategories);
-        var home = new HomeViewModel(Services.SystemInfo, cleanup, page => CurrentPage = page);
+        HomeViewModel? home = null;
+        var scanResults = new ScanResultsViewModel(() =>
+        {
+            if (home is not null)
+            {
+                CurrentPage = home;
+                _ = home.ScanAsync();
+            }
+        });
+        home = new HomeViewModel(Services.SystemInfo, scanResults, page => CurrentPage = page);
         PageViewModel[] modules =
         [
             cleanup,

@@ -1,0 +1,350 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Mop.Core.Cleaning;
+using Mop.Core.Features;
+using Mop.Core.Formatting;
+using Mop.Core.Localization;
+using Mop.Core.Logging;
+using Mop.Core.Programs;
+using Mop.Core.Repair;
+using Mop.Core.Safety;
+using Mop.Core.Startup;
+using Mop.Core.Tweaks;
+
+namespace Mop.App.ViewModels;
+
+public enum ScanFindingKind
+{
+    InfoOnly,
+    CleanupOption,
+    RepairBadTweak,
+    RepairTask,
+    BrokenShortcut,
+    ProgramUninstall,
+    StartupDisable,
+    PrivacyTweak,
+    DisableRiskyFeature,
+}
+
+public sealed partial class ScanFindingItem : ObservableObject
+{
+    public ScanFindingItem(
+        ScanFindingKind kind,
+        string title,
+        string? subtitle,
+        SafetyRating safety,
+        bool isChecked,
+        long bytes = 0,
+        string? badgeText = null,
+        object? payload = null)
+    {
+        Kind = kind;
+        Title = title;
+        Subtitle = subtitle;
+        Safety = safety;
+        IsChecked = kind != ScanFindingKind.InfoOnly && isChecked;
+        Bytes = bytes;
+        BadgeText = badgeText ?? (bytes > 0 ? ByteSize.Format(bytes) : "");
+        Payload = payload;
+    }
+
+    public ScanFindingKind Kind { get; }
+    public string Title { get; }
+    public string? Subtitle { get; }
+    public bool HasSubtitle => !string.IsNullOrWhiteSpace(Subtitle);
+    public SafetyRating Safety { get; }
+    public SafetyLevel SafetyLevel => Safety.Level;
+    public string SafetyReason => Safety.Reason;
+    public long Bytes { get; }
+    public string BadgeText { get; }
+    public bool CanSelect => Kind != ScanFindingKind.InfoOnly;
+    public object? Payload { get; }
+
+    [ObservableProperty]
+    public partial bool IsChecked { get; set; }
+}
+
+public sealed partial class ScanScopeGroup : ObservableObject
+{
+    public ScanScopeGroup(string key, string title, string icon, IReadOnlyList<ScanFindingItem> items)
+    {
+        Key = key;
+        Title = title;
+        Icon = icon;
+        Items = items;
+    }
+
+    public string Key { get; }
+    public string Title { get; }
+    public string Icon { get; }
+    public IReadOnlyList<ScanFindingItem> Items { get; }
+    public bool IsEmpty => Items.Count == 0;
+    public string CountText => Loc.T("scan.scope.count", ByteSize.Count(Items.Count));
+    public long TotalBytes => Items.Sum(i => i.Bytes);
+    public string BytesText => TotalBytes > 0 ? ByteSize.Format(TotalBytes) : "";
+
+    [ObservableProperty]
+    public partial int SelectedCount { get; set; }
+
+    public void RefreshCounts() => SelectedCount = Items.Count(i => i.IsChecked);
+}
+
+public sealed partial class ScanResultsViewModel : PageViewModel
+{
+    private readonly Action _rescan;
+
+    public ScanResultsViewModel(Action rescan) : base("scanresults", "\uE9D9")
+    {
+        _rescan = rescan;
+    }
+
+    public override string Title => Loc.T("scan.title");
+    public override string Description => Loc.T("scan.lead");
+
+    [ObservableProperty]
+    public partial IReadOnlyList<ScanScopeGroup> Scopes { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial ScanScopeGroup? SelectedScope { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand), nameof(RescanCommand))]
+    public partial bool IsBusy { get; private set; }
+
+    public bool IsIdle => !IsBusy;
+
+    [ObservableProperty]
+    public partial bool IsConfirming { get; private set; }
+
+    [ObservableProperty]
+    public partial string? ConfirmText { get; private set; }
+
+    [ObservableProperty]
+    public partial string? Status { get; private set; }
+
+    [ObservableProperty]
+    public partial string SummaryText { get; private set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ApplyButtonText))]
+    [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand))]
+    public partial int SelectedCount { get; private set; }
+
+    public string ApplyButtonText => Loc.T("scan.apply", ByteSize.Count(SelectedCount));
+
+    public long CleanableBytes { get; private set; }
+    public int TotalFindings { get; private set; }
+
+    public void LoadReport(IReadOnlyList<ScanScopeGroup> scopes)
+    {
+        foreach (var scope in scopes)
+        {
+            foreach (var item in scope.Items)
+            {
+                item.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(ScanFindingItem.IsChecked))
+                    {
+                        scope.RefreshCounts();
+                        RefreshSummary();
+                    }
+                };
+            }
+            scope.RefreshCounts();
+        }
+
+        Scopes = scopes;
+        SelectedScope = scopes.FirstOrDefault(s => s.Items.Count > 0) ?? scopes.FirstOrDefault();
+        Status = null;
+        IsConfirming = false;
+        RefreshSummary();
+    }
+
+    private void RefreshSummary()
+    {
+        var all = Scopes.SelectMany(s => s.Items).ToList();
+        TotalFindings = all.Count;
+        CleanableBytes = all.Sum(i => i.Bytes);
+        SelectedCount = all.Count(i => i.IsChecked);
+        SummaryText = Loc.T("scan.summary", ByteSize.Count(TotalFindings), ByteSize.Format(CleanableBytes), ByteSize.Count(SelectedCount));
+    }
+
+    [RelayCommand]
+    private void SelectSafeOnly()
+    {
+        foreach (var item in Scopes.SelectMany(s => s.Items))
+            item.IsChecked = item.CanSelect && item.SafetyLevel == SafetyLevel.Safe;
+        foreach (var scope in Scopes)
+            scope.RefreshCounts();
+        RefreshSummary();
+    }
+
+    [RelayCommand]
+    private void SelectNone()
+    {
+        foreach (var item in Scopes.SelectMany(s => s.Items))
+            item.IsChecked = false;
+        foreach (var scope in Scopes)
+            scope.RefreshCounts();
+        RefreshSummary();
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private void Rescan() => _rescan();
+
+    private bool CanApply() => IsIdle && SelectedCount > 0;
+
+    [RelayCommand(CanExecute = nameof(CanApply))]
+    private void ApplySelected()
+    {
+        ConfirmText = Loc.T("scan.confirm", ByteSize.Count(SelectedCount));
+        IsConfirming = true;
+    }
+
+    [RelayCommand]
+    private void CancelApply() => IsConfirming = false;
+
+    [RelayCommand]
+    private async Task ConfirmApplyAsync()
+    {
+        IsConfirming = false;
+        IsBusy = true;
+        var chosen = Scopes.SelectMany(s => s.Items).Where(i => i.IsChecked).ToList();
+        var applied = 0;
+        var skipped = 0;
+
+        try
+        {
+            // 1. Temizlik seçenekleri (toplu tek çağrıda)
+            var cleanupItems = chosen.Where(i => i.Kind == ScanFindingKind.CleanupOption).ToList();
+            if (cleanupItems.Count > 0)
+            {
+                Status = Loc.T("scan.applying", applied + 1, chosen.Count, Loc.T("scan.scope.cleanup"));
+                var options = cleanupItems.Select(i => i.Payload).OfType<CleanerOption>().ToList();
+                var report = await Services.Cleanup.CleanAsync(options);
+                applied += cleanupItems.Count;
+                foreach (var ci in cleanupItems)
+                    ci.IsChecked = false;
+            }
+
+            // 2. Bozuk ayarlar + onarım görevleri + riskli Windows özellikleri kapatma (tek RepairRequest)
+            var repairTweaks = chosen.Where(i => i.Kind == ScanFindingKind.RepairBadTweak).ToList();
+            var repairTasks = chosen.Where(i => i.Kind == ScanFindingKind.RepairTask).ToList();
+            var riskyFeatures = chosen.Where(i => i.Kind == ScanFindingKind.DisableRiskyFeature).ToList();
+            if (repairTweaks.Count > 0 || repairTasks.Count > 0 || riskyFeatures.Count > 0)
+            {
+                Status = Loc.T("scan.applying", applied + 1, chosen.Count, Loc.T("scan.scope.repair"));
+                var req = new RepairRequest
+                {
+                    TweakIds = repairTweaks.Select(i => i.Payload).OfType<TweakCheck>().Select(t => t.Id).ToList(),
+                    TaskIds = repairTasks.Select(i => i.Payload).OfType<RepairTask>().Select(t => t.Id)
+                        .Concat(riskyFeatures.Select(i => i.Payload).OfType<WindowsFeature>().Select(f => WindowsFeature.TaskId(f.Id, false)))
+                        .ToList(),
+                };
+                var outcome = await Services.Repair.RunAsync(req, _ => { });
+                if (outcome == RepairOutcome.Succeeded)
+                {
+                    applied += repairTweaks.Count + repairTasks.Count + riskyFeatures.Count;
+                    foreach (var it in repairTweaks.Concat(repairTasks).Concat(riskyFeatures))
+                        it.IsChecked = false;
+                }
+                else
+                {
+                    skipped += repairTweaks.Count + repairTasks.Count + riskyFeatures.Count;
+                }
+            }
+
+            // 3. Kırık kısayollar
+            var broken = chosen.Where(i => i.Kind == ScanFindingKind.BrokenShortcut).ToList();
+            if (broken.Count > 0)
+            {
+                Status = Loc.T("scan.applying", applied + 1, chosen.Count, Loc.T("scan.scope.disk"));
+                var paths = broken.Select(i => i.Payload).OfType<string>().ToList();
+                if (Services.Files.MoveToRecycleBin(paths))
+                {
+                    applied += broken.Count;
+                    foreach (var b in broken)
+                        b.IsChecked = false;
+                }
+                else
+                {
+                    skipped += broken.Count;
+                }
+            }
+
+            // 4. Program kaldırma (bloatware / yetim)
+            var apps = chosen.Where(i => i.Kind == ScanFindingKind.ProgramUninstall).ToList();
+            foreach (var appItem in apps)
+            {
+                if (appItem.Payload is not InstalledApp app)
+                    continue;
+                Status = Loc.T("scan.applying", applied + 1, chosen.Count, app.Name);
+                if (await Services.Apps.UninstallAsync(app, quiet: true))
+                {
+                    applied++;
+                    appItem.IsChecked = false;
+                }
+                else
+                {
+                    skipped++;
+                }
+            }
+
+            // 5. Başlangıç öğelerini kapatma
+            var startups = chosen.Where(i => i.Kind == ScanFindingKind.StartupDisable).ToList();
+            foreach (var st in startups)
+            {
+                if (st.Payload is not StartupItem item)
+                    continue;
+                Status = Loc.T("scan.applying", applied + 1, chosen.Count, item.Name);
+                if (await Services.Startup.SetEnabledAsync(item, false))
+                {
+                    applied++;
+                    st.IsChecked = false;
+                }
+                else
+                {
+                    skipped++;
+                }
+            }
+
+            // 6. Gizlilik ayarları
+            var tweaks = chosen.Where(i => i.Kind == ScanFindingKind.PrivacyTweak).ToList();
+            if (tweaks.Count > 0)
+            {
+                Status = Loc.T("scan.applying", applied + 1, chosen.Count, Loc.T("scan.scope.privacy"));
+                var req = new TweakRequest
+                {
+                    Apply = tweaks.Select(t => t.Payload).OfType<TweakDefinition>().Select(d => d.Id).ToList(),
+                };
+                var outcome = await Services.Tweaks.RunAsync(req);
+                if (outcome == TweakOutcome.Succeeded)
+                {
+                    applied += tweaks.Count;
+                    foreach (var t in tweaks)
+                        t.IsChecked = false;
+                }
+                else
+                {
+                    skipped += tweaks.Count;
+                }
+            }
+
+            foreach (var s in Scopes)
+                s.RefreshCounts();
+            RefreshSummary();
+            Status = Loc.T("scan.done", ByteSize.Count(applied), ByteSize.Count(skipped));
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Applying scan results failed.", ex);
+            Status = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}
