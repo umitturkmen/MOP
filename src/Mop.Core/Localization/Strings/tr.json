@@ -808,5 +808,9 @@
   "unattend.bypass_req": "Windows 11 TPM / Secure Boot / RAM kontrollerini atla",
   "unattend.save": "autounattend.xml kaydet",
   "unattend.type": "XML yanıt dosyası",
-  "unattend.saved": "autounattend.xml kaydedildi. Windows kurulum USB'sinin kök klasörüne kopyalayabilirsin."
+  "unattend.saved": "autounattend.xml kaydedildi. Windows kurulum USB'sinin kök klasörüne kopyalayabilirsin.",
+  "disk.mft.button": "Hızlı MFT tarama ({0})",
+  "disk.mft.tip": "NTFS Master File Table'ı doğrudan salt okunur okuyarak çok daha hızlı tarar (yönetici onayı ister).",
+  "disk.mft.scanning": "{0} MFT ile taranıyor…",
+  "disk.mft.failed": "MFT taraması yapılamadı (yönetici onayı verilmedi ya da sürücü NTFS değil)."
 }

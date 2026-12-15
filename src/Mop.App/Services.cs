@@ -26,6 +26,8 @@ internal static class Services
 
     public static IFileActions Files { get; } = new WindowsFileActions();
 
+    public static Mop.Core.DiskAnalysis.IMftScanner MftScanner { get; } = new Mop.Platform.Windows.DiskAnalysis.WindowsMftReader(Elevation);
+
     public static IAppInventory Apps { get; } = new WindowsAppInventory(Elevation, Files);
 
     public static IStartupManager Startup { get; } = new WindowsStartupManager(Elevation);

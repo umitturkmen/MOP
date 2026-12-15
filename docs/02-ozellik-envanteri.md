@@ -102,7 +102,7 @@ Kaynak kısaltmaları:
 | Özellik | Kaynak | Durum |
 |---|---|---|
 | Silme yerine Geri Dönüşüm Kutusu'na taşıma, Gezgin'de gösterme | WDS | ✅ v0.1.3 |
-| NTFS MFT ile hızlı tarama, birden çok sürücü | WDS | ✅ v0.1.3 (paralel tarama: 2,3 milyon dosya 18–42 sn; MFT okuma 📅 v0.2) |
+| NTFS MFT ile hızlı tarama, birden çok sürücü | WDS | ✅ v0.5 (paralel tarama + yönetici onaylı salt okunur NTFS MFT doğrudan okuma) |
 | Treemap, klasör ağacı, dosya türü dağılımı | WDS | ✅ v0.1.3 |
 | En büyük dosyalar/klasörler | WDS, CZ | ✅ v0.1.3 |
 | Kopya dosyalar (boyut → kısmi hash → tam hash), hardlink'e çevirme | CZ, WDS | ✅ v0.5 (Geri Dönüşüm Kutusu'na taşıma ya da hardlink'e çevirme) |

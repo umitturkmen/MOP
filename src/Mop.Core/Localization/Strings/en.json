@@ -808,5 +808,9 @@
   "unattend.bypass_req": "Bypass Windows 11 TPM / Secure Boot / RAM checks",
   "unattend.save": "Save autounattend.xml",
   "unattend.type": "XML answer file",
-  "unattend.saved": "autounattend.xml saved. Copy it to the root of your Windows install USB."
+  "unattend.saved": "autounattend.xml saved. Copy it to the root of your Windows install USB.",
+  "disk.mft.button": "Fast MFT scan ({0})",
+  "disk.mft.tip": "Reads the NTFS Master File Table directly (read-only) for much faster scanning (requires admin approval).",
+  "disk.mft.scanning": "Scanning {0} via MFT…",
+  "disk.mft.failed": "MFT scan did not complete (admin approval declined or drive is not NTFS)."
 }

@@ -27,6 +27,7 @@ public static class ElevatedHost
                 Network.WindowsNetworkTools.ElevatedCommandName when args.Count == 2 => Network.WindowsNetworkTools.ApplyElevated(args[1]),
                 Network.WindowsHostsEditor.ElevatedCommandName when args.Count == 2 => Network.WindowsHostsEditor.ApplyElevated(args[1]),
                 SystemTools.WindowsPathManager.ElevatedCommandName when args.Count == 2 => SystemTools.WindowsPathManager.ApplyElevated(args[1]),
+                DiskAnalysis.WindowsMftReader.ElevatedCommandName when args.Count == 3 => DiskAnalysis.WindowsMftReader.ScanElevated(args[1], args[2]),
                 Programs.EdgeRemover.ElevatedCommandName when args.Count == 1 => Programs.EdgeRemover.RemoveElevated(),
                 Startup.WindowsContextMenu.ElevatedCommandName when args.Count == 2 => new Startup.WindowsContextMenu(elevation: null).ApplyElevated(args[1]),
                 _ => ElevatedCommand.UnknownCommand,

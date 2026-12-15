@@ -52,6 +52,8 @@
 
       <StackPanel Orientation="Horizontal" Spacing="12">
         <Button Content="{l:T disk.choosefolder}" Click="OnChooseFolder" IsEnabled="{Binding IsIdle}" />
+        <Button Content="{Binding MftButtonText}" Command="{Binding ScanMftCommand}" CommandParameter="{Binding DefaultNtfsDrive}"
+                ToolTip.Tip="{l:T disk.mft.tip}" IsEnabled="{Binding IsIdle}" />
         <Button Content="{l:T disk.snapshot.open}" Click="OnLoadSnapshot" IsEnabled="{Binding IsIdle}" />
         <Button Content="{l:T disk.snapshot.save}" Click="OnSaveSnapshot" IsVisible="{Binding HasResult}" IsEnabled="{Binding IsIdle}" />
         <Button Content="{l:T disk.locks.button}" Click="OnFindLockers" ToolTip.Tip="{l:T disk.locks.tip}" />

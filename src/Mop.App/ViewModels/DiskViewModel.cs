@@ -68,16 +68,22 @@ public sealed partial class DiskViewModel : PageViewModel
 {
     private const long DuplicateMinimum = 1024 * 1024;
     private readonly IFileActions _files;
+    private readonly IMftScanner? _mft;
     private CancellationTokenSource? _scan;
 
-    public DiskViewModel(IFileActions files) : base("disk", "\uEDA2")
+    public DiskViewModel(IFileActions files, IMftScanner? mft = null) : base("disk", "\uEDA2")
     {
         _files = files;
+        _mft = mft;
         Drives = DriveInfo.GetDrives()
             .Where(d => d.IsReady && d.DriveType is DriveType.Fixed or DriveType.Removable)
             .Select(d => new DriveItem(d))
             .ToList();
+        DefaultNtfsDrive = Drives.FirstOrDefault()?.Path ?? @"C:\";
     }
+
+    public string DefaultNtfsDrive { get; }
+    public string MftButtonText => Loc.T("disk.mft.button", DefaultNtfsDrive.TrimEnd('\\'));
 
     public IReadOnlyList<DriveItem> Drives { get; }
 
@@ -89,7 +95,7 @@ public sealed partial class DiskViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(FindDuplicatesCommand), nameof(CompressCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ScanMftCommand), nameof(FindDuplicatesCommand), nameof(CompressCommand))]
     public partial bool IsBusy { get; private set; }
 
     public bool IsIdle => !IsBusy;
@@ -197,6 +203,44 @@ public sealed partial class DiskViewModel : PageViewModel
         {
             Log.Error($"Disk scan of {path} failed.", ex);
             Status = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task ScanMftAsync(string? drivePath)
+    {
+        if (_mft is null)
+            return;
+        var target = string.IsNullOrWhiteSpace(drivePath) ? DefaultNtfsDrive : drivePath;
+        if (target.Length == 0)
+            return;
+        _scan?.Dispose();
+        _scan = new CancellationTokenSource();
+        IsBusy = true;
+        Duplicates.Clear();
+        DuplicateStatus = null;
+        Status = Loc.T("disk.mft.scanning", target);
+        var started = DateTime.UtcNow;
+        try
+        {
+            var root = await _mft.ScanDriveAsync(target[0], _scan.Token);
+            if (root is null)
+            {
+                Status = Loc.T("disk.mft.failed");
+                return;
+            }
+            await ShowAsync(root);
+            var seconds = (DateTime.UtcNow - started).TotalSeconds;
+            Status = Loc.T("disk.scanned", ByteSize.Count(root.FileCount), ByteSize.Format(root.Size), seconds.ToString("N1", ByteSize.Culture));
+            Log.Info($"MFT scan of {target}: {root.FileCount} files, {root.Size} bytes in {seconds:N1}s.");
+        }
+        catch (OperationCanceledException)
+        {
+            Status = null;
         }
         finally
         {
