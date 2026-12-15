@@ -2,6 +2,8 @@ namespace Mop.Core.Repair;
 
 public enum RepairCategory
 {
+    /// <summary>Belirtiye göre: "İnternet yok", "Ses yok" gibi, ilgili onarımları bir arada çalıştırır.</summary>
+    Troubleshoot,
     System,
     Network,
     Updates,

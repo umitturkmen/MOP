@@ -670,5 +670,22 @@
   "disk.move.Failed": "{0} taşınamadı; her şey eski haline getirildi.",
   "disk.move.moved": "Taşındı:",
   "disk.move.backbutton": "Geri taşı",
-  "disk.move.back": "{0} eski yerine taşındı."
+  "disk.move.back": "{0} eski yerine taşındı.",
+  "repair.cat.Troubleshoot": "Belirtiye göre onar",
+  "repair.task.fix_no_internet": "İnternet çalışmıyor",
+  "repair.task.fix_no_internet.desc": "Ağ yığınını (Winsock, TCP/IP, proxy) sıfırlar ve DNS önbelleğini temizler. Sonra yeniden başlatman gerekir.",
+  "repair.task.fix_no_sound": "Ses gelmiyor",
+  "repair.task.fix_no_sound.desc": "Windows ses servislerini yeniden başlatır. Aniden kesilen sesi çoğu zaman geri getirir.",
+  "repair.task.fix_printer": "Yazıcı yazdırmıyor",
+  "repair.task.fix_printer.desc": "Takılı kalan yazdırma işlerini siler ve yazdırma biriktiricisini yeniden başlatır.",
+  "repair.task.fix_windows_update": "Windows Update hata veriyor",
+  "repair.task.fix_windows_update.desc": "Güncelleme servislerini durdurur, indirme önbelleğini ve imza veritabanını sıfırlar.",
+  "repair.task.fix_store": "Microsoft Store açılmıyor",
+  "repair.task.fix_store.desc": "Store önbelleğini temizler ve Store uygulamasını yeniden kaydeder.",
+  "repair.task.fix_icons": "Simgeler bozuk ya da boş görünüyor",
+  "repair.task.fix_icons.desc": "Simge önbelleğini siler ve Explorer'ı yeniden başlatır.",
+  "repair.task.fix_programs_wont_open": "Programlar ya da kısayollar açılmıyor",
+  "repair.task.fix_programs_wont_open.desc": ".exe, .lnk, .bat, .cmd, .reg ve .msi dosyalarının açılma ayarını Windows varsayılanına döndürür (virüs sonrası sık görülür).",
+  "repair.task.file_associations": "Dosya ilişkilendirmelerini onar",
+  "repair.task.file_associations.desc": ".exe, .lnk, .bat, .cmd, .com, .reg ve .msi dosyalarının hangi programla açılacağını Windows varsayılanına döndürür."
 }

@@ -670,5 +670,22 @@
   "disk.move.Failed": "{0} could not be moved; everything was put back.",
   "disk.move.moved": "Moved:",
   "disk.move.backbutton": "Move back",
-  "disk.move.back": "{0} was moved back."
+  "disk.move.back": "{0} was moved back.",
+  "repair.cat.Troubleshoot": "Fix by symptom",
+  "repair.task.fix_no_internet": "The internet does not work",
+  "repair.task.fix_no_internet.desc": "Resets the network stack (Winsock, TCP/IP, proxy) and clears the DNS cache. A restart is needed afterwards.",
+  "repair.task.fix_no_sound": "There is no sound",
+  "repair.task.fix_no_sound.desc": "Restarts the Windows audio services. Often brings back sound that suddenly stopped.",
+  "repair.task.fix_printer": "The printer does not print",
+  "repair.task.fix_printer.desc": "Deletes stuck print jobs and restarts the print spooler.",
+  "repair.task.fix_windows_update": "Windows Update shows errors",
+  "repair.task.fix_windows_update.desc": "Stops the update services and resets the download cache and signature database.",
+  "repair.task.fix_store": "Microsoft Store does not open",
+  "repair.task.fix_store.desc": "Clears the Store cache and re-registers the Store app.",
+  "repair.task.fix_icons": "Icons look broken or blank",
+  "repair.task.fix_icons.desc": "Deletes the icon cache and restarts Explorer.",
+  "repair.task.fix_programs_wont_open": "Programs or shortcuts do not open",
+  "repair.task.fix_programs_wont_open.desc": "Restores how .exe, .lnk, .bat, .cmd, .reg and .msi files open to the Windows default (common after malware).",
+  "repair.task.file_associations": "Repair file associations",
+  "repair.task.file_associations.desc": "Restores which program opens .exe, .lnk, .bat, .cmd, .com, .reg and .msi files to the Windows default."
 }

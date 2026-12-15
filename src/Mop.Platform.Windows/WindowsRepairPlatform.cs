@@ -30,7 +30,47 @@ public sealed partial class WindowsRepairPlatform : IRepairPlatform
         Ps("Checkpoint-Computer -Description 'MOP' -RestorePointType MODIFY_SETTINGS"),
     ]);
 
-    private IReadOnlyList<RepairTask> BuildTasks() =>
+    private IReadOnlyList<RepairTask> BuildTasks()
+    {
+        var tasks = BuildBaseTasks();
+        IReadOnlyList<RepairStep> StepsOf(string id) => tasks.Single(t => t.Id == id).Steps;
+        // Belirtiye göre sihirbazlar: aynı adımlar, kullanıcının anladığı adla bir arada.
+        return
+        [
+            new("fix_no_internet", RepairCategory.Troubleshoot, StepsOf("network_reset"), NeedsRestart: true),
+            new("fix_no_sound", RepairCategory.Troubleshoot,
+            [
+                .. StopServices("Audiosrv", "AudioEndpointBuilder"),
+                .. StartServices("AudioEndpointBuilder", "Audiosrv"),
+            ]),
+            new("fix_printer", RepairCategory.Troubleshoot, StepsOf("print_spooler")),
+            new("fix_windows_update", RepairCategory.Troubleshoot, StepsOf("windows_update_reset"), NeedsRestart: true),
+            new("fix_store", RepairCategory.Troubleshoot,
+            [
+                .. StepsOf("store_reset"),
+                Ps("Get-AppxPackage -AllUsers Microsoft.WindowsStore | ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register (Join-Path $_.InstallLocation 'AppXManifest.xml') }") with { ContinueOnError = true },
+            ]),
+            new("fix_icons", RepairCategory.Troubleshoot, StepsOf("icon_cache"), RequiresAdmin: false, Disruptive: true),
+            new("fix_programs_wont_open", RepairCategory.Troubleshoot, StepsOf("file_associations")),
+            .. tasks,
+        ];
+    }
+
+    /// <summary>.exe, .lnk, .bat gibi dosyaların açılma ayarını Windows varsayılanına döndürür (TRON'un dosya ilişkilendirme onarımı).</summary>
+    private static IEnumerable<RepairStep> FileAssociationSteps()
+    {
+        (string Ext, string ProgId)[] types = [(".exe", "exefile"), (".lnk", "lnkfile"), (".bat", "batfile"), (".cmd", "cmdfile"), (".com", "comfile"), (".reg", "regfile"), (".msi", "Msi.Package")];
+        foreach (var (ext, progId) in types)
+        {
+            yield return new RepairStep("reg.exe", ["delete", $@"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{ext}\UserChoice", "/f"], ContinueOnError: true);
+            yield return new RepairStep("reg.exe", ["delete", $@"HKCU\Software\Classes\{ext}", "/f"], ContinueOnError: true);
+            yield return Step("reg.exe", "add", $@"HKLM\SOFTWARE\Classes\{ext}", "/ve", "/d", progId, "/f");
+        }
+        foreach (var progId in new[] { "exefile", "batfile", "cmdfile", "comfile" })
+            yield return Step("reg.exe", "add", $@"HKLM\SOFTWARE\Classes\{progId}\shell\open\command", "/ve", "/d", "\"%1\" %*", "/f");
+    }
+
+    private IReadOnlyList<RepairTask> BuildBaseTasks() =>
     [
         RestorePoint,
         new("system_files", RepairCategory.System,
@@ -52,6 +92,7 @@ public sealed partial class WindowsRepairPlatform : IRepairPlatform
             Step(@"%WinDir%\System32\wbem\winmgmt.exe", "/verifyrepository") with { ContinueOnError = true },
             Step(@"%WinDir%\System32\wbem\winmgmt.exe", "/salvagerepository"),
         ]),
+        new("file_associations", RepairCategory.System, [.. FileAssociationSteps()]),
         new("power_defaults", RepairCategory.System,
         [
             Step("powercfg.exe", "-restoredefaultschemes"),

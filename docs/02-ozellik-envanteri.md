@@ -93,9 +93,9 @@ Kaynak kısaltmaları:
 | Defender hızlı tarama ve imza güncelleme | TRON | ✅ v0.1.2 |
 | Sayfa dosyası ve güç planını varsayılana döndürme, saat eşitleme | TRON | ✅ v0.1.2 |
 | .NET önbelleğini yeniden derleme (ngen) | TRON | ✅ v0.4 |
-| Dosya ilişkilendirme onarımı (.exe, .lnk, .bat) | TRON | 📅 v0.4 |
+| Dosya ilişkilendirme onarımı (.exe, .lnk, .bat) | TRON | ✅ v0.5 (Onarım > Sistem; ayrıca "Programlar açılmıyor" belirtisi) |
 | "Neden çöktü?" mavi ekran/olay günlüğü analizi | (ek fikir) | ✅ v0.4 (mavi ekran kodu + sade açıklama, beklenmedik kapanma, program çökmeleri) |
-| Sorun çözme sihirbazları (internet yok, ses yok…) | (ek fikir) | 📅 v0.4 |
+| Sorun çözme sihirbazları (internet yok, ses yok…) | (ek fikir) | ✅ v0.5 (Onarım > Belirtiye göre: internet, ses, yazıcı, Windows Update, Store, simgeler, programlar) |
 | Destek paketi (sistem özeti + loglar zip) | TRON | ✅ v0.3 (sistem raporu metin olarak; log zip'i 📅 v0.4) |
 
 ## Disk analizi
