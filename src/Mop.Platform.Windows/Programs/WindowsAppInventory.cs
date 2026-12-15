@@ -29,7 +29,8 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
     {
         var store = ListStoreAppsAsync(cancellationToken);
         var desktop = await Task.Run(ListDesktopApps, cancellationToken);
-        return [.. desktop, .. await store];
+        var steam = await Task.Run(SteamLibrary.List, cancellationToken);
+        return [.. desktop, .. steam, .. await store];
     }
 
     private static List<InstalledApp> ListDesktopApps()
@@ -48,6 +49,9 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
                 continue;
             foreach (var name in uninstall.GetSubKeyNames())
             {
+                // Steam oyunları kütüphane kaydından, gerçek boyutlarıyla listelenir.
+                if (name.StartsWith("Steam App ", StringComparison.Ordinal))
+                    continue;
                 using var key = uninstall.OpenSubKey(name);
                 if (key is null || Read(key) is not { } app)
                     continue;
@@ -133,6 +137,15 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
                 $"$ErrorActionPreference='Stop'; Remove-AppxPackage -Package {PowerShellJson.Quote(app.Id)}; ConvertTo-Json @()",
                 PowerShellJsonContext.Default.AppxPackageArray, cancellationToken);
             return result is not null;
+        }
+
+        if (app.Source == AppSource.Steam)
+        {
+            // Steam kendi onay penceresini açar; sonucu bilinemez, oyun listeden yenilemede düşer.
+            if (app.UninstallCommand is not { } url || !SteamLibrary.UninstallUrl().IsMatch(url))
+                return false;
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+            return true;
         }
 
         var command = quiet && app.QuietUninstallCommand is { } q ? q : app.UninstallCommand!;

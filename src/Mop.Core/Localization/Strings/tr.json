@@ -587,5 +587,7 @@
   "startup.task.started": "{0} çalıştırıldı.",
   "startup.task.delete": "Görevi sil",
   "startup.task.delete.confirm": "Bu görev silinsin mi? Önce bir yedeği MOP'un veri klasörüne (task-backups) kaydedilir; gerekirse oradan geri yüklenebilir.",
-  "startup.task.deleted": "{0} silindi; yedeği task-backups klasöründe."
+  "startup.task.deleted": "{0} silindi; yedeği task-backups klasöründe.",
+  "programs.source.Steam": "Steam",
+  "programs.filter.Steam": "Steam oyunları"
 }

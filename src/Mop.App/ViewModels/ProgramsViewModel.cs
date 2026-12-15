@@ -40,6 +40,7 @@ public enum ProgramFilter
     All,
     Desktop,
     Store,
+    Steam,
     Preinstalled,
 }
 
@@ -103,6 +104,7 @@ public sealed partial class ProgramsViewModel : PageViewModel
             {
                 ProgramFilter.Desktop => i.App.Source == AppSource.Desktop,
                 ProgramFilter.Store => i.App.Source == AppSource.Store,
+                ProgramFilter.Steam => i.App.Source == AppSource.Steam,
                 ProgramFilter.Preinstalled => i.App.Bloat != BloatRating.None,
                 _ => true,
             })

@@ -587,5 +587,7 @@
   "startup.task.started": "{0} was started.",
   "startup.task.delete": "Delete task",
   "startup.task.delete.confirm": "Delete this task? A backup is saved first in MOP's data folder (task-backups), so it can be restored if needed.",
-  "startup.task.deleted": "{0} was deleted; its backup is in the task-backups folder."
+  "startup.task.deleted": "{0} was deleted; its backup is in the task-backups folder.",
+  "programs.source.Steam": "Steam",
+  "programs.filter.Steam": "Steam games"
 }

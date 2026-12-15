@@ -7,6 +7,9 @@ public enum AppSource
 
     /// <summary>Microsoft Store / AppX paketi.</summary>
     Store,
+
+    /// <summary>Steam oyunu; Steam'in kendi kaldırıcısıyla kaldırılır.</summary>
+    Steam,
 }
 
 /// <summary>Önceden yüklü uygulamalar için Win11Debloat'ın önerisi.</summary>
