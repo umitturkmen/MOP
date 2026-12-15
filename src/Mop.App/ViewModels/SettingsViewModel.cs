@@ -25,6 +25,28 @@ public sealed partial class SettingsViewModel : PageViewModel
         _ = LoadAutoCleanAsync();
     }
 
+    /// <summary>Temizliğin asla dokunmayacağı klasörler.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<string> Exclusions { get; } = new(Services.Settings.Exclusions);
+
+    public string PortableText { get; } = Mop.Core.AppPaths.IsPortable
+        ? Loc.T("settings.portable.on", Mop.Core.AppPaths.DataDir)
+        : Loc.T("settings.portable.off", Mop.Core.AppPaths.DataDir);
+
+    public void AddExclusion(string folder)
+    {
+        if (Exclusions.Contains(folder, StringComparer.OrdinalIgnoreCase))
+            return;
+        Exclusions.Add(folder);
+        Services.SetExclusions(Exclusions);
+    }
+
+    [RelayCommand]
+    private void RemoveExclusion(string folder)
+    {
+        Exclusions.Remove(folder);
+        Services.SetExclusions(Exclusions);
+    }
+
     public IReadOnlyList<Choice<AutoCleanFrequency>> AutoCleanChoices { get; } =
         Enum.GetValues<AutoCleanFrequency>().Select(f => new Choice<AutoCleanFrequency>(f, Loc.T($"autoclean.{f}"))).ToList();
 

@@ -110,7 +110,14 @@ public sealed partial class DiskViewModel : PageViewModel
     [ObservableProperty]
     public partial IReadOnlyList<SelectablePath> EmptyFolders { get; private set; } = [];
 
+    [ObservableProperty]
+    public partial IReadOnlyList<SelectablePath> EmptyFiles { get; private set; } = [];
+
     public ObservableCollection<DuplicateGroupItem> Duplicates { get; } = [];
+
+    /// <summary>En büyük dosyalar listesi CSV olarak (yol;bayt).</summary>
+    public string LargestFilesCsv() =>
+        "Path;Bytes\n" + string.Join("\n", LargestFiles.Select(f => $"\"{f.Path.Replace("\"", "\"\"", StringComparison.Ordinal)}\";{f.Size}"));
 
     [ObservableProperty]
     public partial string? DuplicateStatus { get; private set; }
@@ -134,7 +141,8 @@ public sealed partial class DiskViewModel : PageViewModel
             var summary = await Task.Run(() => (
                 Largest: DiskQueries.LargestFiles(root, 100),
                 Extensions: DiskQueries.ByExtension(root),
-                Empty: DiskQueries.EmptyFolders(root)));
+                Empty: DiskQueries.EmptyFolders(root),
+                EmptyFiles: DiskQueries.EmptyFiles(root)));
             LargestFiles = summary.Largest
                 .Select(f => new FolderEntry(System.IO.Path.GetFileName(f.Path), f.Path, f.Size, summary.Largest[0].Size, null))
                 .ToList();
@@ -144,6 +152,8 @@ public sealed partial class DiskViewModel : PageViewModel
                     ByteSize.Format(e.Bytes), Loc.T("disk.ext.count", ByteSize.Count(e.Count)), (double)e.Bytes / maxExtension))
                 .ToList();
             EmptyFolders = summary.Empty.Select(p => new SelectablePath(p, true)).ToList();
+            // Boş dosyalar işaret dosyası olabilir (.gitkeep, kilitler): seçili gelmez.
+            EmptyFiles = summary.EmptyFiles.Take(2000).Select(p => new SelectablePath(p, false)).ToList();
             var seconds = (DateTime.UtcNow - started).TotalSeconds;
             Status = Loc.T("disk.scanned", ByteSize.Count(root.FileCount), ByteSize.Format(root.Size), seconds.ToString("N1", ByteSize.Culture));
             Log.Info($"Disk scan of {path}: {root.FileCount} files, {root.Size} bytes in {seconds:N1}s.");
@@ -251,10 +261,11 @@ public sealed partial class DiskViewModel : PageViewModel
     [RelayCommand]
     private void RecycleEmptyFolders()
     {
-        var selected = EmptyFolders.Where(p => p.IsChecked).Select(p => p.Path).ToList();
+        var selected = EmptyFolders.Concat(EmptyFiles).Where(p => p.IsChecked).Select(p => p.Path).ToList();
         if (selected.Count == 0 || !_files.MoveToRecycleBin(selected))
             return;
         Status = Loc.T("disk.empty.recycled", ByteSize.Count(selected.Count));
         EmptyFolders = EmptyFolders.Where(p => !p.IsChecked).ToList();
+        EmptyFiles = EmptyFiles.Where(p => !p.IsChecked).ToList();
     }
 }

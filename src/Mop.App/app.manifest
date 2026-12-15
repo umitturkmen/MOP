@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="0.1.0.0" name="MOP.App"/>
+  <assemblyIdentity version="0.4.0.0" name="MOP.App"/>
   <!-- Arayüz her zaman normal kullanıcı olarak açılır; yetki gereken işler ayrı süreçte istenir. -->
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>

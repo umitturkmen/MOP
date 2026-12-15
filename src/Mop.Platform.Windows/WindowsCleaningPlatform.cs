@@ -14,10 +14,11 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
     private readonly string _profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     private readonly string _windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
-    public WindowsCleaningPlatform()
+    public WindowsCleaningPlatform(IEnumerable<string>? userExclusions = null)
     {
         Expander = new PathExpander(BuildVariables(), caseInsensitive: true);
         Guard = new PathGuard(ProtectedExact(), ProtectedTrees(), caseInsensitive: true);
+        Guard.SetUserExclusions(userExclusions ?? []);
     }
 
     public string OsName => "windows";

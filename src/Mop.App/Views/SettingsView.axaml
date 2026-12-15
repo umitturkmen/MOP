@@ -17,64 +17,105 @@
         <ColumnDefinition Width="*" MaxWidth="760" />
       </Grid.ColumnDefinitions>
       <StackPanel Spacing="32">
-          <TextBlock Classes="title" Text="{l:T settings.title}" />
+        <TextBlock Classes="title" Text="{l:T settings.title}" />
 
-          <StackPanel Spacing="10">
-            <TextBlock Classes="section" Text="{l:T settings.appearance}" />
-            <Border Classes="group">
-              <StackPanel>
-                <Grid Classes="setting" ColumnDefinitions="*,240">
-                  <TextBlock Text="{l:T settings.language}" VerticalAlignment="Center" />
-                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
-                </Grid>
-                <Border Classes="rule" />
-                <Grid Classes="setting" ColumnDefinitions="*,240">
-                  <TextBlock Text="{l:T settings.theme}" VerticalAlignment="Center" />
-                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
-                </Grid>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-
-          <StackPanel Spacing="10">
-            <TextBlock Classes="section" Text="{l:T settings.admin.title}" />
-            <Border Classes="group">
-              <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
-                <StackPanel Spacing="6" VerticalAlignment="Center">
-                  <TextBlock Classes="muted" Text="{l:T settings.admin.desc}" />
-                  <TextBlock Text="{Binding ElevationStatus}" FontWeight="Medium"
-                             IsVisible="{Binding ElevationStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </StackPanel>
-                <Button Grid.Column="1" Content="{l:T settings.admin.test}" Command="{Binding TestElevationCommand}"
-                        VerticalAlignment="Center" />
+        <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.appearance}" />
+          <Border Classes="group">
+            <StackPanel>
+              <Grid Classes="setting" ColumnDefinitions="*,240">
+                <TextBlock Text="{l:T settings.language}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
               </Grid>
-            </Border>
-          </StackPanel>
-
-          <StackPanel Spacing="10">
-            <TextBlock Classes="section" Text="{l:T settings.about}" />
-            <Border Classes="group">
-              <StackPanel>
-                <Grid Classes="setting" ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{l:T settings.version}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Version}" VerticalAlignment="Center" />
-                </Grid>
-                <Border Classes="rule" />
-                <Grid Classes="setting" ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{l:T settings.license}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Classes="muted" Text="{l:T settings.license.value}" VerticalAlignment="Center" />
-                </Grid>
-                <Border Classes="rule" />
-                <Grid Classes="setting" ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{l:T settings.logs}" VerticalAlignment="Center" />
-                  <Button Grid.Column="1" Content="{l:T settings.logs.open}" Command="{Binding OpenLogsCommand}" />
-                </Grid>
-              </StackPanel>
-            </Border>
-          </StackPanel>
+              <Border Classes="rule" />
+              <Grid Classes="setting" ColumnDefinitions="*,240">
+                <TextBlock Text="{l:T settings.theme}" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+              </Grid>
+            </StackPanel>
+          </Border>
         </StackPanel>
+
+        <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.autoclean}" />
+          <Border Classes="group">
+            <Grid Classes="setting" ColumnDefinitions="*,240" ColumnSpacing="24">
+              <StackPanel Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="muted" Text="{l:T settings.autoclean.desc}" />
+                <TextBlock Text="{Binding AutoCleanStatus}" FontWeight="Medium"
+                           IsVisible="{Binding AutoCleanStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        ItemsSource="{Binding AutoCleanChoices}" SelectedItem="{Binding SelectedAutoClean}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.exclusions}" />
+          <Border Classes="group">
+            <StackPanel Margin="20,14" Spacing="8">
+              <TextBlock Classes="muted" Text="{l:T settings.exclusions.desc}" />
+              <ItemsControl ItemsSource="{Binding Exclusions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                      <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="PathSegmentEllipsis" />
+                      <Button Grid.Column="1" Content="{l:T settings.exclusions.remove}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveExclusionCommand}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="{l:T settings.exclusions.add}" Click="OnAddExclusion" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.admin.title}" />
+          <Border Classes="group">
+            <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
+              <StackPanel Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="muted" Text="{l:T settings.admin.desc}" />
+                <TextBlock Text="{Binding ElevationStatus}" FontWeight="Medium"
+                           IsVisible="{Binding ElevationStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+              <Button Grid.Column="1" Content="{l:T settings.admin.test}" Command="{Binding TestElevationCommand}"
+                      VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.about}" />
+          <Border Classes="group">
+            <StackPanel>
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:T settings.version}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Version}" VerticalAlignment="Center" />
+              </Grid>
+              <Border Classes="rule" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:T settings.license}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{l:T settings.license.value}" VerticalAlignment="Center" />
+              </Grid>
+              <Border Classes="rule" />
+              <Grid Classes="setting" ColumnDefinitions="200,*">
+                <TextBlock Text="{l:T settings.portable}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding PortableText}" TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="rule" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{l:T settings.logs}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="{l:T settings.logs.open}" Command="{Binding OpenLogsCommand}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
     </Grid>
   </ScrollViewer>
 </UserControl>

@@ -18,6 +18,8 @@ namespace Mop.App;
 /// <summary>Uygulamanın tek bileşim noktası: platform servisleri burada seçilir.</summary>
 internal static class Services
 {
+    public static AppSettings Settings { get; } = AppSettings.Load(AppPaths.SettingsFile);
+
     public static ISystemInfo SystemInfo { get; } = new WindowsSystemInfo();
 
     public static IElevation Elevation { get; } = new WindowsElevation();
@@ -47,7 +49,17 @@ internal static class Services
 
     public static void RestartExplorer() => WindowsShell.RestartExplorer();
 
-    private static readonly Lazy<CleanupService> LazyCleanup = new(() => new CleanupService(new WindowsCleaningPlatform(), Elevation));
+    private static readonly Lazy<WindowsCleaningPlatform> CleaningPlatform = new(() => new WindowsCleaningPlatform(Settings.Exclusions));
+
+    private static readonly Lazy<CleanupService> LazyCleanup = new(() => new CleanupService(CleaningPlatform.Value, Elevation));
+
+    /// <summary>Hariç tutma listesi değişince kaydeder ve hemen uygular.</summary>
+    public static void SetExclusions(IEnumerable<string> folders)
+    {
+        Settings.Exclusions = folders.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        SaveSettings();
+        CleaningPlatform.Value.Guard.SetUserExclusions(Settings.Exclusions);
+    }
 
     /// <summary>Temizlik motoru; tanımlar ilk kullanımda yüklenir.</summary>
     public static CleanupService Cleanup => LazyCleanup.Value;
@@ -55,8 +67,6 @@ internal static class Services
     private static readonly Lazy<RepairService> LazyRepair = new(() => new RepairService(new WindowsRepairPlatform(), Elevation));
 
     public static RepairService Repair => LazyRepair.Value;
-
-    public static AppSettings Settings { get; } = AppSettings.Load(AppPaths.SettingsFile);
 
     public static void SaveSettings() => Settings.Save(AppPaths.SettingsFile);
 

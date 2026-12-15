@@ -66,6 +66,12 @@ public static class DiskQueries
         return result;
     }
 
+    /// <summary>0 baytlık dosyalar (czkawka). Bazıları programların işaret dosyasıdır; dikkatli silinmeli.</summary>
+    public static IReadOnlyList<string> EmptyFiles(DiskNode root) =>
+        Walk(root).SelectMany(node => node.Files.Where(f => f.Size == 0).Select(f => Path.Combine(node.FullPath, f.Name)))
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
     /// <summary>Kopya aramasına girecek tüm dosyalar.</summary>
     public static IEnumerable<(string Path, long Size)> AllFiles(DiskNode root) =>
         Walk(root).SelectMany(node => node.Files.Select(f => (Path.Combine(node.FullPath, f.Name), f.Size)));

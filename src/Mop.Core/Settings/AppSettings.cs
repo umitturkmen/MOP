@@ -18,6 +18,9 @@ public sealed class AppSettings
 
     public ThemeMode Theme { get; set; } = ThemeMode.System;
 
+    /// <summary>Temizliğin asla dokunmayacağı klasörler.</summary>
+    public List<string> Exclusions { get; set; } = [];
+
     public static AppSettings Load(string path)
     {
         try

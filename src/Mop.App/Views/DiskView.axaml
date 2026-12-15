@@ -99,7 +99,9 @@
       </TabItem>
 
       <TabItem Header="{l:T disk.tab.largest}">
-        <ListBox ItemsSource="{Binding LargestFiles}" Background="Transparent" Margin="0,10,0,0">
+        <Grid RowDefinitions="Auto,*">
+        <Button Content="{l:T disk.export}" Click="OnExportCsv" HorizontalAlignment="Left" Margin="0,10,0,0" />
+        <ListBox Grid.Row="1" ItemsSource="{Binding LargestFiles}" Background="Transparent" Margin="0,10,0,0">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:FolderEntry">
               <Grid ColumnDefinitions="*,120,90,Auto" ColumnSpacing="12">
@@ -123,6 +125,7 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        </Grid>
       </TabItem>
 
       <TabItem Header="{l:T disk.tab.types}">
@@ -188,15 +191,31 @@
       <TabItem Header="{l:T disk.tab.empty}">
         <Grid RowDefinitions="Auto,*,Auto" Margin="0,10,0,0">
           <TextBlock Classes="muted" Text="{l:T disk.empty.lead}" TextWrapping="Wrap" MaxWidth="620" HorizontalAlignment="Left" />
-          <ListBox Grid.Row="1" ItemsSource="{Binding EmptyFolders}" Background="Transparent" Margin="0,10">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:SelectablePath">
-                <CheckBox IsChecked="{Binding IsChecked}">
-                  <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
-                </CheckBox>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <ScrollViewer Grid.Row="1" Margin="0,10">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="section" Text="{l:T disk.empty.folders}" />
+              <ItemsControl ItemsSource="{Binding EmptyFolders}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SelectablePath">
+                    <CheckBox IsChecked="{Binding IsChecked}">
+                      <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="section" Text="{l:T disk.empty.files}" Margin="0,14,0,0" />
+              <TextBlock Classes="muted small" Text="{l:T disk.empty.files.lead}" />
+              <ItemsControl ItemsSource="{Binding EmptyFiles}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SelectablePath">
+                    <CheckBox IsChecked="{Binding IsChecked}">
+                      <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
           <Button Grid.Row="2" Content="{l:T disk.empty.recycle}" Command="{Binding RecycleEmptyFoldersCommand}" HorizontalAlignment="Left" />
         </Grid>
       </TabItem>

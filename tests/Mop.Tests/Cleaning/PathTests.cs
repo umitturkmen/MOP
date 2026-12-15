@@ -73,3 +73,18 @@ public class PathTests
         Assert.True(guard.CanDelete(@"C:\Users\x\DocumentsBackup\a")); // Ad benzerliği koruma sayılmaz.
     }
 }
+
+public class ExclusionTests
+{
+    [Fact]
+    public void User_exclusions_protect_a_folder_and_everything_inside()
+    {
+        var guard = new PathGuard([], [], caseInsensitive: true);
+        Assert.True(guard.CanDelete(@"C:\Users\x\AppData\Local\Game\cache\a.bin"));
+
+        guard.SetUserExclusions([@"C:\Users\x\AppData\Local\Game"]);
+
+        Assert.False(guard.CanDelete(@"C:\Users\x\AppData\Local\Game\cache\a.bin"));
+        Assert.True(guard.CanDelete(@"C:\Users\x\AppData\Local\Other\a.bin"));
+    }
+}

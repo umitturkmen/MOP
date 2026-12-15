@@ -49,6 +49,23 @@ public partial class DiskView : UserControl
             await vm.ScanCommand.ExecuteAsync(path);
     }
 
+    private async void OnExportCsv(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)
+            return;
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = $"MOP-largest-{DateTime.Now:yyyyMMdd}.csv",
+            DefaultExtension = "csv",
+            FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],
+        });
+        if (file is null)
+            return;
+        await using var stream = await file.OpenWriteAsync();
+        await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(true));
+        await writer.WriteAsync(vm.LargestFilesCsv());
+    }
+
     private void OnEntryDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (Vm is { SelectedEntry: { } entry } vm)

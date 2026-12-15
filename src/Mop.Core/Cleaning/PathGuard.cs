@@ -8,6 +8,11 @@ public sealed class PathGuard
     private readonly StringComparison _comparison;
     private readonly HashSet<string> _exact;
     private readonly List<string> _trees;
+    private volatile string[] _userExclusions = [];
+
+    /// <summary>Kullanıcının "bu klasörlere dokunma" listesi; ayarlar değişince güncellenir.</summary>
+    public void SetUserExclusions(IEnumerable<string> folders) =>
+        _userExclusions = folders.Where(f => f.Length > 0).Select(Trim).ToArray();
 
     /// <param name="protectedExact">Kendisi silinemeyen klasörler (içindekiler silinebilir), ör. C:\Windows\Temp.</param>
     /// <param name="protectedTrees">Kendisi de içindeki hiçbir şey de silinemeyen klasörler, ör. Belgeler.</param>
@@ -47,7 +52,7 @@ public sealed class PathGuard
         if (_exact.Contains(full))
             return false;
 
-        foreach (var tree in _trees)
+        foreach (var tree in _trees.Concat(_userExclusions))
         {
             if (string.Equals(full, tree, _comparison)
                 || full.StartsWith(tree + Path.DirectorySeparatorChar, _comparison))
