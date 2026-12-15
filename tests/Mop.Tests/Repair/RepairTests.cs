@@ -117,7 +117,10 @@ public class WindowsRepairPlatformTests
     [Fact]
     public void Ids_are_unique_and_labelled_in_both_languages()
     {
-        var ids = _platform.Tasks.Select(t => $"repair.task.{t.Id}").Concat(_platform.TweakChecks.Select(c => $"repair.tweak.{c.Id}")).ToList();
+        Assert.Equal(_platform.Tasks.Count, _platform.Tasks.DistinctBy(t => t.Id).Count());
+        // Gizli görevler (Windows özellikleri) kendi sayfalarının metinlerini kullanır.
+        var ids = _platform.Tasks.Where(t => !t.Hidden).Select(t => $"repair.task.{t.Id}")
+            .Concat(_platform.TweakChecks.Select(c => $"repair.tweak.{c.Id}")).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
         foreach (var language in Loc.Supported)
         {

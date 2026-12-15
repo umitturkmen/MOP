@@ -59,7 +59,7 @@ public sealed partial class RepairViewModel : PageViewModel
     {
         _service = service;
         _crashes = crashes;
-        Groups = service.Platform.Tasks
+        Groups = service.Platform.Tasks.Where(t => !t.Hidden)
             .GroupBy(t => t.Category)
             .OrderBy(g => g.Key)
             .Select(g => new RepairGroup(g.Key, g.Select(t => new RepairTaskItem(t, this)).ToList()))

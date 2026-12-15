@@ -30,7 +30,8 @@ public static class RepairRunner
             }
 
             Log.Info($"Repair step {expanded} {string.Join(' ', step.Arguments)} exited with {exitCode}.");
-            if (exitCode != 0 && !step.ContinueOnError)
+            // 3010: başarılı, yeniden başlatma gerekiyor (DISM, MSI).
+            if (exitCode is not (0 or 3010) && !step.ContinueOnError)
                 return false;
         }
         return true;

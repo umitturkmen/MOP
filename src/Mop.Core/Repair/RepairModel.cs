@@ -27,14 +27,15 @@ public sealed record RepairStep(
     bool ContinueOnError = false,
     OutputEncoding Encoding = OutputEncoding.Oem);
 
-/// <summary>Kullanıcının çalıştırdığı onarım: sıralı adımlar.</summary>
+/// <summary>Kullanıcının çalıştırdığı onarım: sıralı adımlar. Hidden görevler başka sayfalardan çalıştırılır.</summary>
 public sealed record RepairTask(
     string Id,
     RepairCategory Category,
     IReadOnlyList<RepairStep> Steps,
     bool RequiresAdmin = true,
     bool NeedsRestart = false,
-    bool Disruptive = false);
+    bool Disruptive = false,
+    bool Hidden = false);
 
 public enum TweakState
 {

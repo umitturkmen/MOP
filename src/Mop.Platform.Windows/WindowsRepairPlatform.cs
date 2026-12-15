@@ -145,6 +145,7 @@ public sealed partial class WindowsRepairPlatform : IRepairPlatform
             Step(@"%ProgramFiles%\Windows Defender\MpCmdRun.exe", "-SignatureUpdate") with { ContinueOnError = true },
             Step(@"%ProgramFiles%\Windows Defender\MpCmdRun.exe", "-Scan", "-ScanType", "1"),
         ]),
+        .. Features.WindowsFeatures.Tasks(),
     ];
 
     private IReadOnlyList<TweakCheck> BuildTweakChecks() =>

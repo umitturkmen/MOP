@@ -16,6 +16,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new DiskViewModel(Services.Files),
             new ProgramsViewModel(Services.Apps),
             new InstallViewModel(Services.Apps, Mop.Platform.Windows.Programs.AppCatalog.Load()),
+            new FeaturesViewModel(Services.Features, Services.Repair),
             new StartupViewModel(Services.Startup),
             new PrivacyViewModel(() => Services.Tweaks, () => Services.TweakCategories),
             new NetworkViewModel(Services.Network),

@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.FeaturesView"
+             x:DataType="vm:FeaturesViewModel">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer>
+      <Grid Classes="page">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="760" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="14">
+          <TextBlock Classes="title" Text="{Binding Title}" />
+          <TextBlock Classes="lead" Text="{l:T features.lead}" MaxWidth="600" HorizontalAlignment="Left" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Classes="accent primary" Content="{l:T features.apply}" Command="{Binding ApplyCommand}" />
+            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+          </StackPanel>
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+
+          <StackPanel Margin="0,10,0,0" IsEnabled="{Binding IsIdle}">
+            <Border Classes="rule" />
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FeatureItem">
+                  <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,10">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Classes="muted small" Text="{Binding Description}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small" Text="{Binding Note}" Foreground="{DynamicResource MopAccent}"
+                                   IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsOn}" IsEnabled="{Binding IsAvailable}"
+                                    OnContent="" OffContent="" VerticalAlignment="Center" MinWidth="0" />
+                    </Grid>
+                    <Border Classes="rule" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+
+    <Border Grid.Row="1" Background="{DynamicResource MopSidebar}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,1,0,0"
+            IsVisible="{Binding IsBusy}">
+      <ScrollViewer Margin="56,12,56,16" Height="140">
+        <ItemsControl ItemsSource="{Binding Output}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>
