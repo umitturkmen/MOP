@@ -6,16 +6,16 @@ Hedef: BleachBit, WinDirStat, Bulk Crap Uninstaller, Win11Debloat, winutil, Tron
 
 ![MOP ana sayfa](docs/screenshots/ana-sayfa-koyu.jpg)
 
-## Planlanan modüller
-- **Sağlık Kontrolü:** Tek tıkla sistem taraması
-- **Temizlik:** Sistem, tarayıcı, uygulama ve geliştirici önbellekleri
-- **Onarım:** SFC, DISM, chkdsk, ağ, Windows Update ve Store sıfırlama
-- **Disk Analizi:** Treemap, büyük dosyalar, kopya dosyalar
-- **Programlar ve Başlangıç:** Toplu kaldırma, artık temizleme, winget güncellemeleri
-- **Gizlilik ve Sadeleştirme:** Geri alınabilir tweak'ler
-- **Donanım:** Sıcaklıklar ve disk SMART sağlığı
-
-Ayrıntılar: [docs/01-arastirma-ve-kararlar.md](docs/01-arastirma-ve-kararlar.md)
+## Modüller
+- **Temizlik:** Sistem, tarayıcı (geçmiş, çerez, otomatik doldurma; korunan siteler), uygulama ve geliştirici önbellekleri; 100'den fazla BleachBit tanımı
+- **Onarım:** SFC, DISM, chkdsk, ağ, Windows Update ve Store sıfırlama, zararlı "hızlandırma" ayarlarını geri alma, çökme geçmişi
+- **Disk analizi:** Treemap, en büyük dosyalar, dosya türleri, kopya dosyalar, boş klasör ve dosyalar, "kim kullanıyor?"
+- **Programlar:** Toplu kaldırma, artık temizleme, winget güncellemeleri, winutil kataloğundan toplu kurulum
+- **Windows özellikleri:** WSL, Sandbox, Hyper-V, .NET 3.5 ve diğerleri
+- **Başlangıç:** Açılış programları ve zamanlanmış görevler
+- **Gizlilik ve sadeleştirme:** Win11Debloat ayarları, birebir geri alınabilir
+- **Ağ:** DNS seçici ve gecikme ölçümü
+- **Donanım:** Sistem özeti, disk SMART sağlığı, pil raporu, Windows 11 uyumluluğu
 
 ## Lisans
 [GPL-3.0](LICENSE)
