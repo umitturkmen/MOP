@@ -877,5 +877,13 @@
   "cleaner.mop_downloads.driver_extracts": "Extracted GPU/chipset driver packages",
   "cleaner.mop_downloads.driver_extracts.desc": "Temporary installation folders unpacked by NVIDIA and AMD installers",
   "cleaner.mop_downloads.app_updater_temp": "App updater temp packages",
-  "cleaner.mop_downloads.app_updater_temp.desc": "Squirrel and Electron installer leftovers in LocalAppData"
+  "cleaner.mop_downloads.app_updater_temp.desc": "Squirrel and Electron installer leftovers in LocalAppData",
+  "programs.filter.Large": "Large apps (> 500 MB)",
+  "programs.sort.Name": "Name (A–Z)",
+  "programs.sort.Size": "Size (largest)",
+  "programs.sort.Date": "Install date (newest)",
+  "programs.reset": "Reset",
+  "programs.reset.tip": "Moves only the app's AppData settings and cache folders to the Recycle Bin without uninstalling",
+  "programs.reset.done": "Reset {0} ({1} data folders moved to the Recycle Bin).",
+  "programs.reset.none": "No AppData folders found to reset for {0}."
 }

@@ -166,7 +166,7 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
             using var process = Process.Start(new ProcessStartInfo(file, arguments) { UseShellExecute = true });
             if (process is null)
                 return false;
-            await process.WaitForExitAsync(cancellationToken);
+            await JobObjectWaiter.WaitForProcessTreeAsync(process, cancellationToken);
             Log.Info($"Uninstaller for '{app.Name}' exited with {process.ExitCode}.");
             return process.ExitCode is 0 or 3010 or 1641; // 3010/1641: yeniden başlatma gerekli
         }
@@ -224,6 +224,38 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
         }
 
         return found.DistinctBy(l => l.Path, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>CleanMyMac "App Reset": programı silmeden yalnızca AppData altındaki ayar/önbellek klasörlerini Geri Dönüşüm Kutusu'na taşır.</summary>
+    public int ResetAppData(InstalledApp app)
+    {
+        if (app.Source != AppSource.Desktop)
+            return 0;
+        var names = CandidateNames(app.Name).ToList();
+        var publisher = app.Publisher is { Length: >= 3 } p && !GenericNames.Contains(p) ? p : null;
+        var userRoots = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        };
+
+        var folders = new List<string>();
+        foreach (var root in userRoots)
+        {
+            foreach (var name in names)
+            {
+                foreach (var candidate in new[] { Path.Combine(root, name), publisher is null ? null : Path.Combine(root, publisher, name) })
+                {
+                    if (candidate is not null && Directory.Exists(candidate) && IsSafeFolder(candidate))
+                        folders.Add(candidate);
+                }
+            }
+        }
+
+        var unique = folders.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (unique.Count == 0)
+            return 0;
+        return files.MoveToRecycleBin(unique) ? unique.Count : 0;
     }
 
     /// <summary>Programın kurulu olduğu ya da olabileceği klasörler (artık var olmasalar da).</summary>

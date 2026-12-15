@@ -877,5 +877,13 @@
   "cleaner.mop_downloads.driver_extracts": "Çıkarılmış sürücü kurulum paketleri",
   "cleaner.mop_downloads.driver_extracts.desc": "NVIDIA ve AMD sürücü kurulumlarının C:\\ altına çıkardığı geçici paket klasörleri",
   "cleaner.mop_downloads.app_updater_temp": "Uygulama güncelleyici kurulum artıkları",
-  "cleaner.mop_downloads.app_updater_temp.desc": "Squirrel ve Electron uygulamalarının LocalAppData içindeki geçici kurulum dosyaları"
+  "cleaner.mop_downloads.app_updater_temp.desc": "Squirrel ve Electron uygulamalarının LocalAppData içindeki geçici kurulum dosyaları",
+  "programs.filter.Large": "Büyük uygulamalar (> 500 MB)",
+  "programs.sort.Name": "Ad (A–Z)",
+  "programs.sort.Size": "Boyut (en büyük)",
+  "programs.sort.Date": "Kurulum tarihi (en yeni)",
+  "programs.reset": "Sıfırla",
+  "programs.reset.tip": "Programı silmeden yalnızca AppData ayar ve önbellek klasörlerini Geri Dönüşüm Kutusu'na taşır",
+  "programs.reset.done": "{0} sıfırlandı ({1} veri klasörü Geri Dönüşüm Kutusu'na taşındı).",
+  "programs.reset.none": "{0} için sıfırlanacak AppData klasörü bulunamadı."
 }

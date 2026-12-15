@@ -9,9 +9,10 @@
     <StackPanel Grid.Row="0" Margin="56,44,56,0" Spacing="14">
       <TextBlock Classes="title" Text="{Binding Title}" />
       <TextBlock Classes="lead" Text="{l:T programs.lead}" MaxWidth="600" HorizontalAlignment="Left" />
-      <Grid ColumnDefinitions="440,220" ColumnSpacing="12" HorizontalAlignment="Left">
+      <Grid ColumnDefinitions="340,220,200" ColumnSpacing="10" HorizontalAlignment="Left">
         <TextBox Text="{Binding Search}" PlaceholderText="{l:T programs.search}" />
         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" />
+        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}" />
       </Grid>
       <StackPanel Orientation="Horizontal" Spacing="12">
         <Button Classes="accent primary" Content="{l:T programs.uninstall}" Command="{Binding UninstallCommand}" />
@@ -56,7 +57,7 @@
     <ListBox Grid.Row="1" ItemsSource="{Binding Items}" Background="Transparent" Margin="48,4,48,8" IsEnabled="{Binding IsIdle}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="vm:AppItem">
-          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
             <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Spacing="2">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -64,7 +65,10 @@
             </StackPanel>
             <TextBlock Grid.Column="2" Classes="small" Text="{Binding BloatText}" IsVisible="{Binding HasBloat}" VerticalAlignment="Center"
                        Foreground="{DynamicResource MopAccent}" ToolTip.Tip="{Binding BloatNote}" />
-            <TextBlock Grid.Column="3" Classes="muted small" Text="{Binding SourceText}" VerticalAlignment="Center" MinWidth="70" TextAlignment="Right" />
+            <Button Grid.Column="3" Content="{l:T programs.reset}" IsVisible="{Binding CanReset}" ToolTip.Tip="{l:T programs.reset.tip}"
+                    CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:ProgramsViewModel)DataContext).ResetAppCommand}"
+                    VerticalAlignment="Center" />
+            <TextBlock Grid.Column="4" Classes="muted small" Text="{Binding SourceText}" VerticalAlignment="Center" MinWidth="70" TextAlignment="Right" />
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>

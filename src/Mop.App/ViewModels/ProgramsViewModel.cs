@@ -25,6 +25,7 @@ public sealed partial class AppItem(InstalledApp app) : ObservableObject
     public bool HasBloat => BloatText is not null;
     public bool IsUnsafe => App.Bloat == BloatRating.Unsafe;
     public string? BloatNote => App.BloatNote;
+    public bool CanReset => App.Source == AppSource.Desktop;
 
     [ObservableProperty]
     public partial bool IsChecked { get; set; }
@@ -40,11 +41,19 @@ public sealed record UpdateItem(AppUpdate Update)
 public enum ProgramFilter
 {
     All,
+    Large,
     Desktop,
     Store,
     Steam,
     Packages,
     Preinstalled,
+}
+
+public enum ProgramSort
+{
+    Name,
+    Size,
+    Date,
 }
 
 public sealed partial class ProgramsViewModel : PageViewModel
@@ -55,14 +64,22 @@ public sealed partial class ProgramsViewModel : PageViewModel
     public ProgramsViewModel(IAppInventory inventory) : base("programs", "\uE71D")
     {
         _inventory = inventory;
+        SelectedFilter = Filters[0];
+        SelectedSort = Sorts[0];
         _ = RefreshAsync();
     }
 
     public IReadOnlyList<Choice<ProgramFilter>> Filters { get; } =
         Enum.GetValues<ProgramFilter>().Select(f => new Choice<ProgramFilter>(f, Loc.T($"programs.filter.{f}"))).ToList();
 
+    public IReadOnlyList<Choice<ProgramSort>> Sorts { get; } =
+        Enum.GetValues<ProgramSort>().Select(s => new Choice<ProgramSort>(s, Loc.T($"programs.sort.{s}"))).ToList();
+
     [ObservableProperty]
     public partial Choice<ProgramFilter> SelectedFilter { get; set; } = null!;
+
+    [ObservableProperty]
+    public partial Choice<ProgramSort> SelectedSort { get; set; } = null!;
 
     [ObservableProperty]
     public partial string? Search { get; set; }
@@ -103,11 +120,15 @@ public sealed partial class ProgramsViewModel : PageViewModel
 
     partial void OnSelectedFilterChanged(Choice<ProgramFilter> value) => ApplyFilter();
 
+    partial void OnSelectedSortChanged(Choice<ProgramSort> value) => ApplyFilter();
+
     private void ApplyFilter()
     {
+        const long largeThreshold = 500L * 1024 * 1024;
         var filter = SelectedFilter?.Value ?? ProgramFilter.All;
-        Items = _all.Where(i => filter switch
+        var query = _all.Where(i => filter switch
             {
+                ProgramFilter.Large => (i.App.SizeBytes ?? 0) >= largeThreshold,
                 ProgramFilter.Desktop => i.App.Source == AppSource.Desktop,
                 ProgramFilter.Store => i.App.Source == AppSource.Store,
                 ProgramFilter.Steam => i.App.Source == AppSource.Steam,
@@ -117,8 +138,24 @@ public sealed partial class ProgramsViewModel : PageViewModel
             })
             .Where(i => string.IsNullOrWhiteSpace(Search)
                 || i.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase)
-                || (i.App.Publisher?.Contains(Search, StringComparison.CurrentCultureIgnoreCase) ?? false))
-            .ToList();
+                || (i.App.Publisher?.Contains(Search, StringComparison.CurrentCultureIgnoreCase) ?? false));
+
+        var sort = SelectedSort?.Value ?? ProgramSort.Name;
+        Items = (sort switch
+        {
+            ProgramSort.Size => query.OrderByDescending(i => i.App.SizeBytes ?? 0).ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase),
+            ProgramSort.Date => query.OrderByDescending(i => i.App.InstallDate ?? DateOnly.MinValue).ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase),
+            _ => query.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase),
+        }).ToList();
+    }
+
+    [RelayCommand]
+    private void ResetApp(AppItem item)
+    {
+        var count = _inventory.ResetAppData(item.App);
+        Status = count > 0
+            ? Loc.T("programs.reset.done", item.Name, ByteSize.Count(count))
+            : Loc.T("programs.reset.none", item.Name);
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]

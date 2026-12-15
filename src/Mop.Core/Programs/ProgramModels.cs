@@ -92,6 +92,9 @@ public interface IAppInventory
     /// <summary>Klasörler Geri Dönüşüm Kutusu'na gider, registry anahtarları silinir.</summary>
     Task<bool> RemoveLeftoversAsync(InstalledApp app, IReadOnlyList<Leftover> leftovers, CancellationToken cancellationToken = default);
 
+    /// <summary>Programı silmeden yalnızca kullanıcı veri/önbellek klasörlerini (AppData) Geri Dönüşüm Kutusu'na taşır (App Reset).</summary>
+    int ResetAppData(InstalledApp app) => 0;
+
     /// <summary>Güncellenebilir paketler; winget yoksa ya da çalışmadıysa null (boş liste "hepsi güncel" demektir).</summary>
     Task<IReadOnlyList<AppUpdate>?> ListUpdatesAsync(CancellationToken cancellationToken = default);
 
