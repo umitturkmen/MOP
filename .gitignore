@@ -5,21 +5,52 @@
 /BleachBit-Portable/
 /WinDirStat.exe
 
-# .NET
+# Ajan ve iç çalışma dosyaları (yalnızca yerel)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+ORTAK.md
+.claude/
+.gemini/
+.cursor/
+docs/01-arastirma-ve-kararlar.md
+docs/02-ozellik-envanteri.md
+
+# .NET & IDE
 bin/
 obj/
 *.user
 *.suo
+*.pdb
+*.nupkg
+*.snupkg
 .vs/
+.idea/
+.vscode/
 TestResults/
 publish/
 dist/
+
+# Uygulama çalışma / test çıktıları
+Data/
+portable
+*.mopscan
+
+# Sertifikalar ve gizli anahtarlar
+.env
+.env.*
+*.pfx
+*.snk
+*.cer
+*.key
 
 # Rust
 target/
 
 # Genel
 *.log
+*.tmp
+*.bak
 Thumbs.db
 desktop.ini
-.env
+.DS_Store
