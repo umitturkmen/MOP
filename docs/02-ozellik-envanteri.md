@@ -155,7 +155,7 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 | Office, NVIDIA, Edge, Brave telemetri/şişkinlik | OPT, TRON, CTT, W11D | ✅ v0.5 (Office ve NVIDIA telemetrisi, Edge sadeleştirme; Brave ve Edge reklamları Win11Debloat'tan) |
 | Üretici uygulamalarının otomatik kurulumunu engelleme (Razer, Logitech, Armoury…) | W11D, CTT | ✅ v0.2 |
 | hosts ile telemetri engelleme (geri alınabilir) | WindowsSpyBlocker fikri, OPT | 📅 v0.5 (liste dışarıdan indirilmeli ve Microsoft hizmetlerini bozabilir; kullanıcı onayı bekliyor) |
-| DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | ✅ v0.4 (gecikme ölçümüyle; DNS-over-HTTPS 📅 v0.5) |
+| DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | ✅ v0.5 (gecikme ölçümü + Windows 11 DNS-over-HTTPS şablonu, geri alınabilir) |
 | UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | ✅ v0.5 (UAC "her zaman bildir", BitLocker otomatik şifreleme, kilit ekranı) |
 | Kullanıcı klasörlerinin yerini değiştirme, varsayılan uygulama atama | SOP | 📅 v0.4 |
 | autounattend.xml oluşturucu | WH (fikir) | 📅 v0.5 |

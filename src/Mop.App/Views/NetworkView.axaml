@@ -37,6 +37,10 @@
             <Button Grid.Column="1" Content="{l:T network.measure}" Command="{Binding MeasureCommand}" />
             <Button Grid.Column="2" Content="{l:T network.useautomatic}" Command="{Binding UseAutomaticCommand}" />
           </Grid>
+          <StackPanel Spacing="2" IsVisible="{Binding SupportsDoh}">
+            <CheckBox Content="{l:T network.doh}" IsChecked="{Binding EnableDoh}" />
+            <TextBlock Classes="muted small" Text="{l:T network.doh.desc}" TextWrapping="Wrap" Margin="28,0,0,0" />
+          </StackPanel>
           <Border Classes="rule" />
           <ItemsControl ItemsSource="{Binding Providers}">
             <ItemsControl.ItemTemplate>

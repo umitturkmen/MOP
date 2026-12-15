@@ -58,6 +58,11 @@ public sealed partial class NetworkViewModel : PageViewModel
         _ = RefreshAsync();
     }
 
+    public bool SupportsDoh => _tools.SupportsDoh;
+
+    [ObservableProperty]
+    public partial bool EnableDoh { get; set; } = true;
+
     public IReadOnlyList<DnsChoice> Providers { get; }
 
     [ObservableProperty]
@@ -124,7 +129,11 @@ public sealed partial class NetworkViewModel : PageViewModel
         IsBusy = true;
         try
         {
-            Status = await _tools.SetDnsAsync(id) ? Loc.T("network.dns.set", name) : Loc.T("network.dns.failed");
+            var useDoh = id is not null && SupportsDoh && EnableDoh;
+            var ok = await _tools.SetDnsAsync(id, useDoh);
+            Status = ok
+                ? (useDoh ? Loc.T("network.dns.set.doh", name) : Loc.T("network.dns.set", name))
+                : Loc.T("network.dns.failed");
             await RefreshAsync();
         }
         finally

@@ -734,5 +734,8 @@
   "settings.profiles.type": "MOP profil dosyası",
   "settings.profiles.applied": "{0} profili yüklendi: {1} temizlik, {2} gizlilik ayarı seçildi.",
   "settings.profiles.exported": "Profil kaydedildi ({0} temizlik, {1} gizlilik ayarı).",
-  "settings.profiles.invalid": "Geçerli bir MOP profil dosyası değil."
+  "settings.profiles.invalid": "Geçerli bir MOP profil dosyası değil.",
+  "network.doh": "DNS-over-HTTPS (şifreli DNS) kullan",
+  "network.doh.desc": "Windows 11'de seçilen sağlayıcı için şifreli DNS şablonunu da açar. Otomatik'e dönünce geri alınır.",
+  "network.dns.set.doh": "DNS {0} (DoH açık) olarak ayarlandı."
 }

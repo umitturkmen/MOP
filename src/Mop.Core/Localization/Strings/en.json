@@ -734,5 +734,8 @@
   "settings.profiles.type": "MOP profile file",
   "settings.profiles.applied": "{0} profile loaded: {1} cleanup, {2} privacy items selected.",
   "settings.profiles.exported": "Profile saved ({0} cleanup, {1} privacy items).",
-  "settings.profiles.invalid": "Not a valid MOP profile file."
+  "settings.profiles.invalid": "Not a valid MOP profile file.",
+  "network.doh": "Use DNS-over-HTTPS (encrypted DNS)",
+  "network.doh.desc": "Also enables the encrypted DNS template on Windows 11 for the selected provider. Reverted when switching back to Automatic.",
+  "network.dns.set.doh": "DNS set to {0} (DoH enabled)."
 }
