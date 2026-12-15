@@ -831,5 +831,11 @@
   "settings.updates.uptodate": "MOP is up to date ({0}).",
   "settings.updates.available": "New version available: {0}",
   "settings.updates.open": "Open release page",
-  "settings.updates.failed": "Could not check for updates (offline or repository is not public yet)."
+  "settings.updates.failed": "Could not check for updates (offline or repository is not public yet).",
+  "network.telemetry.title": "Telemetry blocking (hosts)",
+  "network.telemetry.desc": "Redirects {0} known Microsoft telemetry and ad domains to 0.0.0.0 in the hosts file. Leaves Windows Update and Store intact; backed up first and reversible in one click.",
+  "network.telemetry.enable": "Block telemetry via hosts",
+  "network.telemetry.disable": "Remove telemetry block",
+  "network.telemetry.enabled": "Telemetry block added to hosts ({0} domains).",
+  "network.telemetry.disabled": "MOP telemetry block entries removed from hosts."
 }

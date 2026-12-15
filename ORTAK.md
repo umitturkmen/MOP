@@ -129,7 +129,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 13. ~~**Otomatik güncelleme kontrolü**~~ ✅ (Ayarlar → Hakkında → GitHub Releases denetleyici, isteğe bağlı açılış kontrolü)
 
 **Kullanıcının kararını bekleyenler (sormadan yapma):**
-- **hosts ile telemetri engelleme**: liste dışarıdan indirilmeli ve bazı Microsoft hizmetlerini bozabilir.
+- ~~**hosts ile telemetri engelleme**~~ ✅ (Ağ sayfasında: Windows Update/Store'a dokunmayan 30 telemetri alan adı, yedekli ve tek tıkla geri alınabilir)
 - **Canlı CPU sıcaklığı/fan/voltaj**: ayrı bir çekirdek sürücüsü (PawnIO) gerektirir.
 
 **Ayrıca:**

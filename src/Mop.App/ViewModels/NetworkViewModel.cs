@@ -70,7 +70,7 @@ public sealed partial class NetworkViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(UseCommand), nameof(UseAutomaticCommand), nameof(MeasureCommand), nameof(PingCommand), nameof(SaveHostsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UseCommand), nameof(UseAutomaticCommand), nameof(MeasureCommand), nameof(PingCommand), nameof(SaveHostsCommand), nameof(ToggleTelemetryBlockCommand))]
     public partial bool IsBusy { get; private set; }
 
     public bool IsIdle => !IsBusy;
@@ -183,13 +183,23 @@ public sealed partial class NetworkViewModel : PageViewModel
     [ObservableProperty]
     public partial bool HasNoHostsEntries { get; private set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TelemetryButtonText))]
+    public partial bool TelemetryBlocked { get; private set; }
+
+    public string TelemetryDescription { get; } = Loc.T("network.telemetry.desc", ByteSize.Count(TelemetryHosts.Domains.Count));
+
+    public string TelemetryButtonText => TelemetryBlocked ? Loc.T("network.telemetry.disable") : Loc.T("network.telemetry.enable");
+
     [RelayCommand]
     private void ReloadHosts()
     {
         HostsEntries.Clear();
-        foreach (var entry in _hosts.Load())
+        var loaded = _hosts.Load();
+        foreach (var entry in loaded)
             HostsEntries.Add(new HostsRow(entry));
         HasNoHostsEntries = HostsEntries.Count == 0;
+        TelemetryBlocked = TelemetryHosts.IsApplied(loaded);
         HostsStatus = null;
     }
 
@@ -226,6 +236,37 @@ public sealed partial class NetworkViewModel : PageViewModel
             var entries = HostsEntries.Select(r => r.ToEntry()).ToList();
             var ok = await _hosts.SaveAsync(entries);
             HostsStatus = ok ? Loc.T("network.hosts.saved") : Loc.T("network.hosts.failed");
+            if (ok)
+                TelemetryBlocked = TelemetryHosts.IsApplied(entries);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task ToggleTelemetryBlockAsync()
+    {
+        IsBusy = true;
+        HostsStatus = null;
+        try
+        {
+            var current = _hosts.Load();
+            var enabling = !TelemetryHosts.IsApplied(current);
+            var updated = enabling ? TelemetryHosts.Apply(current) : TelemetryHosts.Remove(current);
+            var ok = await _hosts.SaveAsync(updated);
+            if (ok)
+            {
+                ReloadHosts();
+                HostsStatus = enabling
+                    ? Loc.T("network.telemetry.enabled", ByteSize.Count(TelemetryHosts.Domains.Count))
+                    : Loc.T("network.telemetry.disabled");
+            }
+            else
+            {
+                HostsStatus = Loc.T("network.hosts.failed");
+            }
         }
         finally
         {

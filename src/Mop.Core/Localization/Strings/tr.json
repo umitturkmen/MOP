@@ -831,5 +831,11 @@
   "settings.updates.uptodate": "MOP güncel ({0}).",
   "settings.updates.available": "Yeni sürüm var: {0}",
   "settings.updates.open": "İndirme sayfasını aç",
-  "settings.updates.failed": "Güncelleme bilgisi alınamadı (internet bağlantısı yok ya da depo henüz herkese açık değil)."
+  "settings.updates.failed": "Güncelleme bilgisi alınamadı (internet bağlantısı yok ya da depo henüz herkese açık değil).",
+  "network.telemetry.title": "Telemetri engelleme (hosts)",
+  "network.telemetry.desc": "Bilinen {0} Microsoft telemetri ve reklam alan adını hosts dosyasında 0.0.0.0'a yönlendirir. Windows Update ve Store'a dokunmaz; önce yedek alınır ve tek tıkla geri alınabilir.",
+  "network.telemetry.enable": "Telemetriyi hosts ile engelle",
+  "network.telemetry.disable": "Telemetri engellemesini geri al",
+  "network.telemetry.enabled": "Telemetri engelleme hosts dosyasına eklendi ({0} alan adı).",
+  "network.telemetry.disabled": "MOP telemetri engelleme kayıtları hosts dosyasından kaldırıldı."
 }

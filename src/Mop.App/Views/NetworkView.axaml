@@ -84,6 +84,15 @@
             <Button Grid.Column="2" Classes="accent primary" Content="{l:T network.hosts.save}" Command="{Binding SaveHostsCommand}" />
           </Grid>
           <TextBlock Classes="muted small" Text="{l:T network.hosts.desc}" TextWrapping="Wrap" />
+          <Border Classes="group" Padding="16,12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{l:T network.telemetry.title}" FontWeight="SemiBold" />
+                <TextBlock Classes="muted small" Text="{Binding TelemetryDescription}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Content="{Binding TelemetryButtonText}" Command="{Binding ToggleTelemetryBlockCommand}" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
           <TextBlock Text="{Binding HostsStatus}" FontWeight="Medium" TextWrapping="Wrap"
                      IsVisible="{Binding HostsStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <Border Classes="rule" />
