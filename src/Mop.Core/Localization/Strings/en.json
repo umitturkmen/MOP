@@ -794,5 +794,19 @@
   "folders.err.failed": "Could not move the folder.",
   "defaults.title": "Default apps",
   "defaults.desc": "Assigned handlers for common file types and protocols. Open Windows Settings to change them.",
-  "defaults.open": "Open Windows Default Apps"
+  "defaults.open": "Open Windows Default Apps",
+  "unattend.title": "Clean install (autounattend.xml)",
+  "unattend.desc": "Generates an answer file to place in the root of a Windows 10/11 install USB. Makes no changes to this computer.",
+  "unattend.lang": "Setup language",
+  "unattend.user": "Local account name (optional)",
+  "unattend.pc": "Computer name (optional)",
+  "unattend.bypass_msa": "Skip Microsoft account requirement (BypassNRO)",
+  "unattend.oobe_privacy": "Skip OOBE privacy prompts",
+  "unattend.telemetry": "Disable telemetry and advertising policies",
+  "unattend.bloat": "Remove safe preinstalled bloat apps during setup",
+  "unattend.bitlocker": "Disable automatic BitLocker encryption",
+  "unattend.bypass_req": "Bypass Windows 11 TPM / Secure Boot / RAM checks",
+  "unattend.save": "Save autounattend.xml",
+  "unattend.type": "XML answer file",
+  "unattend.saved": "autounattend.xml saved. Copy it to the root of your Windows install USB."
 }

@@ -158,7 +158,7 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 | DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | ✅ v0.5 (gecikme ölçümü + Windows 11 DNS-over-HTTPS şablonu, geri alınabilir) |
 | UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | ✅ v0.5 (UAC "her zaman bildir", BitLocker otomatik şifreleme, kilit ekranı) |
 | Kullanıcı klasörlerinin yerini değiştirme, varsayılan uygulama atama | SOP | ✅ v0.5 (Windows özellikleri sayfasında: Known Folders taşıma/geri alma + varsayılan uygulama özeti ve Windows ayar kısayolu) |
-| autounattend.xml oluşturucu | WH (fikir) | 📅 v0.5 |
+| autounattend.xml oluşturucu | WH (fikir) | ✅ v0.5 (Windows özellikleri sayfasında: yerel hesap, BypassNRO, gizlilik, bloat kaldırma, BitLocker ve isteğe bağlı Win11 kontrol atlama) |
 
 ## Donanım ve sağlık
 | Özellik | Kaynak | Durum |

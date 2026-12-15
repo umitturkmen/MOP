@@ -794,5 +794,19 @@
   "folders.err.failed": "Klasör taşınamadı.",
   "defaults.title": "Varsayılan uygulamalar",
   "defaults.desc": "Temel dosya türleri ve protokoller için atanmış uygulamalar. Değiştirmek için Windows ayarını aç.",
-  "defaults.open": "Windows Varsayılan Uygulamalar'ı aç"
+  "defaults.open": "Windows Varsayılan Uygulamalar'ı aç",
+  "unattend.title": "Temiz kurulum (autounattend.xml)",
+  "unattend.desc": "Windows 10/11 kurulum USB'sinin köküne koyacağın yanıt dosyasını üretir. Kendi sisteminde hiçbir değişiklik yapmaz.",
+  "unattend.lang": "Kurulum dili",
+  "unattend.user": "Yerel hesap adı (isteğe bağlı)",
+  "unattend.pc": "Bilgisayar adı (isteğe bağlı)",
+  "unattend.bypass_msa": "Microsoft hesabı zorunluluğunu atla (BypassNRO)",
+  "unattend.oobe_privacy": "Kurulum gizlilik ekranlarını ve telemetriyi kapat",
+  "unattend.telemetry": "Temel telemetri ve reklam ilkelerini kapat",
+  "unattend.bloat": "Güvenli şişkin uygulamaları kurulumda kaldır",
+  "unattend.bitlocker": "Otomatik BitLocker şifrelemesini kapat",
+  "unattend.bypass_req": "Windows 11 TPM / Secure Boot / RAM kontrollerini atla",
+  "unattend.save": "autounattend.xml kaydet",
+  "unattend.type": "XML yanıt dosyası",
+  "unattend.saved": "autounattend.xml kaydedildi. Windows kurulum USB'sinin kök klasörüne kopyalayabilirsin."
 }

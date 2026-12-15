@@ -245,4 +245,56 @@ public sealed partial class FeaturesViewModel : PageViewModel
 
     [RelayCommand]
     private void OpenDefaultApps() => _folders.OpenDefaultAppsSettings();
+
+    // --- autounattend.xml oluşturucu ---
+
+    public IReadOnlyList<string> UnattendLanguages { get; } = ["tr-TR", "en-US", "de-DE", "fr-FR"];
+
+    [ObservableProperty]
+    public partial string UnattendLanguage { get; set; } = Loc.Language == "tr" ? "tr-TR" : "en-US";
+
+    [ObservableProperty]
+    public partial string UnattendUsername { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string UnattendComputerName { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool UnattendBypassMsa { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UnattendSkipOobePrivacy { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UnattendDisableTelemetry { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UnattendRemoveBloat { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UnattendDisableBitLocker { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UnattendBypassWin11Req { get; set; }
+
+    [ObservableProperty]
+    public partial string? UnattendStatus { get; private set; }
+
+    public string BuildAutounattendXml()
+    {
+        var xml = AutounattendGenerator.Generate(new AutounattendOptions
+        {
+            Language = UnattendLanguage,
+            LocalUsername = UnattendUsername,
+            ComputerName = UnattendComputerName,
+            BypassMicrosoftAccount = UnattendBypassMsa,
+            SkipOobePrivacy = UnattendSkipOobePrivacy,
+            DisableTelemetry = UnattendDisableTelemetry,
+            RemoveBloatApps = UnattendRemoveBloat,
+            DisableBitLocker = UnattendDisableBitLocker,
+            BypassWin11Requirements = UnattendBypassWin11Req,
+        });
+        UnattendStatus = Loc.T("unattend.saved");
+        return xml;
+    }
 }

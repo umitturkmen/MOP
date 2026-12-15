@@ -88,6 +88,31 @@
             </ItemsControl>
           </StackPanel>
 
+          <!-- Temiz kurulum: autounattend.xml -->
+          <StackPanel Spacing="8" Margin="0,24,0,0">
+            <TextBlock Classes="section" Text="{l:T unattend.title}" />
+            <TextBlock Classes="muted small" Text="{l:T unattend.desc}" TextWrapping="Wrap" />
+            <Border Classes="group">
+              <StackPanel Margin="20,16" Spacing="10">
+                <Grid ColumnDefinitions="150,*,*" ColumnSpacing="10">
+                  <ComboBox ItemsSource="{Binding UnattendLanguages}" SelectedItem="{Binding UnattendLanguage}" HorizontalAlignment="Stretch" />
+                  <TextBox Grid.Column="1" Text="{Binding UnattendUsername}" PlaceholderText="{l:T unattend.user}" />
+                  <TextBox Grid.Column="2" Text="{Binding UnattendComputerName}" PlaceholderText="{l:T unattend.pc}" />
+                </Grid>
+                <CheckBox Content="{l:T unattend.bypass_msa}" IsChecked="{Binding UnattendBypassMsa}" />
+                <CheckBox Content="{l:T unattend.oobe_privacy}" IsChecked="{Binding UnattendSkipOobePrivacy}" />
+                <CheckBox Content="{l:T unattend.telemetry}" IsChecked="{Binding UnattendDisableTelemetry}" />
+                <CheckBox Content="{l:T unattend.bloat}" IsChecked="{Binding UnattendRemoveBloat}" />
+                <CheckBox Content="{l:T unattend.bitlocker}" IsChecked="{Binding UnattendDisableBitLocker}" />
+                <CheckBox Content="{l:T unattend.bypass_req}" IsChecked="{Binding UnattendBypassWin11Req}" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <Button Classes="accent" Content="{l:T unattend.save}" Click="OnSaveAutounattend" />
+                  <TextBlock Text="{Binding UnattendStatus}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
           <!-- Tehlikeli bölge: Edge kaldırma -->
           <StackPanel Spacing="10" Margin="0,30,0,0">
             <TextBlock Classes="section" Text="{l:T features.edge.title}" Foreground="{DynamicResource MopDanger}" />
