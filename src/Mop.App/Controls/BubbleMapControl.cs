@@ -25,6 +25,7 @@ public sealed class BubbleMapControl : Control
     public event EventHandler<FolderEntry>? EntryToggled;
     public event EventHandler<DiskNode>? DirectoryOpened;
     public event EventHandler<(string Path, long Size)?>? Hovered;
+    public event EventHandler<FolderEntry>? ContextMenuRequested;
 
     private IReadOnlyList<BubbleCircle> _circles = [];
     private Dictionary<string, FolderEntry> _byKey = [];
@@ -193,10 +194,19 @@ public sealed class BubbleMapControl : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            return;
+        var props = e.GetCurrentPoint(this).Properties;
         var hit = HitTest(e.GetPosition(this));
         if (hit is null || hit.Item.IsOtherGroup || !_byKey.TryGetValue(hit.Item.Key, out var entry))
+            return;
+
+        if (props.IsRightButtonPressed)
+        {
+            e.Handled = true;
+            ContextMenuRequested?.Invoke(this, entry);
+            return;
+        }
+
+        if (!props.IsLeftButtonPressed)
             return;
 
         if (e.ClickCount >= 2 && entry.Directory is { } dir)

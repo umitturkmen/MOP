@@ -972,5 +972,12 @@
   "safety.leftover.user_dir": "User data/settings folder for {0} ({1}). Removes settings and cache; moved to the Recycle Bin.",
   "safety.repair.risky": "{0}: advanced operation that may take a long time or reset system/file defaults; run only when needed.",
   "safety.repair.preference": "{0}: resets network, update or power settings and may require a restart; run if experiencing issues.",
-  "safety.repair.safe": "{0}: safely verifies or rebuilds system files and caches without touching personal data."
+  "safety.repair.safe": "{0}: safely verifies or rebuilds system files and caches without touching personal data.",
+  "disk.ctx.open": "Open folder",
+  "disk.ctx.reveal": "Show in Explorer",
+  "disk.ctx.copypath": "Copy path",
+  "disk.ctx.recycle": "Move to Recycle Bin (Delete)",
+  "disk.ctx.lockers": "Who is using this?",
+  "disk.ctx.move": "Move to another drive…",
+  "disk.ctx.copied": "Path copied to clipboard."
 }

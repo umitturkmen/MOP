@@ -144,7 +144,7 @@
                          DoubleTapped="OnEntryDoubleTapped">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:FolderEntry">
-                      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8" Background="Transparent" RightTapped="OnFolderEntryRightTapped">
                         <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Classes="icon" Text="{Binding Icon}" VerticalAlignment="Center" Foreground="{DynamicResource MopAccent}" />
                         <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -202,7 +202,7 @@
         <ListBox Grid.Row="1" ItemsSource="{Binding LargestFiles}" Background="Transparent" Margin="0,10,0,0">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:FolderEntry">
-              <Grid ColumnDefinitions="*,120,90,Auto" ColumnSpacing="12">
+              <Grid ColumnDefinitions="*,120,90,Auto" ColumnSpacing="12" Background="Transparent" RightTapped="OnFolderEntryRightTapped">
                 <StackPanel>
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                   <TextBlock Classes="muted small" Text="{Binding Path}" TextWrapping="NoWrap" TextTrimming="PathSegmentEllipsis" />
@@ -239,7 +239,7 @@
           <ListBox Grid.Row="2" ItemsSource="{Binding SearchResults}" Background="Transparent" Margin="0,6,0,0">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:FolderEntry">
-                <Grid ColumnDefinitions="*,90,Auto" ColumnSpacing="12">
+                <Grid ColumnDefinitions="*,90,Auto" ColumnSpacing="12" Background="Transparent" RightTapped="OnFolderEntryRightTapped">
                   <StackPanel>
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="muted small" Text="{Binding Path}" TextWrapping="NoWrap" TextTrimming="PathSegmentEllipsis" />
@@ -312,7 +312,7 @@
                     <ItemsControl ItemsSource="{Binding Paths}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SelectablePath">
-                          <Grid ColumnDefinitions="*,Auto">
+                          <Grid ColumnDefinitions="*,Auto" Background="Transparent" RightTapped="OnSelectablePathRightTapped">
                             <CheckBox IsChecked="{Binding IsChecked}">
                               <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
                             </CheckBox>

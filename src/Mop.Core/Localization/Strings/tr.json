@@ -972,5 +972,12 @@
   "safety.leftover.user_dir": "{0} kullanıcı veri/ayar klasörü ({1}). Ayarlarınızı ve önbelleği siler; Geri Dönüşüm Kutusu'na taşınır.",
   "safety.repair.risky": "{0}: uzun sürebilen veya sistem/dosya ilişkilendirme varsayılanlarını değiştiren ileri düzey işlemdir; yalnızca gerektiğinde çalıştırın.",
   "safety.repair.preference": "{0}: ağ, güncelleme veya güç ayarlarını sıfırlar ve yeniden başlatma gerektirebilir; sorun yaşıyorsanız çalıştırın.",
-  "safety.repair.safe": "{0}: sistem dosyalarını veya önbellekleri güvenli biçimde doğrular/yeniler; kişisel verilerinize dokunmaz."
+  "safety.repair.safe": "{0}: sistem dosyalarını veya önbellekleri güvenli biçimde doğrular/yeniler; kişisel verilerinize dokunmaz.",
+  "disk.ctx.open": "Klasörü aç",
+  "disk.ctx.reveal": "Gezgin'de göster",
+  "disk.ctx.copypath": "Yolu kopyala",
+  "disk.ctx.recycle": "Geri Dönüşüm Kutusu'na gönder (Sil)",
+  "disk.ctx.lockers": "Kim kullanıyor?",
+  "disk.ctx.move": "Başka sürücüye taşı…",
+  "disk.ctx.copied": "Yol panoya kopyalandı."
 }

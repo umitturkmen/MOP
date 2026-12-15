@@ -22,6 +22,9 @@ public sealed class TreemapControl : Control
     /// <summary>İmleç altındaki öğenin yolu ve boyutu.</summary>
     public event EventHandler<(string Path, long Size)?>? Hovered;
 
+    /// <summary>Sağ tıklanan öğe için bağlam menüsü isteği.</summary>
+    public event EventHandler<(string Path, long Size, DiskNode? Directory)>? ContextMenuRequested;
+
     // Piksel sınırına kadar iç içe çizilir; böylece derindeki dosyalar da rengini gösterir.
     private const double MinSide = 2;
     private const double NestMin = 8;
@@ -104,8 +107,24 @@ public sealed class TreemapControl : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        // Tıklanan noktadaki en üst seviye klasörü aç (bir seviye derine iner).
+        var props = e.GetCurrentPoint(this).Properties;
         var point = e.GetPosition(this);
+
+        if (props.IsRightButtonPressed)
+        {
+            var hit = HitTestFull(point);
+            if (hit is { } h)
+            {
+                e.Handled = true;
+                ContextMenuRequested?.Invoke(this, h);
+            }
+            return;
+        }
+
+        if (!props.IsLeftButtonPressed)
+            return;
+
+        // Tıklanan noktadaki en üst seviye klasörü aç (bir seviye derine iner).
         var top = _hits.FirstOrDefault(h => h.Directory?.Parent == Node && h.Rect.Contains(point));
         if (top.Directory is not null)
             DirectoryOpened?.Invoke(this, top.Directory);
@@ -113,13 +132,19 @@ public sealed class TreemapControl : Control
 
     private (string Path, long Size)? HitTest(Point point)
     {
+        var full = HitTestFull(point);
+        return full is { } h ? (h.Path, h.Size) : null;
+    }
+
+    private (string Path, long Size, DiskNode? Directory)? HitTestFull(Point point)
+    {
         if (_laidOutFor != Bounds.Size)
             return null;
         // Listenin sonundakiler en derindedir; en ayrıntılı öğeyi döndür.
         for (var i = _hits.Count - 1; i >= 0; i--)
         {
             if (_hits[i].Rect.Contains(point))
-                return (_hits[i].Path, _hits[i].Size);
+                return (_hits[i].Path, _hits[i].Size, _hits[i].Directory);
         }
         return null;
     }

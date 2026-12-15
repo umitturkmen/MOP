@@ -631,6 +631,20 @@ public sealed partial class DiskViewModel : PageViewModel
         Status = Loc.T("disk.recycled", ByteSize.Format(entry.Size));
         Entries = Entries.Where(e => e != entry).ToList();
         LargestFiles = LargestFiles.Where(e => e.Path != entry.Path).ToList();
+        SearchResults = SearchResults.Where(e => e.Path != entry.Path).ToList();
+        RefreshEntrySelection();
+    }
+
+    [RelayCommand]
+    private void RecyclePath((string Path, long Size) target)
+    {
+        if (string.IsNullOrWhiteSpace(target.Path) || !_files.MoveToRecycleBin([target.Path]))
+            return;
+        Status = Loc.T("disk.recycled", ByteSize.Format(target.Size));
+        Entries = Entries.Where(e => !e.Path.Equals(target.Path, StringComparison.OrdinalIgnoreCase)).ToList();
+        LargestFiles = LargestFiles.Where(e => !e.Path.Equals(target.Path, StringComparison.OrdinalIgnoreCase)).ToList();
+        SearchResults = SearchResults.Where(e => !e.Path.Equals(target.Path, StringComparison.OrdinalIgnoreCase)).ToList();
+        RefreshEntrySelection();
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
