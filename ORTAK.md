@@ -106,14 +106,13 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
   9 servis profili); önerilenleri seç; yedekli ve birebir geri alınabilir.
 - **Ağ**: DNS seçici (Cloudflare, Google, Quad9, AdGuard, OpenDNS) ve gecikme ölçümü, ping.
 - **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu.
-- **Ayarlar**: dil (TR/EN), tema, otomatik temizlik zamanlaması, hariç tutmalar, çerezleri korunan siteler, Winapp2, günlükler.
+- **Ayarlar**: dil (TR/EN), tema, otomatik temizlik zamanlaması, hariç tutmalar, çerezleri korunan siteler, Winapp2, günlükler, destek paketi (zip).
 
 ## 6. Kalan işler (sırayla yapılması istenenler)
 
 Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 
-1. **Destek paketi (zip)**: Ayarlar'a "Destek paketi oluştur": `logs\`, `settings.json` ve Donanım sayfasındaki sistem raporu metni tek
-   zip'e (kullanıcı nereye kaydedeceğini seçer). Kişisel veri eklenmez.
+1. ~~**Destek paketi (zip)**~~ ✅ (Ayarlar → Hakkında → Destek paketi oluştur; günlükler, `settings.json` ve sistem raporu tek zip'te, kullanıcı yolları maskelenir)
 2. **hosts dosyası düzenleyici ve PATH düzenleyici**: hosts satırlarını listele, ekle/kapat (yorum)/sil, kaydetmeden önce yedek
    (yönetici gerekir → yeni yetkili komut). PATH: kullanıcı ve sistem PATH girdilerini listele, var olmayan klasörleri işaretle,
    sırala/sil; değişiklik öncesi yedek.

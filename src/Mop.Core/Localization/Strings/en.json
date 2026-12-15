@@ -687,5 +687,12 @@
   "repair.task.fix_programs_wont_open": "Programs or shortcuts do not open",
   "repair.task.fix_programs_wont_open.desc": "Restores how .exe, .lnk, .bat, .cmd, .reg and .msi files open to the Windows default (common after malware).",
   "repair.task.file_associations": "Repair file associations",
-  "repair.task.file_associations.desc": "Restores which program opens .exe, .lnk, .bat, .cmd, .com, .reg and .msi files to the Windows default."
+  "repair.task.file_associations.desc": "Restores which program opens .exe, .lnk, .bat, .cmd, .com, .reg and .msi files to the Windows default.",
+  "settings.support": "Support bundle",
+  "settings.support.desc": "Packs log files, settings and the system report into a single zip file. Personal user paths are redacted.",
+  "settings.support.create": "Create support bundle",
+  "settings.support.type": "Zip archive",
+  "settings.support.creating": "Creating support bundle…",
+  "settings.support.done": "Support bundle saved ({0} log files included).",
+  "settings.support.failed": "Could not create support bundle: {0}"
 }

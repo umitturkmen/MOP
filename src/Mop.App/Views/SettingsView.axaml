@@ -150,6 +150,17 @@
                 <TextBlock Text="{l:T settings.logs}" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Content="{l:T settings.logs.open}" Command="{Binding OpenLogsCommand}" />
               </Grid>
+              <Border Classes="rule" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                <StackPanel Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Text="{l:T settings.support}" />
+                  <TextBlock Classes="muted" Text="{l:T settings.support.desc}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SupportBundleStatus}" FontWeight="Medium"
+                             IsVisible="{Binding SupportBundleStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{l:T settings.support.create}" Click="OnCreateSupportBundle"
+                        IsEnabled="{Binding !IsCreatingSupportBundle}" VerticalAlignment="Center" />
+              </Grid>
             </StackPanel>
           </Border>
         </StackPanel>

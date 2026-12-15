@@ -96,7 +96,7 @@ Kaynak kısaltmaları:
 | Dosya ilişkilendirme onarımı (.exe, .lnk, .bat) | TRON | ✅ v0.5 (Onarım > Sistem; ayrıca "Programlar açılmıyor" belirtisi) |
 | "Neden çöktü?" mavi ekran/olay günlüğü analizi | (ek fikir) | ✅ v0.4 (mavi ekran kodu + sade açıklama, beklenmedik kapanma, program çökmeleri) |
 | Sorun çözme sihirbazları (internet yok, ses yok…) | (ek fikir) | ✅ v0.5 (Onarım > Belirtiye göre: internet, ses, yazıcı, Windows Update, Store, simgeler, programlar) |
-| Destek paketi (sistem özeti + loglar zip) | TRON | ✅ v0.3 (sistem raporu metin olarak; log zip'i 📅 v0.4) |
+| Destek paketi (sistem özeti + loglar zip) | TRON | ✅ v0.5 (Donanım'dan sistem raporu + Ayarlar'dan destek paketi zip: günlükler, ayarlar, sistem raporu; kişisel yollar maskelenir) |
 
 ## Disk analizi
 | Özellik | Kaynak | Durum |

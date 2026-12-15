@@ -210,4 +210,39 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     [RelayCommand]
     private static void OpenLogs() => Services.OpenLogFolder();
+
+    [ObservableProperty]
+    public partial string? SupportBundleStatus { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsCreatingSupportBundle { get; private set; }
+
+    public async Task CreateSupportBundleAsync(Stream destination)
+    {
+        if (IsCreatingSupportBundle)
+            return;
+        IsCreatingSupportBundle = true;
+        SupportBundleStatus = Loc.T("settings.support.creating");
+        try
+        {
+            var summary = await Services.Hardware.GetSummaryAsync();
+            var report = Mop.Core.Diagnostics.SupportBundle.FormatSystemReport(summary, Version);
+            var result = await Task.Run(() => Mop.Core.Diagnostics.SupportBundle.Create(
+                destination,
+                Mop.Core.AppPaths.LogDir,
+                Mop.Core.AppPaths.SettingsFile,
+                report,
+                Version));
+            SupportBundleStatus = Loc.T("settings.support.done", result.LogFileCount);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Creating support bundle failed.", ex);
+            SupportBundleStatus = Loc.T("settings.support.failed", ex.Message);
+        }
+        finally
+        {
+            IsCreatingSupportBundle = false;
+        }
+    }
 }

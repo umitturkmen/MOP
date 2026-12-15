@@ -687,5 +687,12 @@
   "repair.task.fix_programs_wont_open": "Programlar ya da kısayollar açılmıyor",
   "repair.task.fix_programs_wont_open.desc": ".exe, .lnk, .bat, .cmd, .reg ve .msi dosyalarının açılma ayarını Windows varsayılanına döndürür (virüs sonrası sık görülür).",
   "repair.task.file_associations": "Dosya ilişkilendirmelerini onar",
-  "repair.task.file_associations.desc": ".exe, .lnk, .bat, .cmd, .com, .reg ve .msi dosyalarının hangi programla açılacağını Windows varsayılanına döndürür."
+  "repair.task.file_associations.desc": ".exe, .lnk, .bat, .cmd, .com, .reg ve .msi dosyalarının hangi programla açılacağını Windows varsayılanına döndürür.",
+  "settings.support": "Destek paketi",
+  "settings.support.desc": "Kayıt dosyalarını, ayarları ve sistem raporunu tek bir zip dosyasında toplar. Kişisel kullanıcı yolları gizlenir.",
+  "settings.support.create": "Destek paketi oluştur",
+  "settings.support.type": "Zip arşivi",
+  "settings.support.creating": "Destek paketi hazırlanıyor…",
+  "settings.support.done": "Destek paketi kaydedildi ({0} kayıt dosyası eklendi).",
+  "settings.support.failed": "Destek paketi oluşturulamadı: {0}"
 }
