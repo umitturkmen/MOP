@@ -59,12 +59,13 @@ public sealed partial class PrivacyViewModel : PageViewModel
 {
     private readonly Func<Mop.Core.Tweaks.TweakService> _service;
     private readonly Func<IReadOnlyList<(string Id, string Label)>> _categories;
+    private readonly Task _loading;
 
     public PrivacyViewModel(Func<Mop.Core.Tweaks.TweakService> service, Func<IReadOnlyList<(string Id, string Label)>> categories) : base("privacy", "\uE72E")
     {
         _service = service;
         _categories = categories;
-        _ = LoadAsync();
+        _loading = LoadAsync();
     }
 
     [ObservableProperty]
@@ -94,6 +95,28 @@ public sealed partial class PrivacyViewModel : PageViewModel
     private IEnumerable<TweakSetting> All => Groups.SelectMany(g => g.Items);
 
     internal void RefreshPending() => PendingCount = All.Count(i => i.IsPending);
+
+    public async Task<IReadOnlyList<string>> GetDesiredTweakIdsAsync()
+    {
+        await _loading;
+        return All.Where(i => i.Desired).Select(i => i.Definition.Id).ToList();
+    }
+
+    public async Task<int> ApplyTweakSelectionAsync(IReadOnlyCollection<string> ids)
+    {
+        await _loading;
+        var set = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
+        var matched = 0;
+        foreach (var item in All)
+        {
+            var isMatch = set.Contains(item.Definition.Id);
+            item.Desired = isMatch;
+            if (isMatch)
+                matched++;
+        }
+        RefreshPending();
+        return matched;
+    }
 
     private async Task LoadAsync()
     {

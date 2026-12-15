@@ -723,5 +723,16 @@
   "path.remove": "Remove",
   "path.saved": "PATH backed up and saved. Takes effect in new windows.",
   "path.failed": "Could not save PATH.",
-  "path.invalid": "Enter a valid folder path (cannot contain semicolons)."
+  "path.invalid": "Enter a valid folder path (cannot contain semicolons).",
+  "settings.profiles": "Profiles and presets",
+  "settings.profiles.desc": "Fill cleanup, privacy and repair selections from a built-in preset, or export/import as JSON. Nothing is executed until you confirm on each page.",
+  "settings.profiles.minimal": "Minimal",
+  "settings.profiles.standard": "Standard",
+  "settings.profiles.advanced": "Advanced",
+  "settings.profiles.export": "Export (JSON)",
+  "settings.profiles.import": "Import (JSON)",
+  "settings.profiles.type": "MOP profile file",
+  "settings.profiles.applied": "{0} profile loaded: {1} cleanup, {2} privacy items selected.",
+  "settings.profiles.exported": "Profile saved ({0} cleanup, {1} privacy items).",
+  "settings.profiles.invalid": "Not a valid MOP profile file."
 }

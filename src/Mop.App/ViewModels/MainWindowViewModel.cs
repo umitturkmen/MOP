@@ -8,11 +8,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(string? startPage)
     {
         var cleanup = new CleanupViewModel(Services.Cleanup);
+        var repair = new RepairViewModel(Services.Repair, Services.Crashes);
+        var privacy = new PrivacyViewModel(() => Services.Tweaks, () => Services.TweakCategories);
         var home = new HomeViewModel(Services.SystemInfo, cleanup, page => CurrentPage = page);
         PageViewModel[] modules =
         [
             cleanup,
-            new RepairViewModel(Services.Repair, Services.Crashes),
+            repair,
             new DiskViewModel(Services.Files),
             new ProgramsViewModel(Services.Apps),
             new InstallViewModel(Services.Apps, Mop.Platform.Windows.Programs.AppCatalog.Load()),
@@ -21,14 +23,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 async () => (await Mop.Platform.Windows.Programs.EdgeRemover.RemoveAsync(Services.Elevation)).ToString(),
                 output => Services.Apps.InstallAsync("Microsoft.Edge", output))),
             new StartupViewModel(Services.Startup, new Mop.Platform.Windows.Startup.WindowsContextMenu(Services.Elevation), new Mop.Platform.Windows.Startup.WindowsUserShortcuts()),
-            new PrivacyViewModel(() => Services.Tweaks, () => Services.TweakCategories),
+            privacy,
             new NetworkViewModel(Services.Network, Services.Hosts),
             new HardwareViewModel(Services.Hardware, Services.PathManager),
         ];
         home.Modules = modules;
 
         Pages = [home, .. modules];
-        Settings = new SettingsViewModel(Services.Elevation);
+        Settings = new SettingsViewModel(Services.Elevation, cleanup, privacy);
         CurrentPage = startPage == Settings.Key ? Settings : Pages.FirstOrDefault(p => p.Key == startPage) ?? home;
     }
 

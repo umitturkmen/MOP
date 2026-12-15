@@ -723,5 +723,16 @@
   "path.remove": "Sil",
   "path.saved": "PATH yedeklenip kaydedildi. Yeni açılan pencerelerde geçerli olur.",
   "path.failed": "PATH kaydedilemedi.",
-  "path.invalid": "Geçerli bir klasör yolu gir (noktalı virgül içeremez)."
+  "path.invalid": "Geçerli bir klasör yolu gir (noktalı virgül içeremez).",
+  "settings.profiles": "Profiller ve ön ayarlar",
+  "settings.profiles.desc": "Temizlik, gizlilik ve onarım seçimlerini hazır bir profile göre doldur ya da JSON olarak dışa/içe aktar. Seçimler hemen uygulanmaz, ilgili sayfalardan onaylarsın.",
+  "settings.profiles.minimal": "Minimal",
+  "settings.profiles.standard": "Standart",
+  "settings.profiles.advanced": "Gelişmiş",
+  "settings.profiles.export": "Dışa aktar (JSON)",
+  "settings.profiles.import": "İçe aktar (JSON)",
+  "settings.profiles.type": "MOP profil dosyası",
+  "settings.profiles.applied": "{0} profili yüklendi: {1} temizlik, {2} gizlilik ayarı seçildi.",
+  "settings.profiles.exported": "Profil kaydedildi ({0} temizlik, {1} gizlilik ayarı).",
+  "settings.profiles.invalid": "Geçerli bir MOP profil dosyası değil."
 }

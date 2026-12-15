@@ -47,7 +47,7 @@ Kaynak kısaltmaları:
 | İşlem raporu (ne yapıldı, ne atlandı, ne yeniden başlatma istiyor) | BN, TRON | ✅ v0.1.1 (temizlik raporu) |
 | Geri yükleme noktası oluşturma | CTT, ODK, TRON, W11D | ✅ v0.1.2 |
 | Komut satırı (`mop clean`, `mop repair`) ve sessiz çalıştırma | BB, OPT, W11D, TRON | ✅ v0.4 (`MOP.exe clean [--dry-run] [--admin]`, `repair <görev>`, `schedule`) |
-| Profil/ön ayar dosyası ile çalıştırma (Minimal/Standart/Gelişmiş) | CTT, OPT, W11D | 📅 v0.2 |
+| Profil/ön ayar dosyası ile çalıştırma (Minimal/Standart/Gelişmiş) | CTT, OPT, W11D | ✅ v0.5 (Ayarlar'da Minimal/Standart/Gelişmiş hazır profilleri ve JSON dışa/içe aktarma) |
 | Otomatik güncelleme kontrolü (isteğe bağlı) | OPT, UGU | 📅 v0.3 |
 | Taşınabilir (portable) mod | BB, UGU, WDS | ✅ v0.4 (EXE yanında "portable" dosyası) |
 

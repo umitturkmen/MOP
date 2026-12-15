@@ -39,6 +39,24 @@
         </StackPanel>
 
         <StackPanel Spacing="10">
+          <TextBlock Classes="section" Text="{l:T settings.profiles}" />
+          <Border Classes="group">
+            <StackPanel Margin="20,14" Spacing="10">
+              <TextBlock Classes="muted" Text="{l:T settings.profiles.desc}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="{l:T settings.profiles.minimal}" Command="{Binding ApplyMinimalProfileCommand}" />
+                <Button Content="{l:T settings.profiles.standard}" Command="{Binding ApplyStandardProfileCommand}" />
+                <Button Content="{l:T settings.profiles.advanced}" Command="{Binding ApplyAdvancedProfileCommand}" />
+                <Button Content="{l:T settings.profiles.export}" Click="OnExportProfile" />
+                <Button Content="{l:T settings.profiles.import}" Click="OnImportProfile" />
+              </StackPanel>
+              <TextBlock Text="{Binding ProfileStatus}" FontWeight="Medium" TextWrapping="Wrap"
+                         IsVisible="{Binding ProfileStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="10">
           <TextBlock Classes="section" Text="{l:T settings.autoclean}" />
           <Border Classes="group">
             <Grid Classes="setting" ColumnDefinitions="*,240" ColumnSpacing="24">

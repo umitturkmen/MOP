@@ -47,6 +47,27 @@ public sealed partial class CleanupViewModel : PageViewModel
 
     private IEnumerable<CleanupOptionViewModel> AllOptions => Categories.SelectMany(c => c.Cleaners).SelectMany(c => c.Options);
 
+    public async Task<IReadOnlyList<string>> GetSelectedOptionKeysAsync()
+    {
+        await _loading;
+        return AllOptions.Where(o => o.IsChecked).Select(o => $"{o.Cleaner.Id}.{o.Option.Id}").ToList();
+    }
+
+    public async Task<int> ApplyOptionSelectionAsync(IReadOnlyCollection<string> keys)
+    {
+        await _loading;
+        var set = new HashSet<string>(keys, StringComparer.OrdinalIgnoreCase);
+        var matched = 0;
+        foreach (var option in AllOptions)
+        {
+            var isMatch = set.Contains($"{option.Cleaner.Id}.{option.Option.Id}");
+            option.IsChecked = isMatch;
+            if (isMatch)
+                matched++;
+        }
+        return matched;
+    }
+
     private async Task LoadAsync()
     {
         var detected = await Task.Run(() => _service.Detected()

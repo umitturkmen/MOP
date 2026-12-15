@@ -16,10 +16,15 @@ public sealed record Choice<T>(T Value, string Label)
 public sealed partial class SettingsViewModel : PageViewModel
 {
     private readonly IElevation _elevation;
+    private readonly CleanupViewModel? _cleanup;
+    private readonly PrivacyViewModel? _privacy;
+    private List<string> _lastRepairTasks = ["restore_point", "dns_flush"];
 
-    public SettingsViewModel(IElevation elevation) : base("settings", "\uE713")
+    public SettingsViewModel(IElevation elevation, CleanupViewModel? cleanup = null, PrivacyViewModel? privacy = null) : base("settings", "\uE713")
     {
         _elevation = elevation;
+        _cleanup = cleanup;
+        _privacy = privacy;
         SelectedLanguage = Languages.First(l => l.Value == Loc.Language);
         SelectedTheme = Themes.First(t => t.Value == Services.Settings.Theme);
         _ = LoadAutoCleanAsync();
@@ -244,5 +249,62 @@ public sealed partial class SettingsViewModel : PageViewModel
         {
             IsCreatingSupportBundle = false;
         }
+    }
+
+    // --- Profiller ve ön ayarlar ---
+
+    [ObservableProperty]
+    public partial string? ProfileStatus { get; private set; }
+
+    [RelayCommand]
+    private Task ApplyMinimalProfileAsync() => ApplyPresetAsync(Mop.Core.Profiles.ProfilePreset.Minimal);
+
+    [RelayCommand]
+    private Task ApplyStandardProfileAsync() => ApplyPresetAsync(Mop.Core.Profiles.ProfilePreset.Standard);
+
+    [RelayCommand]
+    private Task ApplyAdvancedProfileAsync() => ApplyPresetAsync(Mop.Core.Profiles.ProfilePreset.Advanced);
+
+    private async Task ApplyPresetAsync(Mop.Core.Profiles.ProfilePreset preset)
+    {
+        var cleaners = await Task.Run(() => Services.Cleanup.Detected().ToList());
+        var tweaks = await Task.Run(() => Services.Tweaks.Tweaks);
+        var profile = Mop.Core.Profiles.BuiltInProfiles.Build(preset, cleaners, tweaks);
+        var label = Loc.T($"settings.profiles.{preset.ToString().ToLowerInvariant()}");
+        await ApplyProfileAsync(profile, label);
+    }
+
+    public async Task<string> ExportProfileJsonAsync()
+    {
+        var cleanupKeys = _cleanup is null ? [] : await _cleanup.GetSelectedOptionKeysAsync();
+        var tweakIds = _privacy is null ? [] : await _privacy.GetDesiredTweakIdsAsync();
+        var profile = new Mop.Core.Profiles.MopProfile
+        {
+            Name = "MOP",
+            CleanupOptions = cleanupKeys.ToList(),
+            PrivacyTweaks = tweakIds.ToList(),
+            RepairTasks = _lastRepairTasks.ToList(),
+        };
+        ProfileStatus = Loc.T("settings.profiles.exported", profile.CleanupOptions.Count, profile.PrivacyTweaks.Count);
+        return Mop.Core.Profiles.MopProfile.Serialize(profile);
+    }
+
+    public async Task ImportProfileJsonAsync(string json)
+    {
+        var profile = Mop.Core.Profiles.MopProfile.Deserialize(json);
+        if (profile is null)
+        {
+            ProfileStatus = Loc.T("settings.profiles.invalid");
+            return;
+        }
+        await ApplyProfileAsync(profile, string.IsNullOrWhiteSpace(profile.Name) ? "JSON" : profile.Name);
+    }
+
+    private async Task ApplyProfileAsync(Mop.Core.Profiles.MopProfile profile, string label)
+    {
+        var cleanCount = _cleanup is null ? 0 : await _cleanup.ApplyOptionSelectionAsync(profile.CleanupOptions);
+        var tweakCount = _privacy is null ? 0 : await _privacy.ApplyTweakSelectionAsync(profile.PrivacyTweaks);
+        _lastRepairTasks = profile.RepairTasks.ToList();
+        ProfileStatus = Loc.T("settings.profiles.applied", label, cleanCount, tweakCount);
     }
 }
