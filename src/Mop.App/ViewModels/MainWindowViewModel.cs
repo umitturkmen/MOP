@@ -20,7 +20,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 Mop.Platform.Windows.Programs.EdgeRemover.IsInstalled,
                 async () => (await Mop.Platform.Windows.Programs.EdgeRemover.RemoveAsync(Services.Elevation)).ToString(),
                 output => Services.Apps.InstallAsync("Microsoft.Edge", output))),
-            new StartupViewModel(Services.Startup),
+            new StartupViewModel(Services.Startup, new Mop.Platform.Windows.Startup.WindowsContextMenu(Services.Elevation), new Mop.Platform.Windows.Startup.WindowsUserShortcuts()),
             new PrivacyViewModel(() => Services.Tweaks, () => Services.TweakCategories),
             new NetworkViewModel(Services.Network),
             new HardwareViewModel(Services.Hardware),

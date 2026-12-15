@@ -136,8 +136,8 @@ Kaynak kısaltmaları:
 | Başlangıç programları (Run, Startup klasörü) aç/kapat, konumu aç | OPT, ODK | ✅ v0.1.4 (Görev Yöneticisi yöntemi, silmeden) |
 | Zamanlanmış görevler: çalıştır, durdur, aç/kapat, sil | ODK | ✅ v0.5 (Microsoft dışı görevler; silmeden önce XML yedeği) |
 | Servisler: hazır güvenli profiller, geri alınabilir | CTT, OPT | ✅ v0.5 (9 servis grubu Gizlilik sayfasında "Servisler" kategorisinde; önce yedek, birebir geri alma; olmayan servise dokunulmaz) |
-| Sağ tık menüsü yöneticisi | ContextMenuManager fikri, OPT | 📅 v0.4 |
-| Çalıştır komutlarına özel komut ekleme, masaüstü menüsüne öğe ekleme | OPT | 📅 v0.4 |
+| Sağ tık menüsü yöneticisi | ContextMenuManager fikri, OPT | ✅ v0.5 (üçüncü parti komutlar ve kabuk uzantıları; silmeden kapatılır) |
+| Çalıştır komutlarına özel komut ekleme, masaüstü menüsüne öğe ekleme | OPT | ✅ v0.5 (Win+R komutu ve masaüstü sağ tık öğesi; sadece MOP'un eklediklerini siler) |
 
 ## Gizlilik ve sadeleştirme (tweak'ler)
 Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN metinleriyle). Her ayar uygulanmadan önce dokunduğu tüm değerlerin ve silinen anahtarların yedeği alınır; geri alma bu yedeğe birebir döner. Uygulamadan önce geri yükleme noktası oluşturulur. Başta planlanan ve hâlâ geçerli olan yapı: kontrol, uygula ve geri al adımları; risk seviyesi; OS filtresi; yeniden başlatma gereği. Format Bloatynosy'nin veri yaklaşımını, içerik W11D, CTT, SOP, PS ve ODK'nin listelerini temel alır.

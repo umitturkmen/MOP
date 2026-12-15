@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:core="using:Mop.Core.Startup"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.StartupView"
              x:DataType="vm:StartupViewModel">
@@ -68,6 +69,57 @@
           <TextBlock Classes="muted small" Text="{l:T startup.tasks.lead}" TextWrapping="Wrap" />
           <Border Classes="rule" Margin="0,6,0,0" />
           <ItemsControl ItemsSource="{Binding Tasks}" />
+        </StackPanel>
+
+        <StackPanel Spacing="4" Margin="0,24,0,0">
+          <TextBlock Classes="section" Text="{l:T startup.menu}" />
+          <TextBlock Classes="muted small" Text="{l:T startup.menu.lead}" TextWrapping="Wrap" />
+          <Border Classes="rule" Margin="0,6,0,0" />
+          <ItemsControl ItemsSource="{Binding MenuItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ContextMenuEntry">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,10">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted small" Text="{Binding Details}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Details}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Enabled}" OnContent="" OffContent="" VerticalAlignment="Center" MinWidth="0" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,24,0,0">
+          <TextBlock Classes="section" Text="{l:T startup.shortcut}" />
+          <TextBlock Classes="muted small" Text="{l:T startup.shortcut.lead}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Shortcuts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="core:UserShortcut">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Classes="muted small" Text="{Binding Target}" VerticalAlignment="Center" TextTrimming="PathSegmentEllipsis" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="{l:T settings.exclusions.remove}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:StartupViewModel)DataContext).RemoveShortcutCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="200,180,*,Auto,Auto" ColumnSpacing="8">
+            <ComboBox SelectedIndex="{Binding NewShortcutKind}" HorizontalAlignment="Stretch">
+              <ComboBoxItem Content="{l:T startup.shortcut.kind.run}" />
+              <ComboBoxItem Content="{l:T startup.shortcut.kind.menu}" />
+            </ComboBox>
+            <TextBox Grid.Column="1" Text="{Binding NewShortcutName}" PlaceholderText="{l:T startup.shortcut.name}" />
+            <TextBox Grid.Column="2" Text="{Binding NewShortcutTarget}" PlaceholderText="{l:T startup.shortcut.target}" />
+            <Button Grid.Column="3" Content="{l:T startup.shortcut.browse}" Click="OnBrowseShortcut" />
+            <Button Grid.Column="4" Content="{l:T startup.shortcut.add}" Command="{Binding AddShortcutCommand}" />
+          </Grid>
         </StackPanel>
       </StackPanel>
     </Grid>
