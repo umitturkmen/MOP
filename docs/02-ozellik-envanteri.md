@@ -105,12 +105,12 @@ Kaynak kısaltmaları:
 | NTFS MFT ile hızlı tarama, birden çok sürücü | WDS | ✅ v0.1.3 (paralel tarama: 2,3 milyon dosya 18–42 sn; MFT okuma 📅 v0.2) |
 | Treemap, klasör ağacı, dosya türü dağılımı | WDS | ✅ v0.1.3 |
 | En büyük dosyalar/klasörler | WDS, CZ | ✅ v0.1.3 |
-| Kopya dosyalar (boyut → kısmi hash → tam hash), hardlink'e çevirme | CZ, WDS | ✅ v0.1.3 (hardlink'e çevirme 📅 v0.4) |
-| Boş klasörler, boş dosyalar, kırık linkler | CZ | ✅ v0.1.3 (boş klasörler; boş dosyalar ✅ v0.4; kırık link 📅 v0.5) |
+| Kopya dosyalar (boyut → kısmi hash → tam hash), hardlink'e çevirme | CZ, WDS | ✅ v0.5 (Geri Dönüşüm Kutusu'na taşıma ya da hardlink'e çevirme) |
+| Boş klasörler, boş dosyalar, kırık linkler | CZ | ✅ v0.5 (kırık kısayollar: Masaüstü, Başlat menüsü ve taranan klasör) |
 | Geçici dosyalar (desen ile) | CZ | ✅ Temizlik modülünde |
-| Arama/filtre (ad, boyut, tür, sahibi, regex) | WDS | 📅 v0.2 |
-| Taramayı kaydet/yükle (CSV/JSON) | WDS | ✅ v0.4 (en büyük dosyalar CSV; tam tarama kaydı 📅 v0.5) |
-| NTFS sıkıştırma | WDS | 📅 v0.4 |
+| Arama/filtre (ad, boyut, tür, sahibi, regex) | WDS | ✅ v0.5 (ad, joker, düzenli ifade, en az boyut, tür; dosya sahibi ⛔: her dosya için güvenlik bilgisi okumak taramayı çok yavaşlatır) |
+| Taramayı kaydet/yükle (CSV/JSON) | WDS | ✅ v0.5 (en büyük dosyalar CSV; tam tarama .mopscan olarak kaydedilip açılır) |
+| NTFS sıkıştırma | WDS | ✅ v0.5 (açık klasörü sıkıştır / aç, compact.exe) |
 | Benzer resim/video, aynı müzik | CZ | 📅 v0.4 (czkawka CLI yan süreç) |
 | Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme | CZ | 📅 v0.4 |
 | Silinmiş dosya kurtarma | WDS | 📅 v0.5 |

@@ -17,4 +17,13 @@ public interface IFileActions
 
     /// <summary>Süreci kapatır; aynı kimlikle başka bir süreç başlamışsa dokunmaz.</summary>
     bool EndProcess(LockingProcess process);
+
+    /// <summary>
+    /// Kopyayı, korunan dosyaya giden bir hardlink ile değiştirir (aynı sürücüde, içerik aynı olmalı).
+    /// Disk alanı bir kez kullanılır; ama dosyalardan biri değişirse ikisi de değişir.
+    /// </summary>
+    bool ReplaceWithHardLink(string keep, string duplicate);
+
+    /// <summary>Klasörü NTFS ile sıkıştırır ya da sıkıştırmayı açar (compact.exe); çıktı satır satır bildirilir.</summary>
+    Task<bool> CompressFolderAsync(string folder, bool compress, Action<string> output, CancellationToken cancellationToken = default);
 }

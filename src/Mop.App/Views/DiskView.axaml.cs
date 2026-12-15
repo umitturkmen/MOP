@@ -58,6 +58,37 @@ public partial class DiskView : UserControl
             await vm.FindLockersAsync(path);
     }
 
+    private async void OnSaveSnapshot(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)
+            return;
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = $"MOP-scan-{DateTime.Now:yyyyMMdd-HHmm}.mopscan",
+            DefaultExtension = "mopscan",
+            FileTypeChoices = [new FilePickerFileType("MOP scan") { Patterns = ["*.mopscan"] }],
+        });
+        if (file is null)
+            return;
+        await using var stream = await file.OpenWriteAsync();
+        await vm.SaveSnapshotAsync(stream);
+    }
+
+    private async void OnLoadSnapshot(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)
+            return;
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("MOP scan") { Patterns = ["*.mopscan"] }],
+        });
+        if (files.Count == 0)
+            return;
+        await using var stream = await files[0].OpenReadAsync();
+        await vm.LoadSnapshotAsync(stream);
+    }
+
     private async void OnExportCsv(object? sender, RoutedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)

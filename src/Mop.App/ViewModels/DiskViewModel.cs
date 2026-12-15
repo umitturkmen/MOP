@@ -75,7 +75,7 @@ public sealed partial class DiskViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(FindDuplicatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(FindDuplicatesCommand), nameof(CompressCommand))]
     public partial bool IsBusy { get; private set; }
 
     public bool IsIdle => !IsBusy;
@@ -170,8 +170,33 @@ public sealed partial class DiskViewModel : PageViewModel
             var progress = new Progress<ScanProgress>(p =>
                 Status = Loc.T("disk.scanning", ByteSize.Count(p.Files), ByteSize.Format(p.Bytes)));
             var root = await DiskScanner.ScanAsync(path, progress, _scan.Token);
+            await ShowAsync(root);
+            var seconds = (DateTime.UtcNow - started).TotalSeconds;
+            Status = Loc.T("disk.scanned", ByteSize.Count(root.FileCount), ByteSize.Format(root.Size), seconds.ToString("N1", ByteSize.Culture));
+            Log.Info($"Disk scan of {path}: {root.FileCount} files, {root.Size} bytes in {seconds:N1}s.");
+        }
+        catch (OperationCanceledException)
+        {
+            Status = null;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Disk scan of {path} failed.", ex);
+            Status = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Taranmış (ya da dosyadan yüklenmiş) ağacı tüm sekmelere yansıtır.</summary>
+    private async Task ShowAsync(DiskNode root)
+    {
             Root = root;
             Open(root);
+            SearchResults = [];
+            BrokenLinks = [];
             var summary = await Task.Run(() => (
                 Largest: DiskQueries.LargestFiles(root, 100),
                 Extensions: DiskQueries.ByExtension(root),
@@ -188,18 +213,158 @@ public sealed partial class DiskViewModel : PageViewModel
             EmptyFolders = summary.Empty.Select(p => new SelectablePath(p, true)).ToList();
             // Boş dosyalar işaret dosyası olabilir (.gitkeep, kilitler): seçili gelmez.
             EmptyFiles = summary.EmptyFiles.Take(2000).Select(p => new SelectablePath(p, false)).ToList();
-            var seconds = (DateTime.UtcNow - started).TotalSeconds;
-            Status = Loc.T("disk.scanned", ByteSize.Count(root.FileCount), ByteSize.Format(root.Size), seconds.ToString("N1", ByteSize.Culture));
-            Log.Info($"Disk scan of {path}: {root.FileCount} files, {root.Size} bytes in {seconds:N1}s.");
-        }
-        catch (OperationCanceledException)
+    }
+
+    public async Task SaveSnapshotAsync(Stream output)
+    {
+        if (Root is not { } root)
+            return;
+        IsBusy = true;
+        try
         {
-            Status = null;
+            await Task.Run(() => DiskSnapshot.Save(root, output));
+            Status = Loc.T("disk.snapshot.saved");
         }
-        catch (Exception ex)
+        finally
         {
-            Log.Error($"Disk scan of {path} failed.", ex);
-            Status = ex.Message;
+            IsBusy = false;
+        }
+    }
+
+    public async Task LoadSnapshotAsync(Stream input)
+    {
+        IsBusy = true;
+        try
+        {
+            var root = await Task.Run(() => DiskSnapshot.Load(input));
+            await ShowAsync(root);
+            Status = Loc.T("disk.snapshot.loaded", root.FullPath, ByteSize.Count(root.FileCount), ByteSize.Format(root.Size));
+        }
+        catch (InvalidDataException)
+        {
+            Status = Loc.T("disk.snapshot.invalid");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // --- Arama ---
+
+    [ObservableProperty]
+    public partial string? SearchText { get; set; }
+
+    [ObservableProperty]
+    public partial bool SearchRegex { get; set; }
+
+    [ObservableProperty]
+    public partial decimal? SearchMinMb { get; set; }
+
+    public IReadOnlyList<Choice<string>> SearchGroups { get; } =
+        [new("", Loc.T("disk.search.anytype")), .. FileTypeGroups.All.Select(g => new Choice<string>(g.Key, Loc.T($"disk.type.{g.Key}")))];
+
+    [ObservableProperty]
+    public partial Choice<string>? SearchGroup { get; set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<FolderEntry> SearchResults { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? SearchStatus { get; private set; }
+
+    [RelayCommand]
+    private async Task SearchAsync()
+    {
+        if (Root is not { } root)
+            return;
+        var query = new SearchQuery(SearchText, SearchRegex, (long)((SearchMinMb ?? 0) * 1024 * 1024), Group: SearchGroup?.Value);
+        try
+        {
+            var found = await Task.Run(() => DiskSearch.Find(root, query));
+            SearchResults = found.Select(f => new FolderEntry(System.IO.Path.GetFileName(f.Path), f.Path, f.Size, found.Count == 0 ? 1 : found[0].Size, null)).ToList();
+            SearchStatus = Loc.T("disk.search.found", ByteSize.Count(found.Count), ByteSize.Format(found.Sum(f => f.Size)));
+        }
+        catch (ArgumentException)
+        {
+            SearchStatus = Loc.T("disk.search.badregex");
+        }
+    }
+
+    // --- Kırık kısayollar ---
+
+    [ObservableProperty]
+    public partial IReadOnlyList<SelectablePath> BrokenLinks { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? BrokenStatus { get; private set; }
+
+    /// <summary>Masaüstü ve Başlat menüsü, ayrıca taranmış klasördeki kısayollar.</summary>
+    [RelayCommand]
+    private async Task FindBrokenLinksAsync()
+    {
+        var root = Root;
+        var found = await Task.Run(() =>
+        {
+            var folders = new[]
+            {
+                Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.CommonDesktopDirectory,
+                Environment.SpecialFolder.StartMenu, Environment.SpecialFolder.CommonStartMenu,
+            }.Select(Environment.GetFolderPath).Where(f => f.Length > 0);
+            var shortcuts = folders.SelectMany(BrokenShortcuts.ShortcutsIn);
+            if (root is not null)
+                shortcuts = shortcuts.Concat(DiskQueries.AllFiles(root).Select(f => f.Path).Where(p => p.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)));
+            return BrokenShortcuts.Find(shortcuts);
+        });
+        BrokenLinks = found.Select(b => new SelectablePath(b.Path, true)).ToList();
+        BrokenStatus = found.Count == 0 ? Loc.T("disk.broken.none") : Loc.T("disk.broken.found", ByteSize.Count(found.Count));
+    }
+
+    [RelayCommand]
+    private void RecycleBrokenLinks()
+    {
+        var selected = BrokenLinks.Where(p => p.IsChecked).Select(p => p.Path).ToList();
+        if (selected.Count == 0 || !_files.MoveToRecycleBin(selected))
+            return;
+        BrokenStatus = Loc.T("disk.empty.recycled", ByteSize.Count(selected.Count));
+        BrokenLinks = BrokenLinks.Where(p => !p.IsChecked).ToList();
+    }
+
+    // --- Hardlink ve sıkıştırma ---
+
+    /// <summary>İşaretli kopyalar silinmez; her grubun işaretsiz ilk dosyasına hardlink olur.</summary>
+    [RelayCommand]
+    private void LinkDuplicates()
+    {
+        var linked = 0;
+        var failed = 0;
+        foreach (var group in Duplicates)
+        {
+            if (group.Paths.FirstOrDefault(p => !p.IsChecked) is not { } keep)
+                continue;
+            foreach (var duplicate in group.Paths.Where(p => p.IsChecked))
+            {
+                if (_files.ReplaceWithHardLink(keep.Path, duplicate.Path))
+                    linked++;
+                else
+                    failed++;
+            }
+        }
+        DuplicateStatus = Loc.T("disk.dup.linked", ByteSize.Count(linked), ByteSize.Count(failed));
+        Duplicates.Clear();
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task CompressAsync(string? mode)
+    {
+        if (Current is not { } folder)
+            return;
+        IsBusy = true;
+        Status = Loc.T("disk.compress.running", folder.FullPath);
+        try
+        {
+            var ok = await _files.CompressFolderAsync(folder.FullPath, mode != "off", _ => { });
+            Status = Loc.T(ok ? (mode != "off" ? "disk.compress.done" : "disk.compress.undone") : "disk.compress.failed", folder.FullPath);
         }
         finally
         {
