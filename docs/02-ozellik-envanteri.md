@@ -164,7 +164,7 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 | Özellik | Kaynak | Durum |
 |---|---|---|
 | Sistem özeti (CPU, RAM, GPU, anakart, diskler, OS) | ODK, OPT | ✅ v0.3 |
-| Sıcaklık, fan, voltaj (canlı) | LHM | 📅 v0.4 (CPU sensörleri ayrı bir çekirdek sürücüsü (PawnIO) ister; disk sıcaklığı ✅ v0.3) |
+| Sıcaklık, fan, voltaj (canlı) | LHM | ✅ v0.6 (Donanım sayfasında: Windows termal bölgeler, CPU yük/saat/voltaj, NVIDIA GPU sensörleri ve açıksa LibreHardwareMonitor WMI köprüsü; disk sıcaklığı SMART'tan) |
 | Disk SMART sağlık puanı, SSD ömrü | CDI, LHM | ✅ v0.3 (Windows depolama sayaçları: sıcaklık, kalan ömür, saat, hatalar) |
 | Batarya raporu (kapasite kaybı) | (genel) | ✅ v0.3 (Windows pil raporu) |
 | Disk etkinliği izleme, dosya kilidini bulma ("kim kullanıyor") | OPT | ✅ v0.5 (Restart Manager ile "kim kullanıyor" + Donanım sayfasında canlı süreç bazlı disk okuma/yazma izleme) |

@@ -837,5 +837,16 @@
   "network.telemetry.enable": "Telemetriyi hosts ile engelle",
   "network.telemetry.disable": "Telemetri engellemesini geri al",
   "network.telemetry.enabled": "Telemetri engelleme hosts dosyasına eklendi ({0} alan adı).",
-  "network.telemetry.disabled": "MOP telemetri engelleme kayıtları hosts dosyasından kaldırıldı."
+  "network.telemetry.disabled": "MOP telemetri engelleme kayıtları hosts dosyasından kaldırıldı.",
+  "hardware.sensors.title": "Canlı sensörler (sıcaklık, fan, voltaj)",
+  "hardware.sensors.desc": "Windows termal bölgeleri, işlemci yükü/frekansı/voltajı, NVIDIA GPU sensörleri ve (açıksa) LibreHardwareMonitor WMI verilerini sürücü kurmadan canlı okur.",
+  "hardware.sensors.start": "Sensörleri izle",
+  "hardware.sensors.stop": "Durdur",
+  "hardware.sensors.none": "Bu donanımda okunabilen ek sensör bulunamadı.",
+  "hardware.sensors.kind.Temperature": "Sıcaklık",
+  "hardware.sensors.kind.Fan": "Fan",
+  "hardware.sensors.kind.Voltage": "Voltaj",
+  "hardware.sensors.kind.Power": "Güç",
+  "hardware.sensors.kind.Clock": "Saat hızı",
+  "hardware.sensors.kind.Load": "Yük"
 }

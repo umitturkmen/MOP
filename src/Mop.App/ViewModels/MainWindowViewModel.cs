@@ -25,7 +25,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new StartupViewModel(Services.Startup, new Mop.Platform.Windows.Startup.WindowsContextMenu(Services.Elevation), new Mop.Platform.Windows.Startup.WindowsUserShortcuts()),
             privacy,
             new NetworkViewModel(Services.Network, Services.Hosts),
-            new HardwareViewModel(Services.Hardware, Services.PathManager, Services.DiskActivity),
+            new HardwareViewModel(Services.Hardware, Services.PathManager, Services.DiskActivity, Services.LiveSensors),
         ];
         home.Modules = modules;
 

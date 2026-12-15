@@ -107,7 +107,7 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
 - **Gizlilik**: Win11Debloat'ın ~86 ayarı + MOP ayarları (Office/NVIDIA telemetrisi, Edge sadeleştirme, HAGS, MPO, UAC her zaman bildir,
   9 servis profili); önerilenleri seç; yedekli ve birebir geri alınabilir.
 - **Ağ**: DNS seçici (Cloudflare, Google, Quad9, AdGuard, OpenDNS) + Windows 11 DNS-over-HTTPS ve gecikme ölçümü, ping, hosts dosyası düzenleyici (yedekli).
-- **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu, canlı disk etkinliği izleme, kullanıcı/sistem PATH düzenleyici (eksik ve yineleyen işaretleme, yedekli).
+- **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu, canlı sensörler (sıcaklık/fan/voltaj), canlı disk etkinliği izleme, kullanıcı/sistem PATH düzenleyici (eksik ve yineleyen işaretleme, yedekli).
 - **Ayarlar**: dil (TR/EN), tema, profiller ve ön ayarlar (Minimal/Standart/Gelişmiş + JSON dışa/içe aktar), otomatik temizlik zamanlaması, hariç tutmalar, çerezleri korunan siteler, Winapp2, günlükler, destek paketi (zip).
 
 ## 6. Kalan işler (sırayla yapılması istenenler)
@@ -130,7 +130,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 
 **Kullanıcının kararını bekleyenler (sormadan yapma):**
 - ~~**hosts ile telemetri engelleme**~~ ✅ (Ağ sayfasında: Windows Update/Store'a dokunmayan 30 telemetri alan adı, yedekli ve tek tıkla geri alınabilir)
-- **Canlı CPU sıcaklığı/fan/voltaj**: ayrı bir çekirdek sürücüsü (PawnIO) gerektirir.
+- ~~**Canlı CPU sıcaklığı/fan/voltaj**~~ ✅ (Donanım sayfasında: sürücü kurmadan Windows termal bölgeler, CPU yük/saat/voltaj, NVIDIA GPU ve varsa LibreHardwareMonitor WMI köprüsü)
 
 **Ayrıca:**
 - Son eklenen Disk sekmesindeki "Güvenli sil" ve "Başka diske taşı" düğmeleri ve Onarım'daki "Belirtiye göre onar" grubu

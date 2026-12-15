@@ -38,6 +38,8 @@ internal static class Services
 
     public static IDiskActivityMonitor DiskActivity { get; } = new WindowsDiskActivityMonitor();
 
+    public static ILiveSensorReader LiveSensors { get; } = new WindowsLiveSensors();
+
     public static Mop.Core.Diagnostics.ICrashHistory Crashes { get; } = new Mop.Platform.Windows.Diagnostics.WindowsCrashHistory();
 
     public static Mop.Core.Network.INetworkTools Network { get; } = new Mop.Platform.Windows.Network.WindowsNetworkTools(Elevation);

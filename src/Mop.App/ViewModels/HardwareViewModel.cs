@@ -15,6 +15,8 @@ public sealed record PathRow(string Value, bool Exists, bool IsDuplicate);
 
 public sealed record DiskActivityRow(string Name, string PidText, string ReadRate, string WriteRate);
 
+public sealed record SensorRow(string KindText, string Name, string ValueText);
+
 public sealed record InfoRow(string Label, string Value);
 
 public sealed record DiskRow(string Name, string Details, string Health, bool IsHealthy);
@@ -28,15 +30,18 @@ public sealed partial class HardwareViewModel : PageViewModel
     private readonly IHardwareInfo _hardware;
     private readonly IPathManager _pathManager;
     private readonly IDiskActivityMonitor _diskActivity;
+    private readonly ILiveSensorReader _sensors;
     private CancellationTokenSource? _ioCts;
+    private CancellationTokenSource? _sensorCts;
     private HardwareSummary? _summary;
     private IReadOnlyList<DiskHealth>? _health;
 
-    public HardwareViewModel(IHardwareInfo hardware, IPathManager pathManager, IDiskActivityMonitor diskActivity) : base("hardware", "\uE7F8")
+    public HardwareViewModel(IHardwareInfo hardware, IPathManager pathManager, IDiskActivityMonitor diskActivity, ILiveSensorReader sensors) : base("hardware", "\uE7F8")
     {
         _hardware = hardware;
         _pathManager = pathManager;
         _diskActivity = diskActivity;
+        _sensors = sensors;
         SelectedPathScope = PathScopes[0];
         ReloadPath();
         _ = LoadAsync();
@@ -373,6 +378,62 @@ public sealed partial class HardwareViewModel : PageViewModel
         finally
         {
             IsMonitoringIo = false;
+        }
+    }
+
+    // --- Canlı sensörler (sıcaklık, fan, voltaj) ---
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SensorToggleText))]
+    public partial bool IsMonitoringSensors { get; private set; }
+
+    public string SensorToggleText => IsMonitoringSensors ? Loc.T("hardware.sensors.stop") : Loc.T("hardware.sensors.start");
+
+    [ObservableProperty]
+    public partial IReadOnlyList<SensorRow> LiveSensors { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? SensorStatus { get; private set; }
+
+    [RelayCommand]
+    private void ToggleSensors()
+    {
+        if (IsMonitoringSensors)
+        {
+            _sensorCts?.Cancel();
+            _sensorCts?.Dispose();
+            _sensorCts = null;
+            IsMonitoringSensors = false;
+            return;
+        }
+
+        _sensorCts = new CancellationTokenSource();
+        IsMonitoringSensors = true;
+        SensorStatus = null;
+        _ = MonitorSensorsAsync(_sensorCts.Token);
+    }
+
+    private async Task MonitorSensorsAsync(CancellationToken ct)
+    {
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                var readings = await _sensors.ReadAsync(ct);
+                LiveSensors = readings.Select(r => new SensorRow(
+                    Loc.T($"hardware.sensors.kind.{r.Kind}"),
+                    r.Name,
+                    r.Formatted)).ToList();
+                SensorStatus = LiveSensors.Count == 0 ? Loc.T("hardware.sensors.none") : null;
+                await Task.Delay(2000, ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            IsMonitoringSensors = false;
         }
     }
 }

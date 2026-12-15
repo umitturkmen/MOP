@@ -837,5 +837,16 @@
   "network.telemetry.enable": "Block telemetry via hosts",
   "network.telemetry.disable": "Remove telemetry block",
   "network.telemetry.enabled": "Telemetry block added to hosts ({0} domains).",
-  "network.telemetry.disabled": "MOP telemetry block entries removed from hosts."
+  "network.telemetry.disabled": "MOP telemetry block entries removed from hosts.",
+  "hardware.sensors.title": "Live sensors (temperature, fan, voltage)",
+  "hardware.sensors.desc": "Reads Windows thermal zones, CPU load/clock/voltage, NVIDIA GPU sensors and (if running) LibreHardwareMonitor WMI sensors without installing any kernel driver.",
+  "hardware.sensors.start": "Monitor sensors",
+  "hardware.sensors.stop": "Stop",
+  "hardware.sensors.none": "No readable sensors reported by this hardware.",
+  "hardware.sensors.kind.Temperature": "Temperature",
+  "hardware.sensors.kind.Fan": "Fan",
+  "hardware.sensors.kind.Voltage": "Voltage",
+  "hardware.sensors.kind.Power": "Power",
+  "hardware.sensors.kind.Clock": "Clock",
+  "hardware.sensors.kind.Load": "Load"
 }

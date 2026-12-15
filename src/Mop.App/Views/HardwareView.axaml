@@ -86,6 +86,31 @@
 
         <StackPanel Spacing="8" Margin="0,24,0,0">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock Classes="section" Text="{l:T hardware.sensors.title}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{Binding SensorToggleText}" Command="{Binding ToggleSensorsCommand}" />
+          </Grid>
+          <TextBlock Classes="muted small" Text="{l:T hardware.sensors.desc}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding SensorStatus}"
+                     IsVisible="{Binding SensorStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes="rule" />
+          <ItemsControl ItemsSource="{Binding LiveSensors}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SensorRow">
+                <StackPanel>
+                  <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="10" Margin="0,5">
+                    <TextBlock Classes="small" Text="{Binding KindText}" Foreground="{DynamicResource MopAccent}" FontWeight="Medium" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding ValueText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,24,0,0">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
             <TextBlock Classes="section" Text="{l:T hardware.io.title}" VerticalAlignment="Center" />
             <Button Grid.Column="1" Content="{Binding IoToggleText}" Command="{Binding ToggleDiskActivityCommand}" />
           </Grid>
