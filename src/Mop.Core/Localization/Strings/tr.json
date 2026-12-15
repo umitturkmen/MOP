@@ -855,6 +855,7 @@
   "disk.lens.summary": "{0}   •   {1} öğe",
   "disk.lens.selected": "{0} öğe seçildi   •   {1}",
   "disk.lens.remove": "Seçilenleri kaldır",
+  "disk.lens.startover": "← Sürücülere dön",
   "install.winget.search": "winget'te ara",
   "install.winget.searching": "winget deposunda aranıyor…",
   "install.winget.found": "winget'te {0} sonuç bulundu.",

@@ -28,7 +28,7 @@
       <TextBlock Classes="title" Text="{Binding Title}" />
       <TextBlock Classes="lead" Text="{l:T disk.lead}" MaxWidth="600" HorizontalAlignment="Left" />
 
-      <ItemsControl ItemsSource="{Binding Drives}" IsEnabled="{Binding IsIdle}">
+      <ItemsControl ItemsSource="{Binding Drives}" IsEnabled="{Binding IsIdle}" IsVisible="{Binding !HasResult}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <WrapPanel Orientation="Horizontal" />
@@ -50,7 +50,8 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <StackPanel Orientation="Horizontal" Spacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Content="{l:T disk.lens.startover}" Command="{Binding ResetScanCommand}" IsVisible="{Binding HasResult}" IsEnabled="{Binding IsIdle}" />
         <Button Content="{l:T disk.choosefolder}" Click="OnChooseFolder" IsEnabled="{Binding IsIdle}" />
         <Button Content="{Binding MftButtonText}" Command="{Binding ScanMftCommand}" CommandParameter="{Binding DefaultNtfsDrive}"
                 ToolTip.Tip="{l:T disk.mft.tip}" IsEnabled="{Binding IsIdle}" />

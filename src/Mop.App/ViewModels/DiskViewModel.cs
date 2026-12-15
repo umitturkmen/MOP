@@ -571,6 +571,15 @@ public sealed partial class DiskViewModel : PageViewModel
     private void SetTreemapView() => IsBubbleView = false;
 
     [RelayCommand]
+    private void ResetScan()
+    {
+        Root = null;
+        Current = null;
+        Entries = [];
+        Status = null;
+    }
+
+    [RelayCommand]
     private void OpenBreadcrumb(BreadcrumbNode crumb) => Open(crumb.Node);
 
     [RelayCommand]

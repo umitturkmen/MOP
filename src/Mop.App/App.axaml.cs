@@ -23,6 +23,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             string? startPage = null;
+            string? scanPath = null;
             var args = desktop.Args;
             if (args is not null)
             {
@@ -30,9 +31,17 @@ public partial class App : Application
                 {
                     if (args[i] == "--page")
                         startPage = args[i + 1];
+                    else if (args[i] == "--scan")
+                        scanPath = args[i + 1];
                 }
             }
-            desktop.MainWindow = CreateMainWindow(startPage);
+            var win = CreateMainWindow(startPage);
+            desktop.MainWindow = win;
+            if (!string.IsNullOrWhiteSpace(scanPath) && win.DataContext is MainWindowViewModel main
+                && main.Pages.OfType<DiskViewModel>().FirstOrDefault() is { } diskVm)
+            {
+                diskVm.ScanCommand.Execute(scanPath);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
