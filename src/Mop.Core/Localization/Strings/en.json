@@ -864,5 +864,18 @@
   "install.bundle.type": "MOP app bundle",
   "install.bundle.exported": "Exported {0} packages to JSON.",
   "install.bundle.imported": "Selected {0} packages to install.",
-  "install.bundle.invalid": "Not a valid MOP app bundle."
+  "install.bundle.invalid": "Not a valid MOP app bundle.",
+  "cleaner.mop_downloads": "Downloads and installers",
+  "cleaner.mop_downloads.old_installers": "Old installer files (14+ days)",
+  "cleaner.mop_downloads.old_installers.desc": "Setup packages (.exe, .msi, .msix, .appx) left in Downloads after installation",
+  "cleaner.mop_downloads.disk_images": "Disk images (.iso, .img)",
+  "cleaner.mop_downloads.disk_images.desc": "Large disk images older than 7 days in Downloads",
+  "cleaner.mop_downloads.old_archives": "Old archives (30+ days)",
+  "cleaner.mop_downloads.old_archives.desc": "Compressed archives (.zip, .rar, .7z, .tar, .gz) older than 30 days in Downloads",
+  "cleaner.mop_downloads.partial_downloads": "Unfinished browser downloads",
+  "cleaner.mop_downloads.partial_downloads.desc": "Broken download fragments (.crdownload, .part, .opdownload) older than 3 days",
+  "cleaner.mop_downloads.driver_extracts": "Extracted GPU/chipset driver packages",
+  "cleaner.mop_downloads.driver_extracts.desc": "Temporary installation folders unpacked by NVIDIA and AMD installers",
+  "cleaner.mop_downloads.app_updater_temp": "App updater temp packages",
+  "cleaner.mop_downloads.app_updater_temp.desc": "Squirrel and Electron installer leftovers in LocalAppData"
 }

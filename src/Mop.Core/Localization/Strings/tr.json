@@ -864,5 +864,18 @@
   "install.bundle.type": "MOP uygulama paketi",
   "install.bundle.exported": "{0} paket JSON olarak kaydedildi.",
   "install.bundle.imported": "{0} paket kurulum için seçildi.",
-  "install.bundle.invalid": "Geçerli bir MOP paket listesi değil."
+  "install.bundle.invalid": "Geçerli bir MOP paket listesi değil.",
+  "cleaner.mop_downloads": "İndirilenler ve kurulum dosyaları",
+  "cleaner.mop_downloads.old_installers": "Eski kurulum dosyaları (14+ gün)",
+  "cleaner.mop_downloads.old_installers.desc": "İndirilenler'de kurulumdan sonra unutulan .exe, .msi, .msix ve .appx dosyaları",
+  "cleaner.mop_downloads.disk_images": "Disk kalıpları (.iso, .img)",
+  "cleaner.mop_downloads.disk_images.desc": "İndirilenler'de 7 günden eski büyük işletim sistemi veya yazılım kalıpları",
+  "cleaner.mop_downloads.old_archives": "Eski arşivler (30+ gün)",
+  "cleaner.mop_downloads.old_archives.desc": "İndirilenler'de bir aydan eski .zip, .rar, .7z, .tar ve .gz dosyaları",
+  "cleaner.mop_downloads.partial_downloads": "Yarım kalmış indirmeler",
+  "cleaner.mop_downloads.partial_downloads.desc": "İndirilenler'de 3 günden eski .crdownload, .part ve .opdownload artıkları",
+  "cleaner.mop_downloads.driver_extracts": "Çıkarılmış sürücü kurulum paketleri",
+  "cleaner.mop_downloads.driver_extracts.desc": "NVIDIA ve AMD sürücü kurulumlarının C:\\ altına çıkardığı geçici paket klasörleri",
+  "cleaner.mop_downloads.app_updater_temp": "Uygulama güncelleyici kurulum artıkları",
+  "cleaner.mop_downloads.app_updater_temp.desc": "Squirrel ve Electron uygulamalarının LocalAppData içindeki geçici kurulum dosyaları"
 }

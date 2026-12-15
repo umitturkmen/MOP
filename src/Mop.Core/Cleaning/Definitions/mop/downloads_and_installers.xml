@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MOP — İndirilenler, kurulum dosyaları ve sürücü paket artıkları (GPL-3.0-or-later).
+  Tüm seçenekler risk="caution" olarak işaretlidir; kullanıcı kendisi seçmeden silinmez.
+-->
+<cleaner id="mop_downloads" os="windows" category="system">
+  <label>Downloads and installers</label>
+  <description>Old setup files, disk images, unfinished downloads and extracted driver packages</description>
+
+  <option id="old_installers" risk="caution">
+    <label>Old installer files (14+ days)</label>
+    <description>Setup packages (.exe, .msi, .msix, .appx) left in Downloads after installation</description>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.exe" olderthan="14"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.msi" olderthan="14"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.msix" olderthan="14"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.msixbundle" olderthan="14"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.appx" olderthan="14"/>
+  </option>
+
+  <option id="disk_images" risk="caution">
+    <label>Disk images in Downloads (.iso, .img)</label>
+    <description>Large operating system or software images left in Downloads</description>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.iso" olderthan="7"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.img" olderthan="7"/>
+  </option>
+
+  <option id="old_archives" risk="caution">
+    <label>Old archives in Downloads (30+ days)</label>
+    <description>Compressed archives (.zip, .rar, .7z, .tar, .gz) older than a month in Downloads</description>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.zip" olderthan="30"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.rar" olderthan="30"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.7z" olderthan="30"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.tar" olderthan="30"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.gz" olderthan="30"/>
+  </option>
+
+  <option id="partial_downloads" risk="caution">
+    <label>Unfinished browser downloads</label>
+    <description>Broken or canceled download fragments (.crdownload, .part, .opdownload) older than 3 days</description>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.crdownload" olderthan="3"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.part" olderthan="3"/>
+    <action command="delete" search="glob" path="%UserProfile%\Downloads\*.opdownload" olderthan="3"/>
+  </option>
+
+  <option id="driver_extracts" risk="caution">
+    <label>Extracted GPU/chipset driver packages</label>
+    <description>Temporary installation folders unpacked by NVIDIA and AMD installers (safe after driver is installed)</description>
+    <action command="delete" search="walk.all" path="%SystemDrive%\NVIDIA\DisplayDriver"/>
+    <action command="delete" search="walk.all" path="%SystemDrive%\AMD"/>
+  </option>
+
+  <option id="app_updater_temp" risk="caution">
+    <label>App updater temp packages</label>
+    <description>Squirrel and Electron installer leftovers in LocalAppData</description>
+    <action command="delete" search="walk.all" path="%LocalAppData%\SquirrelTemp"/>
+  </option>
+</cleaner>
