@@ -54,6 +54,10 @@ public sealed class WindowsHardwareInfo(IElevation? elevation) : IHardwareInfo
             (dto.Batteries ?? []).Select(b => new BatteryInfo(b.Name ?? "?", b.EstimatedChargeRemaining)).ToList());
     }
 
+    public async Task<CompatibilityInput> GetCompatibilityInputAsync(HardwareSummary summary, CancellationToken cancellationToken = default) =>
+        new(summary.Cpu, summary.Cores, summary.MaxClockMhz, Environment.Is64BitOperatingSystem, Win11Probe.Sse42(), summary.RamBytes,
+            Win11Probe.SystemDiskBytes(), Win11Probe.Uefi(), Win11Probe.SecureBoot(), await Win11Probe.TpmVersionAsync(cancellationToken));
+
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
 
     public async Task<IReadOnlyList<DiskHealth>?> GetDiskHealthAsync(CancellationToken cancellationToken = default)

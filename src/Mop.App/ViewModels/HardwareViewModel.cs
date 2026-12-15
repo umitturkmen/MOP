@@ -15,6 +15,8 @@ public sealed record DiskRow(string Name, string Details, string Health, bool Is
 
 public sealed record DiskHealthRow(string Name, IReadOnlyList<InfoRow> Rows);
 
+public sealed record CompatibilityRow(string Label, string Value, bool IsPass);
+
 public sealed partial class HardwareViewModel : PageViewModel
 {
     private readonly IHardwareInfo _hardware;
@@ -38,6 +40,12 @@ public sealed partial class HardwareViewModel : PageViewModel
 
     [ObservableProperty]
     public partial bool HasBattery { get; private set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<CompatibilityRow> Compatibility { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? CompatibilityVerdict { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
@@ -83,6 +91,7 @@ public sealed partial class HardwareViewModel : PageViewModel
                 string.Join("   ", new[] { d.MediaType is "SSD" or "HDD" ? d.MediaType : null, d.BusType, ByteSize.Format(d.SizeBytes) }.Where(x => !string.IsNullOrEmpty(x))),
                 Loc.TryT($"hardware.health.{d.Health}") ?? d.Health ?? "?",
                 d.Health == "Healthy")).ToList();
+            await LoadCompatibilityAsync(s);
             Status = null;
         }
         catch (Exception ex)
@@ -94,6 +103,18 @@ public sealed partial class HardwareViewModel : PageViewModel
         {
             IsBusy = false;
         }
+    }
+
+    private async Task LoadCompatibilityAsync(HardwareSummary summary)
+    {
+        var checks = Win11Compatibility.Evaluate(await _hardware.GetCompatibilityInputAsync(summary));
+        Compatibility = checks.Select(c => new CompatibilityRow(
+            Loc.T($"hardware.win11.{c.Id}"),
+            Loc.T($"hardware.win11.{c.Result.ToString().ToLowerInvariant()}") + (c.Value is { Length: > 0 } v && c.Id != "cpu" ? $" ({v})" : ""),
+            c.Result == CheckResult.Pass)).ToList();
+        CompatibilityVerdict = checks.Any(c => c.Result == CheckResult.Fail) ? Loc.T("hardware.win11.verdict.fail")
+            : checks.Any(c => c.Result == CheckResult.Unknown) ? Loc.T("hardware.win11.verdict.unknown")
+            : Loc.T("hardware.win11.verdict.pass");
     }
 
     private static string Uptime(TimeSpan span) =>

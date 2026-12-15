@@ -36,6 +36,23 @@
           <ItemsControl ItemsSource="{Binding SystemRows}" />
         </StackPanel>
 
+        <StackPanel Spacing="6" Margin="0,18,0,0" IsVisible="{Binding CompatibilityVerdict, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Classes="section" Text="{l:T hardware.win11}" />
+          <TextBlock Classes="muted" Text="{Binding CompatibilityVerdict}" TextWrapping="Wrap" />
+          <Border Classes="rule" Margin="0,4,0,4" />
+          <ItemsControl ItemsSource="{Binding Compatibility}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CompatibilityRow">
+                <Grid ColumnDefinitions="200,*" Margin="0,5">
+                  <TextBlock Classes="muted" Text="{Binding Label}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontWeight="Medium"
+                             Foreground="{DynamicResource MopAccent}" Classes.muted="{Binding !IsPass}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
         <StackPanel Spacing="6" Margin="0,18,0,0">
           <TextBlock Classes="section" Text="{l:T hardware.disks}" />
           <Border Classes="rule" Margin="0,4,0,4" />

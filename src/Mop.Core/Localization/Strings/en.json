@@ -552,5 +552,20 @@
   "disk.locks.none": "No program is using {0} right now.",
   "disk.locks.found": "{0} is open in these programs. If you have unsaved work, closing the program yourself is safer.",
   "disk.locks.end": "Close program",
-  "disk.locks.end_failed": "{0} could not be closed; it may be running as administrator."
+  "disk.locks.end_failed": "{0} could not be closed; it may be running as administrator.",
+  "hardware.win11": "Windows 11 compatibility",
+  "hardware.win11.verdict.pass": "This computer meets the hardware requirements of Windows 11 and its current versions.",
+  "hardware.win11.verdict.fail": "This computer misses at least one Windows 11 requirement; Windows Update may not offer the upgrade.",
+  "hardware.win11.verdict.unknown": "Nothing blocks it, but some requirements could not be verified.",
+  "hardware.win11.pass": "Meets",
+  "hardware.win11.fail": "Does not meet",
+  "hardware.win11.unknown": "Could not verify",
+  "hardware.win11.tpm": "TPM 2.0",
+  "hardware.win11.uefi": "UEFI boot",
+  "hardware.win11.secure_boot": "Secure Boot",
+  "hardware.win11.cpu": "Processor generation",
+  "hardware.win11.cpu_cores": "2 cores, 1 GHz, 64-bit",
+  "hardware.win11.sse42": "SSE4.2 (24H2 and later)",
+  "hardware.win11.ram": "4 GB memory",
+  "hardware.win11.disk": "64 GB system disk"
 }

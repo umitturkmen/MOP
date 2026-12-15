@@ -38,6 +38,9 @@ public interface IHardwareInfo
     /// <summary>Yönetici yetkisi ister (tek Windows onayı). Okunamadıysa null.</summary>
     Task<IReadOnlyList<DiskHealth>?> GetDiskHealthAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Windows 11 gereksinimleri için TPM, önyükleme ve işlemci bilgileri; yönetici yetkisi istemez.</summary>
+    Task<CompatibilityInput> GetCompatibilityInputAsync(HardwareSummary summary, CancellationToken cancellationToken = default);
+
     /// <summary>Windows'un pil raporunu oluşturur ve yolunu döndürür; pil yoksa null.</summary>
     Task<string?> CreateBatteryReportAsync(CancellationToken cancellationToken = default);
 }

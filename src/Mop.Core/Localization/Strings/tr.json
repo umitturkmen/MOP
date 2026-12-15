@@ -552,5 +552,20 @@
   "disk.locks.none": "{0} şu anda hiçbir program tarafından kullanılmıyor.",
   "disk.locks.found": "{0} şu programlarda açık. Kaydedilmemiş işin varsa programı kendin kapatman daha güvenli.",
   "disk.locks.end": "Programı kapat",
-  "disk.locks.end_failed": "{0} kapatılamadı; yönetici olarak çalışıyor olabilir."
+  "disk.locks.end_failed": "{0} kapatılamadı; yönetici olarak çalışıyor olabilir.",
+  "hardware.win11": "Windows 11 uyumluluğu",
+  "hardware.win11.verdict.pass": "Bu bilgisayar Windows 11'in ve güncel sürümlerinin donanım gereksinimlerini karşılıyor.",
+  "hardware.win11.verdict.fail": "Bu bilgisayar Windows 11'in en az bir gereksinimini karşılamıyor; Windows Update yükseltmeyi önermeyebilir.",
+  "hardware.win11.verdict.unknown": "Engel görünmüyor, ancak bazı gereksinimler doğrulanamadı.",
+  "hardware.win11.pass": "Uygun",
+  "hardware.win11.fail": "Uygun değil",
+  "hardware.win11.unknown": "Doğrulanamadı",
+  "hardware.win11.tpm": "TPM 2.0",
+  "hardware.win11.uefi": "UEFI önyükleme",
+  "hardware.win11.secure_boot": "Güvenli Önyükleme",
+  "hardware.win11.cpu": "İşlemci nesli",
+  "hardware.win11.cpu_cores": "2 çekirdek, 1 GHz, 64 bit",
+  "hardware.win11.sse42": "SSE4.2 (24H2 ve sonrası)",
+  "hardware.win11.ram": "4 GB bellek",
+  "hardware.win11.disk": "64 GB sistem diski"
 }
