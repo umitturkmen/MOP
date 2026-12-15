@@ -71,7 +71,7 @@ dotnet test --solution Mop.slnx
 
 ## 5. Yapılanlar (baştan sona)
 
-Sürüm: **0.6.0** (`Directory.Build.props`). 266 test (265 başarılı, 1 açık filtreli atlandı). Envanterdeki **tüm Windows özellikleri (%100)** tamamlandı.
+Sürüm: **1.0.0 (Stable)** (`Directory.Build.props`). 284 test başarılı. Envanterdeki **tüm Windows özellikleri (%100)** tamamlandı.
 
 **Başlangıç ve kararlar**
 - 19 açık kaynak proje araştırıldı, `research/` altına indirildi; özellik envanteri ve lisans analizi çıkarıldı.

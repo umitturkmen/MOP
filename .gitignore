@@ -13,6 +13,7 @@ obj/
 .vs/
 TestResults/
 publish/
+dist/
 
 # Rust
 target/

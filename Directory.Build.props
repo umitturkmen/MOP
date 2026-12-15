@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.6.0</Version>
+    <Version>1.0.0</Version>
     <Product>MOP — Master of PC</Product>
     <Company>MOP</Company>
     <Copyright>GPL-3.0-or-later</Copyright>
