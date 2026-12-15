@@ -24,6 +24,7 @@ public static class ElevatedHost
                 Startup.WindowsStartupManager.ElevatedCommandName when args.Count == 2 => new Startup.WindowsStartupManager(elevation: null).ApplyElevated(args[1]),
                 Mop.Core.Tweaks.TweakService.ElevatedCommandName when args.Count == 2 => Tweaks(args[1]),
                 Hardware.WindowsHardwareInfo.SmartCommand when args.Count == 2 => Hardware.WindowsHardwareInfo.WriteHealthElevated(args[1]),
+                Network.WindowsNetworkTools.ElevatedCommandName when args.Count == 2 => Network.WindowsNetworkTools.ApplyElevated(args[1]),
                 _ => ElevatedCommand.UnknownCommand,
             };
         }

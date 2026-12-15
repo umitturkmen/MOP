@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.NetworkView"
+             x:DataType="vm:NetworkViewModel">
+  <ScrollViewer>
+    <Grid Classes="page">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="760" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="14">
+        <TextBlock Classes="title" Text="{Binding Title}" />
+        <TextBlock Classes="lead" Text="{l:T network.lead}" MaxWidth="600" HorizontalAlignment="Left" />
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        <TextBlock Text="{Binding Status}" FontWeight="Medium" TextWrapping="Wrap"
+                   IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+        <StackPanel Spacing="6" Margin="0,14,0,0">
+          <TextBlock Classes="section" Text="{l:T network.current}" />
+          <Border Classes="rule" Margin="0,4" />
+          <ItemsControl ItemsSource="{Binding Current}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InfoRow">
+                <Grid ColumnDefinitions="200,*" Margin="0,5">
+                  <TextBlock Classes="muted" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,18,0,0">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <TextBlock Classes="section" Text="{l:T network.dns}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{l:T network.measure}" Command="{Binding MeasureCommand}" />
+            <Button Grid.Column="2" Content="{l:T network.useautomatic}" Command="{Binding UseAutomaticCommand}" />
+          </Grid>
+          <Border Classes="rule" />
+          <ItemsControl ItemsSource="{Binding Providers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DnsChoice">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" Margin="0,10">
+                    <StackPanel Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Classes="small" Text="{l:T network.inuse}" IsVisible="{Binding IsCurrent}" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                        <TextBlock Classes="small" Text="{l:T network.fastest}" IsVisible="{Binding IsFastest}" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Classes="muted small" Text="{Binding Servers}" />
+                      <TextBlock Classes="muted small" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Latency}" FontWeight="Medium" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Content="{l:T network.use}" VerticalAlignment="Center" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:NetworkViewModel)DataContext).UseCommand}" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,18,0,0">
+          <TextBlock Classes="section" Text="{l:T network.ping}" />
+          <Border Classes="rule" />
+          <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,6,0,0">
+            <TextBox Text="{Binding PingHost}" Width="300" PlaceholderText="google.com" />
+            <Button Content="{l:T network.ping.run}" Command="{Binding PingCommand}" />
+            <TextBlock Text="{Binding PingResult}" VerticalAlignment="Center" FontWeight="Medium" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

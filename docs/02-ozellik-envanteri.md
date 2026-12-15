@@ -154,8 +154,8 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 | Güç ayarları (hızlı başlatma, hazırda bekletme, USB askıya alma, güç planları) | ODK, CTT, W11D | ✅ v0.2 (hızlı başlatma, modern bekleme ağı; güç planları 📅 v0.3) |
 | Office, NVIDIA, Edge, Brave telemetri/şişkinlik | OPT, TRON, CTT, W11D | 📅 v0.2 |
 | Üretici uygulamalarının otomatik kurulumunu engelleme (Razer, Logitech, Armoury…) | W11D, CTT | ✅ v0.2 |
-| hosts ile telemetri engelleme (geri alınabilir) | WindowsSpyBlocker fikri, OPT | 📅 v0.3 |
-| DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | 📅 v0.3 |
+| hosts ile telemetri engelleme (geri alınabilir) | WindowsSpyBlocker fikri, OPT | 📅 v0.5 (liste dışarıdan indirilmeli ve Microsoft hizmetlerini bozabilir; kullanıcı onayı bekliyor) |
+| DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | ✅ v0.4 (gecikme ölçümüyle; DNS-over-HTTPS 📅 v0.5) |
 | UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | ✅ v0.2 (BitLocker otomatik şifreleme, kilit ekranı; UAC 📅 v0.3) |
 | Kullanıcı klasörlerinin yerini değiştirme, varsayılan uygulama atama | SOP | 📅 v0.4 |
 | autounattend.xml oluşturucu | WH (fikir) | 📅 v0.5 |
@@ -168,7 +168,7 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 | Disk SMART sağlık puanı, SSD ömrü | CDI, LHM | ✅ v0.3 (Windows depolama sayaçları: sıcaklık, kalan ömür, saat, hatalar) |
 | Batarya raporu (kapasite kaybı) | (genel) | ✅ v0.3 (Windows pil raporu) |
 | Disk etkinliği izleme, dosya kilidini bulma ("kim kullanıyor") | OPT | 📅 v0.4 |
-| Ping/gecikme ölçümü | OPT | 📅 v0.4 |
+| Ping/gecikme ölçümü | OPT | ✅ v0.4 |
 | hosts dosyası düzenleyici, sistem PATH düzenleyici | OPT | 📅 v0.4 |
 | Windows 11 uyumluluk kontrolü | WhyNotWin11 fikri | 📅 v0.4 |
 
