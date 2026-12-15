@@ -81,6 +81,8 @@
         <StackPanel Spacing="6" HorizontalAlignment="Center">
           <TextBlock Classes="title" Text="{l:T scan.running.title}" HorizontalAlignment="Center" TextAlignment="Center" />
           <TextBlock Classes="muted" Text="{l:T scan.running.sub}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ScanStatus}" Foreground="{DynamicResource MopAccent}" FontWeight="Medium" FontSize="13"
+                     HorizontalAlignment="Center" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="460" />
         </StackPanel>
 
         <Border Classes="group" Padding="20,16">

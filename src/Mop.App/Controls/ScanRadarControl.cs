@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -7,7 +8,8 @@ using Avalonia.Threading;
 namespace Mop.App.Controls;
 
 /// <summary>
-/// Ana sayfadaki kapsamlı sistem taraması sırasında dönen çok katmanlı dairesel yükleme / radar animasyonu.
+/// Ana sayfadaki kapsamlı sistem taraması sırasında 60fps zaman-bazlı, kesintisiz sonsuz dönen
+/// çok katmanlı dairesel radar ve süzülen ilerleme animasyonu.
 /// </summary>
 public sealed class ScanRadarControl : Control
 {
@@ -18,18 +20,28 @@ public sealed class ScanRadarControl : Control
         AvaloniaProperty.Register<ScanRadarControl, double>(nameof(Progress));
 
     private readonly DispatcherTimer _timer;
-    private double _angle;
-    private double _pulse;
+    private readonly Stopwatch _clock = new();
+    private double _displayProgress;
+    private double _lastSeconds;
 
     static ScanRadarControl() => AffectsRender<ScanRadarControl>(IsActiveProperty, ProgressProperty);
 
     public ScanRadarControl()
     {
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += (_, _) =>
         {
-            _angle = (_angle + 4.5) % 360;
-            _pulse = (_pulse + 0.08) % (Math.PI * 2);
+            var now = _clock.Elapsed.TotalSeconds;
+            var dt = Math.Clamp(now - _lastSeconds, 0.001, 0.1);
+            _lastSeconds = now;
+
+            var target = Math.Clamp(Progress, 0, 1);
+            // Gerçek hedefe yumuşak süzülme (exponential ease); hedefin altına düşmez.
+            if (target < _displayProgress && target <= 0.01)
+                _displayProgress = target;
+            else
+                _displayProgress += (target - _displayProgress) * Math.Min(1.0, dt * 6.5);
+
             InvalidateVisual();
         };
     }
@@ -52,9 +64,17 @@ public sealed class ScanRadarControl : Control
         if (change.Property == IsActiveProperty)
         {
             if (IsActive)
+            {
+                _displayProgress = Math.Clamp(Progress, 0, 1);
+                _clock.Restart();
+                _lastSeconds = 0;
                 _timer.Start();
+            }
             else
+            {
                 _timer.Stop();
+                _clock.Stop();
+            }
         }
     }
 
@@ -62,9 +82,10 @@ public sealed class ScanRadarControl : Control
     {
         base.OnDetachedFromVisualTree(e);
         _timer.Stop();
+        _clock.Stop();
     }
 
-    private static readonly Typeface BoldFace = new("fonts:Mop#Schibsted Grotesk", FontStyle.Normal, FontWeight.Bold);
+    private static readonly Typeface BoldFace = new("fonts:Mop#Schibsted Grotesk", FontStyle.Normal, FontWeight.ExtraBold);
 
     public override void Render(DrawingContext context)
     {
@@ -72,56 +93,78 @@ public sealed class ScanRadarControl : Control
         if (size < 20)
             return;
 
+        var t = _clock.Elapsed.TotalSeconds;
         var cx = Bounds.Width / 2.0;
         var cy = Bounds.Height / 2.0;
         var center = new Point(cx, cy);
         var outerR = size * 0.44;
-        var midR = size * 0.34;
-        var innerR = size * 0.24;
+        var midR = size * 0.35;
+        var innerR = size * 0.255;
 
-        var accent = Color.Parse("#3DBDB2");
-        var accentSoft = Color.Parse("#333DBDB2");
-        var track = Color.Parse("#2B373D");
-
-        // Nabız atan yumuşak arka plan halkası
-        var pulseScale = 1.0 + Math.Sin(_pulse) * 0.05;
+        // 1. Nabız atan yumuşak dış parıltı (kesintisiz sinüs)
+        var pulse = 1.0 + Math.Sin(t * 2.4) * 0.045;
         var glowBrush = new RadialGradientBrush
         {
             Center = new RelativePoint(0.5, 0.5, RelativeUnit.Relative),
             GradientOrigin = new RelativePoint(0.5, 0.5, RelativeUnit.Relative),
-            RadiusX = new RelativeScalar(0.5, RelativeUnit.Relative),
-            RadiusY = new RelativeScalar(0.5, RelativeUnit.Relative),
+            RadiusX = new RelativeScalar(0.52, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(0.52, RelativeUnit.Relative),
             GradientStops =
             [
-                new GradientStop(Color.Parse("#443DBDB2"), 0),
+                new GradientStop(Color.Parse("#363DBDB2"), 0),
+                new GradientStop(Color.Parse("#143DBDB2"), 0.55),
                 new GradientStop(Color.Parse("#003DBDB2"), 1),
             ],
         };
-        context.DrawEllipse(glowBrush, null, center, outerR * 1.12 * pulseScale, outerR * 1.12 * pulseScale);
+        context.DrawEllipse(glowBrush, null, center, outerR * 1.16 * pulse, outerR * 1.16 * pulse);
 
-        // Sabit iz halkaları
-        context.DrawEllipse(null, new Pen(new SolidColorBrush(track), 4), center, outerR, outerR);
-        context.DrawEllipse(null, new Pen(new SolidColorBrush(accentSoft), 1.5), center, midR, midR);
+        // 2. Radar tarama konisi (kuyruk izi bırakarak kesintisiz döner)
+        var sweepAngle = t * 135.0; // sınırsız sürekli açı — asla zıplamaz
+        const int trailSteps = 10;
+        for (var i = 0; i < trailSteps; i++)
+        {
+            var frac = (double)(i + 1) / trailSteps;
+            var alpha = (byte)(frac * frac * 42);
+            var startDeg = sweepAngle - (trailSteps - i) * 7.5;
+            DrawSector(context, center, outerR * 0.96, startDeg, 8.0, new SolidColorBrush(Color.FromArgb(alpha, 0x3D, 0xBD, 0xB2)));
+        }
 
-        // İlerleme yayı (dış halka)
-        var pct = Math.Clamp(Progress, 0, 1);
-        if (pct > 0.01)
-            DrawArc(context, center, outerR, -90, pct * 359.5, new Pen(new SolidColorBrush(accent), 4.5, lineCap: PenLineCap.Round));
+        // 3. Sabit kılavuz halkaları
+        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#26353D")), 5), center, outerR, outerR);
+        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#223DBDB2")), 1.2), center, midR, midR);
+        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#183DBDB2")), 1), center, innerR, innerR);
 
-        // Dönen radar yayı (orta halka)
-        DrawArc(context, center, midR, _angle, 110, new Pen(new SolidColorBrush(Color.Parse("#6EE0D6")), 3, lineCap: PenLineCap.Round));
-        // Ters yönde dönen ince iç yay
-        DrawArc(context, center, innerR, 360 - (_angle * 1.4 % 360), 80, new Pen(new SolidColorBrush(Color.Parse("#883DBDB2")), 2, lineCap: PenLineCap.Round));
+        // 4. Dış ilerleme yayı (yumuşak süzülen gerçek yüzde)
+        var pct = Math.Clamp(_displayProgress, 0, 1);
+        if (pct > 0.005)
+        {
+            var progSweep = pct * 359.5;
+            DrawArc(context, center, outerR, -90, progSweep, new Pen(new SolidColorBrush(Color.Parse("#3DBDB2")), 5, lineCap: PenLineCap.Round));
 
-        // Dönen küçük uydu noktası
-        var rad = _angle * Math.PI / 180.0;
-        var dotPt = new Point(cx + Math.Cos(rad) * midR, cy + Math.Sin(rad) * midR);
-        context.DrawEllipse(new SolidColorBrush(Color.Parse("#9BF5EC")), null, dotPt, 4, 4);
+            // İlerleme ucunda parlayan nokta
+            var tipRad = (-90 + progSweep) * Math.PI / 180.0;
+            var tipPt = new Point(cx + Math.Cos(tipRad) * outerR, cy + Math.Sin(tipRad) * outerR);
+            context.DrawEllipse(new SolidColorBrush(Color.Parse("#669BF5EC")), null, tipPt, 6.5, 6.5);
+            context.DrawEllipse(new SolidColorBrush(Color.Parse("#D4FFF9")), null, tipPt, 3.2, 3.2);
+        }
 
-        // Ortadaki yüzde metni
+        // 5. Orta halka: kesintisiz ileri dönen çift yay + uydu
+        var midAngle = t * 135.0;
+        DrawArc(context, center, midR, midAngle - 95, 95, new Pen(new SolidColorBrush(Color.Parse("#7AEAE0")), 2.6, lineCap: PenLineCap.Round));
+        DrawArc(context, center, midR, midAngle + 85, 45, new Pen(new SolidColorBrush(Color.Parse("#553DBDB2")), 2.0, lineCap: PenLineCap.Round));
+        var headRad = midAngle * Math.PI / 180.0;
+        var headPt = new Point(cx + Math.Cos(headRad) * midR, cy + Math.Sin(headRad) * midR);
+        context.DrawEllipse(new SolidColorBrush(Color.Parse("#B5FFF7")), null, headPt, 3.5, 3.5);
+
+        // 6. İç halka: ters yönde kesintisiz dönen çift ince yay (sürekli t kullandığı için asla teklemez!)
+        var innerAngle = -t * 92.0;
+        DrawArc(context, center, innerR, innerAngle, 110, new Pen(new SolidColorBrush(Color.Parse("#995ED8CE")), 2.0, lineCap: PenLineCap.Round));
+        DrawArc(context, center, innerR, innerAngle + 180, 65, new Pen(new SolidColorBrush(Color.Parse("#445ED8CE")), 1.5, lineCap: PenLineCap.Round));
+
+        // 7. Merkezdeki yüzde metni
         var pctText = $"{(int)Math.Round(pct * 100)}%";
         var fg = this.TryFindResource("MopInk", ActualThemeVariant, out var ink) && ink is IBrush b ? b : Brushes.White;
-        var ft = new FormattedText(pctText, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, BoldFace, Math.Clamp(size * 0.16, 16, 28), fg);
+        var ft = new FormattedText(pctText, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, BoldFace, Math.Clamp(size * 0.175, 18, 32), fg);
         context.DrawText(ft, new Point(cx - ft.Width / 2.0, cy - ft.Height / 2.0));
     }
 
@@ -140,5 +183,24 @@ public sealed class ScanRadarControl : Control
             ctx.EndFigure(isClosed: false);
         }
         context.DrawGeometry(null, pen, geo);
+    }
+
+    private static void DrawSector(DrawingContext context, Point center, double radius, double startDeg, double sweepDeg, IBrush fill)
+    {
+        var startRad = startDeg * Math.PI / 180.0;
+        var endRad = (startDeg + sweepDeg) * Math.PI / 180.0;
+        var startPt = new Point(center.X + Math.Cos(startRad) * radius, center.Y + Math.Sin(startRad) * radius);
+        var endPt = new Point(center.X + Math.Cos(endRad) * radius, center.Y + Math.Sin(endRad) * radius);
+
+        var geo = new StreamGeometry();
+        using (var ctx = geo.Open())
+        {
+            ctx.BeginFigure(center, isFilled: true);
+            ctx.LineTo(startPt);
+            ctx.ArcTo(endPt, new Size(radius, radius), 0, sweepDeg > 180, SweepDirection.Clockwise);
+            ctx.LineTo(center);
+            ctx.EndFigure(isClosed: true);
+        }
+        context.DrawGeometry(fill, null, geo);
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Abstractions;
@@ -116,62 +117,66 @@ public sealed partial class HomeViewModel : PageViewModel
 
         var scopes = new List<ScanScopeGroup>();
 
+        void SetProgress(double v) => Dispatcher.UIThread.Post(() => { if (v > ScanProgress) ScanProgress = v; });
+        void SetStatus(string s) => Dispatcher.UIThread.Post(() => ScanStatus = s);
+
         try
         {
-            // 1. Temizlik & Önbellekler
+            // 1. Temizlik & Önbellekler (%2 -> %36)
             steps[0].State = 1;
             ScanStatus = steps[0].Title;
-            var cleanupFindings = await ScanCleanupAsync(ct);
+            var cleanupFindings = await ScanCleanupAsync(p => SetProgress(0.02 + p * 0.34), SetStatus, ct);
             scopes.Add(new ScanScopeGroup("cleanup", Loc.T("scan.scope.cleanup"), "\uEA99", cleanupFindings));
             steps[0].State = 2;
-            ScanProgress = 1.0 / 7.0;
+            ScanProgress = 0.36;
 
-            // 2. Onarım, Zararlı Ayarlar ve Çökmeler
+            // 2. Onarım, Zararlı Ayarlar ve Çökmeler (%36 -> %46)
             ct.ThrowIfCancellationRequested();
             steps[1].State = 1;
             ScanStatus = steps[1].Title;
-            var repairFindings = await ScanRepairAsync(ct);
+            var repairFindings = await ScanRepairAsync(p => SetProgress(0.36 + p * 0.10), ct);
             scopes.Add(new ScanScopeGroup("repair", Loc.T("scan.scope.repair"), "\uE90F", repairFindings));
             steps[1].State = 2;
-            ScanProgress = 2.0 / 7.0;
+            ScanProgress = 0.46;
 
-            // 3. Disk Doluluğu ve Kırık Kısayollar
+            // 3. Disk Doluluğu, Kırık Kısayollar ve Büyük Dosyalar (%46 -> %70)
             ct.ThrowIfCancellationRequested();
             steps[2].State = 1;
             ScanStatus = steps[2].Title;
-            var diskFindings = await ScanDiskAsync(ct);
+            var diskFindings = await ScanDiskAsync(p => SetProgress(0.46 + p * 0.24), ct);
             scopes.Add(new ScanScopeGroup("disk", Loc.T("scan.scope.disk"), "\uEDA2", diskFindings));
             steps[2].State = 2;
-            ScanProgress = 3.0 / 7.0;
+            ScanProgress = 0.70;
 
-            // 4. Program Analizi (Bloatware + Eksik Kaldırıcılar)
+            // 4. Program Analizi (Bloatware + Eksik Kaldırıcılar) (%70 -> %83)
             ct.ThrowIfCancellationRequested();
             steps[3].State = 1;
             ScanStatus = steps[3].Title;
+            ScanProgress = 0.74;
             var programFindings = await ScanProgramsAsync(ct);
             scopes.Add(new ScanScopeGroup("programs", Loc.T("scan.scope.programs"), "\uE71D", programFindings));
             steps[3].State = 2;
-            ScanProgress = 4.0 / 7.0;
+            ScanProgress = 0.83;
 
-            // 5. Başlangıç Öğeleri
+            // 5. Başlangıç Öğeleri (%83 -> %89)
             ct.ThrowIfCancellationRequested();
             steps[4].State = 1;
             ScanStatus = steps[4].Title;
             var startupFindings = await ScanStartupAsync(ct);
             scopes.Add(new ScanScopeGroup("startup", Loc.T("scan.scope.startup"), "\uE7E8", startupFindings));
             steps[4].State = 2;
-            ScanProgress = 5.0 / 7.0;
+            ScanProgress = 0.89;
 
-            // 6. Gizlilik & Riskli Windows Özellikleri
+            // 6. Gizlilik & Riskli Windows Özellikleri (%89 -> %96)
             ct.ThrowIfCancellationRequested();
             steps[5].State = 1;
             ScanStatus = steps[5].Title;
             var privacyFindings = await ScanPrivacyAndFeaturesAsync(ct);
             scopes.Add(new ScanScopeGroup("privacy", Loc.T("scan.scope.privacy"), "\uE72E", privacyFindings));
             steps[5].State = 2;
-            ScanProgress = 6.0 / 7.0;
+            ScanProgress = 0.96;
 
-            // 7. Donanım & SMART Özeti
+            // 7. Donanım & SMART Özeti (%96 -> %100)
             ct.ThrowIfCancellationRequested();
             steps[6].State = 1;
             ScanStatus = steps[6].Title;
@@ -180,7 +185,7 @@ public sealed partial class HomeViewModel : PageViewModel
             steps[6].State = 2;
             ScanProgress = 1.0;
 
-            await Task.Delay(260, ct);
+            await Task.Delay(350, ct);
 
             Results.LoadReport(scopes);
             LastCleanableBytes = Results.CleanableBytes;
@@ -211,14 +216,24 @@ public sealed partial class HomeViewModel : PageViewModel
     [RelayCommand]
     private void Open(PageViewModel page) => _navigate(page);
 
-    private static async Task<IReadOnlyList<ScanFindingItem>> ScanCleanupAsync(CancellationToken ct)
+    private static async Task<IReadOnlyList<ScanFindingItem>> ScanCleanupAsync(Action<double> reportProgress, Action<string> reportStatus, CancellationToken ct)
     {
         var list = new List<ScanFindingItem>();
+        reportProgress(0.08);
         var detected = await Task.Run(Services.Cleanup.Detected, ct);
+        reportProgress(0.18);
         var allOptions = detected
             .SelectMany(c => c.Options.Select(o => (Cleaner: c, Option: o)))
             .ToList();
-        var results = await Services.Cleanup.AnalyzeAsync(allOptions, null, ct);
+        var total = Math.Max(1, allOptions.Count);
+        var done = 0;
+        var progress = new Progress<string>(label =>
+        {
+            var current = Interlocked.Increment(ref done);
+            reportProgress(0.18 + Math.Min(1.0, (double)current / total) * 0.82);
+            reportStatus(label);
+        });
+        var results = await Services.Cleanup.AnalyzeAsync(allOptions, progress, ct);
 
         foreach (var scan in results.OrderByDescending(r => r.Bytes))
         {
@@ -239,14 +254,16 @@ public sealed partial class HomeViewModel : PageViewModel
         return list;
     }
 
-    private static async Task<IReadOnlyList<ScanFindingItem>> ScanRepairAsync(CancellationToken ct)
+    private static async Task<IReadOnlyList<ScanFindingItem>> ScanRepairAsync(Action<double> reportProgress, CancellationToken ct)
     {
         var list = new List<ScanFindingItem>();
         await Task.Run(() =>
         {
-            foreach (var check in Services.Repair.Platform.TweakChecks)
+            var checks = Services.Repair.Platform.TweakChecks;
+            for (var i = 0; i < checks.Count; i++)
             {
                 ct.ThrowIfCancellationRequested();
+                var check = checks[i];
                 if (check.Detect() == TweakState.Changed)
                 {
                     var title = Loc.T($"repair.tweak.{check.Id}");
@@ -259,12 +276,14 @@ public sealed partial class HomeViewModel : PageViewModel
                         badgeText: Loc.T("repair.state.Changed"),
                         payload: check));
                 }
+                reportProgress((i + 1) / (double)Math.Max(1, checks.Count) * 0.65);
             }
         }, ct);
 
         try
         {
             var crashes = await Services.Crashes.ReadAsync(90, ct);
+            reportProgress(0.85);
             if (crashes is { SystemCrashes.Count: > 0 })
             {
                 var first = crashes.SystemCrashes[0];
@@ -292,10 +311,11 @@ public sealed partial class HomeViewModel : PageViewModel
                 isChecked: false,
                 payload: task));
         }
+        reportProgress(1.0);
         return list;
     }
 
-    private static Task<IReadOnlyList<ScanFindingItem>> ScanDiskAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    private static Task<IReadOnlyList<ScanFindingItem>> ScanDiskAsync(Action<double> reportProgress, CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
     {
         var list = new List<ScanFindingItem>();
         var drives = DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed).ToList();
@@ -313,6 +333,7 @@ public sealed partial class HomeViewModel : PageViewModel
                 isChecked: false,
                 badgeText: $"{usedPct}%"));
         }
+        reportProgress(0.15);
 
         var folders = new[]
         {
@@ -334,9 +355,10 @@ public sealed partial class HomeViewModel : PageViewModel
                 isChecked: true,
                 payload: b.Path));
         }
+        reportProgress(0.30);
 
         // Tüm sabit disklerdeki en büyük dosyalar (>= 500 MB, hiçbiri varsayılan seçili değil)
-        foreach (var (path, size) in FindLargeFilesAcrossDrives(drives, minBytes: 500L * 1024 * 1024, maxCount: 40, ct))
+        foreach (var (path, size) in FindLargeFilesAcrossDrives(drives, minBytes: 500L * 1024 * 1024, maxCount: 40, p => reportProgress(0.30 + p * 0.70), ct))
         {
             var fileName = Path.GetFileName(path);
             list.Add(new ScanFindingItem(
@@ -351,7 +373,7 @@ public sealed partial class HomeViewModel : PageViewModel
         return list;
     }, ct);
 
-    private static List<(string Path, long Size)> FindLargeFilesAcrossDrives(IReadOnlyList<DriveInfo> drives, long minBytes, int maxCount, CancellationToken ct)
+    private static List<(string Path, long Size)> FindLargeFilesAcrossDrives(IReadOnlyList<DriveInfo> drives, long minBytes, int maxCount, Action<double> reportProgress, CancellationToken ct)
     {
         var skipDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -365,6 +387,7 @@ public sealed partial class HomeViewModel : PageViewModel
 
         var bag = new System.Collections.Concurrent.ConcurrentBag<(string Path, long Size)>();
         var deadline = DateTime.UtcNow.AddSeconds(12);
+        var finishedDrives = 0;
 
         Parallel.ForEach(drives, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Min(4, Math.Max(1, drives.Count)) }, drive =>
         {
@@ -416,6 +439,8 @@ public sealed partial class HomeViewModel : PageViewModel
                 {
                 }
             }
+            var done = Interlocked.Increment(ref finishedDrives);
+            reportProgress((double)done / Math.Max(1, drives.Count));
         });
 
         return bag.OrderByDescending(x => x.Size).Take(maxCount).ToList();
