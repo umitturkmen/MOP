@@ -6,44 +6,78 @@
         x:Class="Mop.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="MOP — Master of PC"
-        Width="1200" Height="760" MinWidth="920" MinHeight="600"
+        Width="1240" Height="780" MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterScreen">
-  <Grid ColumnDefinitions="58,*">
+  <Grid ColumnDefinitions="Auto,*">
 
-    <!-- F3 Sol 58px İnce İkon Rayı -->
-    <Border Grid.Column="0" Background="{DynamicResource MopRail}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0">
+    <!-- F3 Açılır / Kapanır Sol Menü (58px ikon rayı ↔ 216px tam menü) -->
+    <Border Grid.Column="0" Width="{Binding NavWidth}" Background="{DynamicResource MopRail}"
+            BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0">
       <DockPanel Margin="0,12,0,12">
-        <!-- Üstte keskin MOP M rozeti -->
-        <Button DockPanel.Dock="Top" Command="{Binding GoHomeCommand}" ToolTip.Tip="MOP — Master of PC"
-                Width="34" Height="34" Padding="0" Margin="0,0,0,14" CornerRadius="8"
-                Background="{DynamicResource MopAccent}" BorderThickness="0"
-                HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand">
-          <TextBlock Text="M" FontSize="17" FontWeight="ExtraBold" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center" />
-        </Button>
 
-        <!-- Altta tek tıkla Tema Geçişi + Ayarlar -->
-        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
-          <Border Classes="rule" Margin="12,4" />
-          <Button Classes="railbtn" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="{l:T f3.theme.toggle}">
-            <TextBlock Classes="icon" Text="{Binding ThemeIcon}" FontSize="16" />
-          </Button>
-          <Button Classes="railbtn" Classes.active="{Binding IsSettingsActive}" Command="{Binding ShowSettingsCommand}"
-                  ToolTip.Tip="{Binding Settings.Title}">
-            <TextBlock Classes="icon" Text="{Binding Settings.Icon}" FontSize="16" />
+        <!-- Üstte M rozeti + açıkken başlık + daralt/genişlet düğmesi -->
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0,10,0">
+            <Button Command="{Binding GoHomeCommand}" ToolTip.Tip="MOP — Master of PC"
+                    Width="34" Height="34" Padding="0" CornerRadius="8"
+                    Background="{DynamicResource MopAccent}" BorderThickness="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand">
+              <TextBlock Text="M" FontSize="17" FontWeight="ExtraBold" Foreground="White" />
+            </Button>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsNavExpanded}">
+              <TextBlock Text="MOP" FontSize="15" FontWeight="ExtraBold" LetterSpacing="-0.5" />
+              <TextBlock Classes="muted" Text="{l:T app.tagline}" FontSize="10.5" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="railbtn" Width="30" Height="30" Margin="0"
+                    IsVisible="{Binding IsNavExpanded}"
+                    Command="{Binding ToggleNavCommand}" ToolTip.Tip="{l:T f3.nav.toggle}">
+              <TextBlock Classes="icon" Text="&#xE76B;" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Button>
+          </Grid>
+
+          <!-- Kapalıyken açma düğmesi -->
+          <Button Classes="railbtn" IsVisible="{Binding !IsNavExpanded}"
+                  Command="{Binding ToggleNavCommand}" ToolTip.Tip="{l:T f3.nav.toggle}">
+            <TextBlock Classes="icon" Text="&#xE700;" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Button>
         </StackPanel>
 
-        <!-- Ortada tüm modül ikonları -->
+        <!-- Altta Tema Geçişi + Ayarlar -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,6,0,0">
+          <Border Classes="rule" Margin="10,4" />
+          <Button Classes="railbtn" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="{l:T f3.theme.toggle}">
+            <Grid ColumnDefinitions="42,*">
+              <TextBlock Classes="icon" Text="{Binding ThemeIcon}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding ThemeLabel}" FontSize="13" VerticalAlignment="Center"
+                         IsVisible="{Binding IsNavExpanded}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Button>
+          <Button Classes="railbtn" Classes.active="{Binding IsSettingsActive}" Command="{Binding ShowSettingsCommand}"
+                  ToolTip.Tip="{Binding Settings.Title}">
+            <Grid ColumnDefinitions="42,*">
+              <TextBlock Classes="icon" Text="{Binding Settings.Icon}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Settings.Title}" FontSize="13" VerticalAlignment="Center"
+                         IsVisible="{Binding IsNavExpanded}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Button>
+        </StackPanel>
+
+        <!-- Ortada tüm modül öğeleri -->
         <ScrollViewer VerticalScrollBarVisibility="Hidden">
           <ListBox Classes="rail" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PageViewModel">
-                <Grid Width="40" Height="38" ToolTip.Tip="{Binding Title}">
-                  <Border Width="3" Height="18" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
-                          Background="{DynamicResource MopAccent}"
-                          IsVisible="{Binding $parent[ListBoxItem].IsSelected}" />
-                  <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="16"
-                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Grid ColumnDefinitions="42,*" Height="38" ToolTip.Tip="{Binding Title}">
+                  <Grid Grid.Column="0">
+                    <Border Width="3" Height="18" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="{DynamicResource MopAccent}"
+                            IsVisible="{Binding $parent[ListBoxItem].IsSelected}" />
+                    <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="15"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" FontWeight="Medium"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                             IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsNavExpanded}" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -52,53 +86,78 @@
       </DockPanel>
     </Border>
 
-    <!-- Sağ Ana Alan: Üst 48px Canlı Telemetri Şeridi + Sayfa İçeriği -->
+    <!-- Sağ Ana Alan: Üst 48px Zengin Canlı Telemetri Şeridi + Sayfa İçeriği -->
     <Grid Grid.Column="1" RowDefinitions="48,*">
 
-      <!-- F3 Canlı Donanım Telemetri Şeridi -->
+      <!-- F3 Canlı Donanım Telemetri Şeridi (CPU + GPU + RAM + Disk + Uptime + Tara) -->
       <Border Grid.Row="0" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,0,1">
-        <Grid ColumnDefinitions="*,*,*,Auto">
+        <Grid ColumnDefinitions="*,*,*,*,Auto,Auto">
 
-          <!-- CPU % + Canlı Sparkline -->
-          <Border Grid.Column="0" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="16,0">
-            <Grid ColumnDefinitions="Auto,*,68" ColumnSpacing="10" VerticalAlignment="Center">
+          <!-- 1. CPU % + Sıcaklık + Sparkline -->
+          <Border Grid.Column="0" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="12,0">
+            <Grid ColumnDefinitions="*,52" ColumnSpacing="8" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="CPU" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding CpuText}" FontFamily="Cascadia Mono, Consolas" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                <TextBlock Text="CPU" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CpuText}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CpuTempText}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center"
+                           IsVisible="{Binding CpuTempText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
-              <c:SparklineControl Grid.Column="2" Height="22" Values="{Binding CpuHistory}" Stroke="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+              <c:SparklineControl Grid.Column="1" Height="22" Values="{Binding CpuHistory}" Stroke="{DynamicResource MopAccent}" VerticalAlignment="Center" />
             </Grid>
           </Border>
 
-          <!-- RAM % + Canlı Sparkline -->
-          <Border Grid.Column="1" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="16,0">
-            <Grid ColumnDefinitions="Auto,*,68" ColumnSpacing="10" VerticalAlignment="Center">
+          <!-- 2. GPU % + Sıcaklık + VRAM + Mor Sparkline -->
+          <Border Grid.Column="1" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="12,0">
+            <Grid ColumnDefinitions="*,52" ColumnSpacing="8" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="RAM" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding RamText}" FontFamily="Cascadia Mono, Consolas" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource MopSafe}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding RamDetail}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="GPU" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding GpuText}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold" Foreground="#A855F7" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding GpuTempText}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center"
+                           IsVisible="{Binding GpuTempText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding GpuVramText}" FontFamily="Cascadia Mono, Consolas" FontSize="10.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center"
+                           IsVisible="{Binding GpuVramText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
-              <c:SparklineControl Grid.Column="2" Height="22" Values="{Binding RamHistory}" Stroke="{DynamicResource MopSafe}" VerticalAlignment="Center" />
+              <c:SparklineControl Grid.Column="1" Height="22" Values="{Binding GpuHistory}" Stroke="#A855F7" VerticalAlignment="Center" />
             </Grid>
           </Border>
 
-          <!-- Sistem Diski Doluluk -->
-          <Border Grid.Column="2" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="16,0">
-            <Grid ColumnDefinitions="Auto,*,72" ColumnSpacing="10" VerticalAlignment="Center">
+          <!-- 3. RAM % + GB + Yeşil Sparkline -->
+          <Border Grid.Column="2" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="12,0">
+            <Grid ColumnDefinitions="*,52" ColumnSpacing="8" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="{Binding DriveLabel}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding DrivePctText}" FontFamily="Cascadia Mono, Consolas" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource MopWarn}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding DriveFreeText}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="RAM" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding RamText}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource MopSafe}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding RamDetail}" FontFamily="Cascadia Mono, Consolas" FontSize="10.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
               </StackPanel>
-              <ProgressBar Grid.Column="2" Minimum="0" Maximum="1" Value="{Binding DriveFraction}" Height="6" MinHeight="6" VerticalAlignment="Center" />
+              <c:SparklineControl Grid.Column="1" Height="22" Values="{Binding RamHistory}" Stroke="{DynamicResource MopSafe}" VerticalAlignment="Center" />
             </Grid>
           </Border>
 
-          <!-- Her Sayfadan Hızlı Tarama Butonu -->
-          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="14,0" VerticalAlignment="Center">
-            <Button Classes="accent" Padding="16,6" CornerRadius="7" Command="{Binding QuickScanCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <TextBlock Classes="icon" Text="&#xE721;" FontSize="13" VerticalAlignment="Center" />
+          <!-- 4. Sistem Diski (C:) — MinWidth="0" ile kesinlikle taşmaz! -->
+          <Border Grid.Column="3" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="12,0">
+            <Grid ColumnDefinitions="*,54" ColumnSpacing="8" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="{Binding DriveLabel}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DrivePctText}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource MopWarn}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DriveFreeText}" FontFamily="Cascadia Mono, Consolas" FontSize="10.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+              </StackPanel>
+              <ProgressBar Grid.Column="1" MinWidth="0" Width="54" Minimum="0" Maximum="1" Value="{Binding DriveFraction}" Height="5" MinHeight="5" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <!-- 5. Çalışma Süresi -->
+          <Border Grid.Column="4" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" Padding="12,0">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="{l:T f3.telemetry.uptime}" FontFamily="Cascadia Mono, Consolas" FontSize="10" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding UptimeText}" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <!-- 6. Her Sayfadan Hızlı Tarama Butonu -->
+          <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" Margin="12,0" VerticalAlignment="Center">
+            <Button Classes="accent" Padding="14,6" CornerRadius="7" Command="{Binding QuickScanCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="icon" Text="&#xE721;" FontSize="12.5" VerticalAlignment="Center" />
                 <TextBlock Text="{l:T home.scan}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
               </StackPanel>
             </Button>

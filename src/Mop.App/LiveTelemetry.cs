@@ -1,9 +1,15 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Mop.App;
 
+internal sealed record GpuTelemetry(double LoadPercent, double? TempC, double? UsedVramGb, double? TotalVramGb);
+
 /// <summary>
-/// Üst telemetri şeridi için sıfır-WMI, anlık CPU ve RAM okuyucu (kernel32 P/Invoke).
+/// Üst telemetri şeridi için anlık CPU/RAM (kernel32), GPU yük/sıcaklık/VRAM (nvidia-smi)
+/// ve CPU sıcaklığı (Windows ThermalZone / LibreHardwareMonitor) okuyucusu.
 /// </summary>
 internal sealed class LiveTelemetry
 {
@@ -11,12 +17,84 @@ internal sealed class LiveTelemetry
     private ulong _prevKernel;
     private ulong _prevUser;
     private bool _hasSample;
+    private readonly string? _nvidiaSmiPath;
 
-    public (double CpuPercent, double RamPercent, long UsedRamBytes, long TotalRamBytes) Sample()
+    public LiveTelemetry()
+    {
+        var p1 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe");
+        var p2 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVSMI", "nvidia-smi.exe");
+        _nvidiaSmiPath = File.Exists(p1) ? p1 : File.Exists(p2) ? p2 : null;
+    }
+
+    public (double CpuPercent, double RamPercent, long UsedRamBytes, long TotalRamBytes, TimeSpan Uptime) SampleFast()
     {
         var cpu = ReadCpuPercent();
         var (ramPct, usedRam, totalRam) = ReadMemory();
-        return (cpu, ramPct, usedRam, totalRam);
+        var uptime = TimeSpan.FromMilliseconds(Environment.TickCount64);
+        return (cpu, ramPct, usedRam, totalRam, uptime);
+    }
+
+    public async Task<GpuTelemetry?> ReadGpuAsync(CancellationToken ct = default)
+    {
+        if (_nvidiaSmiPath is null)
+            return null;
+        try
+        {
+            var psi = new ProcessStartInfo(_nvidiaSmiPath)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+            };
+            psi.ArgumentList.Add("--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total");
+            psi.ArgumentList.Add("--format=csv,noheader,nounits");
+
+            using var proc = Process.Start(psi);
+            if (proc is null)
+                return null;
+            var line = (await proc.StandardOutput.ReadToEndAsync(ct)).Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            await proc.WaitForExitAsync(ct);
+            if (proc.ExitCode != 0 || string.IsNullOrWhiteSpace(line))
+                return null;
+
+            var parts = line.Split(',').Select(s => s.Trim()).ToArray();
+            if (parts.Length < 2)
+                return null;
+
+            double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var load);
+            double? temp = double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : null;
+            double? usedGb = parts.Length > 2 && double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var u) ? u / 1024.0 : null;
+            double? totalGb = parts.Length > 3 && double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out var tot) ? tot / 1024.0 : null;
+
+            return new GpuTelemetry(Math.Clamp(load, 0, 100), temp, usedGb, totalGb);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    public async Task<double?> ReadCpuTempAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var readings = await Services.LiveSensors.ReadAsync(ct);
+            // Önce CPU adına sahip sıcaklık, yoksa ilk geçerli termal bölge (GPU hariç)
+            var cpuTemp = readings
+                .Where(r => r.Kind == Mop.Core.Hardware.SensorKind.Temperature
+                    && !r.Name.Contains("GPU", StringComparison.OrdinalIgnoreCase)
+                    && !r.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase)
+                    && r.Value is >= 20 and <= 115)
+                .OrderByDescending(r => r.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase) || r.Name.Contains("Package", StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault();
+            return cpuTemp?.Value;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private double ReadCpuPercent()

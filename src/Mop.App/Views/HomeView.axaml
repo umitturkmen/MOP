@@ -103,16 +103,12 @@
 
           <!-- Ortada Çok Katmanlı Yuvarlak Halkalar + Lejand + Sürücüler -->
           <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="14">
-              <c:StorageRingsControl Width="210" Height="210" HorizontalAlignment="Center"
-                                     Segment1="{Binding RingUsed}"
-                                     Segment2="{Binding RingLarge}"
-                                     Segment3="{Binding RingCleanable}"
-                                     Segment4="{Binding RingFree}"
-                                     InnerPrimary="{Binding RingInnerUsed}"
-                                     InnerSecondary="{Binding RingInnerFree}"
+            <StackPanel Spacing="12">
+              <c:StorageRingsControl x:Name="HomeRings" Width="226" Height="226" HorizontalAlignment="Center"
+                                     Segments="{Binding RingSegments}"
                                      CenterTitle="{Binding RingCenterTitle}"
                                      CenterSubtitle="{Binding RingCenterSubtitle}" />
+              <TextBlock Classes="muted small" Text="{l:T f3.rings.hint}" HorizontalAlignment="Center" FontSize="11" />
 
               <!-- 2x2 Renkli Lejand -->
               <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
@@ -152,7 +148,7 @@
                           <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding FreeText}" HorizontalAlignment="Right" />
                           <TextBlock Grid.Column="2" Text="{Binding PctText}" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" FontSize="12" />
                         </Grid>
-                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding UsedFraction}" Height="5" MinHeight="5" />
+                        <ProgressBar MinWidth="0" Minimum="0" Maximum="1" Value="{Binding UsedFraction}" Height="5" MinHeight="5" />
                       </StackPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

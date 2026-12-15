@@ -13,9 +13,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private const int HistoryCapacity = 24;
     private readonly LiveTelemetry _telemetry = new();
     private readonly List<double> _cpuSamples = Enumerable.Repeat(0.0, HistoryCapacity).ToList();
+    private readonly List<double> _gpuSamples = Enumerable.Repeat(0.0, HistoryCapacity).ToList();
     private readonly List<double> _ramSamples = Enumerable.Repeat(0.0, HistoryCapacity).ToList();
     private readonly DispatcherTimer _telemetryTimer;
     private readonly HomeViewModel _home;
+    private int _tickCount;
+    private bool _readingSensors;
 
     public MainWindowViewModel(string? startPage)
     {
@@ -58,15 +61,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         UpdateThemeIcon();
         SampleTelemetry();
+        _ = SampleSensorsAsync();
         _telemetryTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
-        _telemetryTimer.Tick += (_, _) => SampleTelemetry();
+        _telemetryTimer.Tick += (_, _) =>
+        {
+            SampleTelemetry();
+            _tickCount++;
+            if (_tickCount % 2 == 0)
+                _ = SampleSensorsAsync();
+        };
         _telemetryTimer.Start();
     }
 
-    /// <summary>Sol 56px ikon rayı: ana sayfa ve modüller.</summary>
     public IReadOnlyList<PageViewModel> Pages { get; }
-
-    /// <summary>Sol rayın altında ayrı duran ayarlar sayfası.</summary>
     public SettingsViewModel Settings { get; }
 
     [ObservableProperty]
@@ -85,21 +92,43 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool IsSettingsActive => CurrentPage == Settings;
 
-    // --- F3 Üst Canlı Telemetri Şeridi ---
+    // --- Açılır / Kapanır Sol Menü ---
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NavWidth), nameof(NavToggleIcon))]
+    public partial bool IsNavExpanded { get; set; }
+
+    public double NavWidth => IsNavExpanded ? 216 : 58;
+    public string NavToggleIcon => IsNavExpanded ? "\uE76B" : "\uE700"; // Sol ok (daralt) / Hamburger (genişlet)
+
+    [RelayCommand]
+    private void ToggleNav() => IsNavExpanded = !IsNavExpanded;
+
+    // --- F3 Zenginleştirilmiş Üst Canlı Telemetri Şeridi ---
     [ObservableProperty] public partial string CpuText { get; private set; } = "0%";
+    [ObservableProperty] public partial string CpuTempText { get; private set; } = "";
     [ObservableProperty] public partial IReadOnlyList<double> CpuHistory { get; private set; } = [];
+
+    [ObservableProperty] public partial string GpuText { get; private set; } = "—";
+    [ObservableProperty] public partial string GpuTempText { get; private set; } = "";
+    [ObservableProperty] public partial string GpuVramText { get; private set; } = "";
+    [ObservableProperty] public partial IReadOnlyList<double> GpuHistory { get; private set; } = [];
+
     [ObservableProperty] public partial string RamText { get; private set; } = "0%";
     [ObservableProperty] public partial string RamDetail { get; private set; } = "";
     [ObservableProperty] public partial IReadOnlyList<double> RamHistory { get; private set; } = [];
+
     [ObservableProperty] public partial string DriveLabel { get; private set; } = "C:";
     [ObservableProperty] public partial string DrivePctText { get; private set; } = "0%";
     [ObservableProperty] public partial string DriveFreeText { get; private set; } = "";
     [ObservableProperty] public partial double DriveFraction { get; private set; }
+
+    [ObservableProperty] public partial string UptimeText { get; private set; } = "";
     [ObservableProperty] public partial string ThemeIcon { get; private set; } = "\uE706";
+    [ObservableProperty] public partial string ThemeLabel { get; private set; } = "";
 
     private void SampleTelemetry()
     {
-        var (cpu, ramPct, usedRam, totalRam) = _telemetry.Sample();
+        var (cpu, ramPct, usedRam, totalRam, uptime) = _telemetry.SampleFast();
 
         _cpuSamples.RemoveAt(0);
         _cpuSamples.Add(cpu);
@@ -112,6 +141,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         RamText = $"{Math.Round(ramPct):0}%";
         if (totalRam > 0)
             RamDetail = $"{usedRam / (1024.0 * 1024 * 1024):0.#}/{totalRam / (1024.0 * 1024 * 1024):0} GB";
+
+        UptimeText = uptime.TotalDays >= 1
+            ? $"{(int)uptime.TotalDays}g {uptime.Hours:00}s"
+            : $"{(int)uptime.TotalHours:00}s {uptime.Minutes:00}d";
 
         try
         {
@@ -128,6 +161,41 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception)
         {
+        }
+    }
+
+    private async Task SampleSensorsAsync()
+    {
+        if (_readingSensors)
+            return;
+        _readingSensors = true;
+        try
+        {
+            var gpu = await _telemetry.ReadGpuAsync();
+            if (gpu is not null)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    _gpuSamples.RemoveAt(0);
+                    _gpuSamples.Add(gpu.LoadPercent);
+                    GpuHistory = _gpuSamples.ToArray();
+                    GpuText = $"{Math.Round(gpu.LoadPercent):0}%";
+                    GpuTempText = gpu.TempC is { } t ? $"{Math.Round(t):0}°C" : "";
+                    GpuVramText = gpu.UsedVramGb is { } u && gpu.TotalVramGb is { } tot ? $"{u:0.#}/{tot:0}G" : "";
+                });
+            }
+
+            // CPU sıcaklığı her 3 sensör döngüsünde bir (yaklaşık 9 sn) okunur, düşük maliyetli.
+            if (_tickCount % 6 == 0)
+            {
+                var cpuTemp = await _telemetry.ReadCpuTempAsync();
+                if (cpuTemp is { } ct)
+                    Dispatcher.UIThread.Post(() => CpuTempText = $"{Math.Round(ct):0}°C");
+            }
+        }
+        finally
+        {
+            _readingSensors = false;
         }
     }
 
@@ -160,6 +228,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         var isDark = Services.Settings.Theme == ThemeMode.Dark
             || (Services.Settings.Theme == ThemeMode.System && Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Dark);
-        ThemeIcon = isDark ? "\uE706" : "\uE708"; // Güneş (aydınlığa geç) / Ay (karanlığa geç)
+        ThemeIcon = isDark ? "\uE706" : "\uE708";
+        ThemeLabel = Loc.T(isDark ? "settings.theme.Light" : "settings.theme.Dark");
     }
 }

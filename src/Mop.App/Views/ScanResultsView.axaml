@@ -113,16 +113,12 @@
                   Content="{Binding ApplyButtonText}" Command="{Binding ApplySelectedCommand}" Margin="0,14,0,0" />
 
           <!-- Ortada Çok Katmanlı Halka + 2x2 Lejand -->
-          <StackPanel VerticalAlignment="Center" Spacing="18">
-            <c:StorageRingsControl Width="210" Height="210" HorizontalAlignment="Center"
-                                   Segment1="{Binding RingUsed}"
-                                   Segment2="{Binding RingLarge}"
-                                   Segment3="{Binding RingCleanable}"
-                                   Segment4="{Binding RingFree}"
-                                   InnerPrimary="{Binding RingInnerUsed}"
-                                   InnerSecondary="{Binding RingInnerFree}"
+          <StackPanel VerticalAlignment="Center" Spacing="14">
+            <c:StorageRingsControl x:Name="ResultRings" Width="226" Height="226" HorizontalAlignment="Center"
+                                   Segments="{Binding RingSegments}"
                                    CenterTitle="{Binding RingCenterTitle}"
                                    CenterSubtitle="{Binding RingCenterSubtitle}" />
+            <TextBlock Classes="muted small" Text="{l:T f3.rings.hint}" HorizontalAlignment="Center" FontSize="11" />
 
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
               <StackPanel Orientation="Horizontal" Spacing="6">

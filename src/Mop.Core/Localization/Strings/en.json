@@ -1102,5 +1102,12 @@
   "f3.rings.legend.used": "Used",
   "f3.rings.legend.free": "Free Space",
   "f3.home.drives": "Drives",
-  "f3.home.quickmodules": "Tools & Modules"
+  "f3.home.quickmodules": "Tools & Modules",
+  "f3.nav.toggle": "Expand / collapse menu",
+  "f3.telemetry.uptime": "UPTIME",
+  "f3.rings.hint": "Hover or click any ring segment to inspect",
+  "f3.rings.legend.programs": "Programs",
+  "f3.rings.legend.health_ok": "Healthy",
+  "f3.rings.legend.health_warn": "Needs Attention",
+  "f3.rings.drive": "Drive {0}"
 }

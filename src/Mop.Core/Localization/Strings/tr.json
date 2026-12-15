@@ -1102,5 +1102,12 @@
   "f3.rings.legend.used": "Kullanılan",
   "f3.rings.legend.free": "Boş Alan",
   "f3.home.drives": "Sürücüler",
-  "f3.home.quickmodules": "Araçlar ve Modüller"
+  "f3.home.quickmodules": "Araçlar ve Modüller",
+  "f3.nav.toggle": "Menüyü aç / kapat",
+  "f3.telemetry.uptime": "ÇALIŞMA",
+  "f3.rings.hint": "Detay için halkaların üstüne gel veya tıkla",
+  "f3.rings.legend.programs": "Programlar",
+  "f3.rings.legend.health_ok": "Sağlıklı",
+  "f3.rings.legend.health_warn": "Bakım Gerekli",
+  "f3.rings.drive": "{0} Sürücüsü"
 }

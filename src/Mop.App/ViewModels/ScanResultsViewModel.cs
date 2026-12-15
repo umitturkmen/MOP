@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Mop.App.Controls;
 using Mop.Core.Cleaning;
 using Mop.Core.Features;
 using Mop.Core.Formatting;
@@ -134,22 +136,49 @@ public sealed partial class ScanResultsViewModel : PageViewModel
 
     public long CleanableBytes { get; private set; }
     public long LargeFileBytes { get; private set; }
+    public long ProgramBytes { get; private set; }
     public int TotalFindings { get; private set; }
 
-    // --- F3 Sağ Halka Paneli Verileri ---
+    // --- F3 Sağ 3-Katmanlı Çok Renkli Halka Paneli Verileri ---
+    [ObservableProperty] public partial IReadOnlyList<RingSegment> RingSegments { get; private set; } = [];
     [ObservableProperty] public partial string DrivesBadgeText { get; private set; } = "";
-    [ObservableProperty] public partial double RingUsed { get; private set; }
-    [ObservableProperty] public partial double RingLarge { get; private set; }
-    [ObservableProperty] public partial double RingCleanable { get; private set; }
-    [ObservableProperty] public partial double RingFree { get; private set; }
-    [ObservableProperty] public partial double RingInnerUsed { get; private set; }
-    [ObservableProperty] public partial double RingInnerFree { get; private set; }
     [ObservableProperty] public partial string RingCenterTitle { get; private set; } = "";
     [ObservableProperty] public partial string RingCenterSubtitle { get; private set; } = "";
     [ObservableProperty] public partial string LegendUsedText { get; private set; } = "";
     [ObservableProperty] public partial string LegendFreeText { get; private set; } = "";
     [ObservableProperty] public partial string LegendCleanText { get; private set; } = "";
     [ObservableProperty] public partial string LegendLargeText { get; private set; } = "";
+
+    private static readonly Color[] DrivePalette =
+    [
+        Color.Parse("#06B6D4"),
+        Color.Parse("#EC4899"),
+        Color.Parse("#6366F1"),
+        Color.Parse("#84CC16"),
+        Color.Parse("#EAB308"),
+        Color.Parse("#14B8A6"),
+    ];
+
+    public void SelectScopeByKey(string key)
+    {
+        var match = Scopes.FirstOrDefault(s => s.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+            SelectedScope = match;
+    }
+
+    public void HandleRingClick(RingSegment seg)
+    {
+        var scopeKey = seg.Key switch
+        {
+            "cleanup" => "cleanup",
+            "largefiles" => "largefiles",
+            "programs" => "programs",
+            "health_warn" => "repair",
+            _ when seg.Key.StartsWith("drive:", StringComparison.Ordinal) => "disk",
+            _ => "disk",
+        };
+        SelectScopeByKey(scopeKey);
+    }
 
     public void LoadReport(IReadOnlyList<ScanScopeGroup> scopes)
     {
@@ -181,8 +210,9 @@ public sealed partial class ScanResultsViewModel : PageViewModel
     {
         var all = Scopes.SelectMany(s => s.Items).ToList();
         TotalFindings = all.Count;
-        CleanableBytes = all.Where(i => i.Kind != ScanFindingKind.LargeFile).Sum(i => i.Bytes);
+        CleanableBytes = all.Where(i => i.Kind == ScanFindingKind.CleanupOption).Sum(i => i.Bytes);
         LargeFileBytes = all.Where(i => i.Kind == ScanFindingKind.LargeFile).Sum(i => i.Bytes);
+        ProgramBytes = all.Where(i => i.Kind == ScanFindingKind.ProgramUninstall).Sum(i => i.Bytes);
         SelectedCount = all.Count(i => i.IsChecked);
         SummaryText = Loc.T("scan.summary", ByteSize.Count(TotalFindings), ByteSize.Format(CleanableBytes), ByteSize.Count(SelectedCount));
     }
@@ -195,20 +225,41 @@ public sealed partial class ScanResultsViewModel : PageViewModel
             var total = drives.Sum(d => d.TotalSize);
             var free = drives.Sum(d => d.AvailableFreeSpace);
             var used = Math.Max(0, total - free);
-            var otherUsed = Math.Max(0, used - CleanableBytes - LargeFileBytes);
+            var otherUsed = Math.Max(0, used - CleanableBytes - LargeFileBytes - ProgramBytes);
 
             DrivesBadgeText = Loc.T("f3.rings.drives", ByteSize.Count(drives.Count));
+            var segs = new List<RingSegment>();
             if (total > 0)
             {
-                RingUsed = (double)otherUsed / total;
-                RingLarge = (double)LargeFileBytes / total;
-                RingCleanable = (double)CleanableBytes / total;
-                RingFree = (double)free / total;
-                RingInnerUsed = (double)used / total;
-                RingInnerFree = (double)free / total;
+                if (otherUsed > 0)
+                    segs.Add(new("used", Loc.T("f3.rings.legend.used"), ByteSize.Format(otherUsed), otherUsed, Color.Parse("#3B82F6"), 0));
+                if (ProgramBytes > 0)
+                    segs.Add(new("programs", Loc.T("f3.rings.legend.programs"), ByteSize.Format(ProgramBytes), ProgramBytes, Color.Parse("#A855F7"), 0));
+                if (LargeFileBytes > 0)
+                    segs.Add(new("largefiles", Loc.T("f3.rings.legend.large"), ByteSize.Format(LargeFileBytes), LargeFileBytes, Color.Parse("#F59E0B"), 0));
+                if (CleanableBytes > 0)
+                    segs.Add(new("cleanup", Loc.T("f3.rings.legend.clean"), ByteSize.Format(CleanableBytes), CleanableBytes, Color.Parse("#FF5C28"), 0));
+                if (free > 0)
+                    segs.Add(new("free", Loc.T("f3.rings.legend.free"), ByteSize.Format(free), free, Color.Parse("#22C55E"), 0));
+
+                for (var i = 0; i < drives.Count; i++)
+                {
+                    var d = drives[i];
+                    var usedPct = d.TotalSize == 0 ? 0 : (int)Math.Round((1.0 - (double)d.AvailableFreeSpace / d.TotalSize) * 100);
+                    var name = d.Name.TrimEnd('\\');
+                    segs.Add(new($"drive:{name}", Loc.T("f3.rings.drive", name), $"{usedPct}% ({ByteSize.Format(d.AvailableFreeSpace)})",
+                        Math.Max(1, d.TotalSize), DrivePalette[i % DrivePalette.Length], 1));
+                }
+
+                var safeCount = Scopes.SelectMany(s => s.Items).Count(i => i.SafetyLevel == SafetyLevel.Safe);
+                var warnCount = Math.Max(1, Scopes.SelectMany(s => s.Items).Count(i => i.SafetyLevel != SafetyLevel.Safe));
+                segs.Add(new("cleanup", Loc.T("safety.level.Safe"), ByteSize.Count(safeCount), Math.Max(1, safeCount), Color.Parse("#10B981"), 2));
+                segs.Add(new("health_warn", Loc.T("f3.rings.legend.health_warn"), ByteSize.Count(warnCount), warnCount, Color.Parse("#F43F5E"), 2));
+
                 RingCenterTitle = ByteSize.Format(CleanableBytes);
                 RingCenterSubtitle = Loc.T("f3.rings.within", ByteSize.Format(total));
             }
+            RingSegments = segs;
             LegendUsedText = ByteSize.Format(otherUsed);
             LegendFreeText = ByteSize.Format(free);
             LegendCleanText = ByteSize.Format(CleanableBytes);

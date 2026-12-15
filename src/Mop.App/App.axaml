@@ -231,24 +231,23 @@
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
-    <!-- F3 İnce İkon Rayı (56px) -->
+    <!-- F3 Açılır/Kapanır İkon Rayı -->
     <Style Selector="ListBox.rail">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Padding" Value="0" />
     </Style>
     <Style Selector="ListBox.rail ListBoxItem">
       <Setter Property="Padding" Value="0" />
-      <Setter Property="Margin" Value="0,2" />
-      <Setter Property="Width" Value="40" />
+      <Setter Property="Margin" Value="8,2" />
       <Setter Property="Height" Value="38" />
-      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="ListBox.rail ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="ListBox.rail ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -262,14 +261,14 @@
     </Style>
 
     <Style Selector="Button.railbtn">
-      <Setter Property="Width" Value="40" />
       <Setter Property="Height" Value="38" />
+      <Setter Property="Margin" Value="8,1" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="HorizontalAlignment" Value="Center" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Foreground" Value="{DynamicResource MopMuted}" />
       <Setter Property="Cursor" Value="Hand" />

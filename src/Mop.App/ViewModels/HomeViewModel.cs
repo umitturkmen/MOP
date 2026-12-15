@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Mop.App.Controls;
 using Mop.Core.Abstractions;
 using Mop.Core.Cleaning;
 using Mop.Core.DiskAnalysis;
@@ -56,15 +58,10 @@ public sealed partial class HomeViewModel : PageViewModel
     public string MachineName => _summary.MachineName;
     public string AdminStatus => Loc.T(_summary.IsElevated ? "home.admin.yes" : "home.admin.no");
 
-    // --- F3 Sağ Halka Sahnesi Verileri ---
+    // --- F3 Sağ 3-Katmanlı Çok Renkli Halka Sahnesi Verileri ---
     [ObservableProperty] public partial IReadOnlyList<HomeDriveSummary> FixedDrives { get; private set; } = [];
+    [ObservableProperty] public partial IReadOnlyList<RingSegment> RingSegments { get; private set; } = [];
     [ObservableProperty] public partial string DrivesBadgeText { get; private set; } = "";
-    [ObservableProperty] public partial double RingUsed { get; private set; }
-    [ObservableProperty] public partial double RingLarge { get; private set; }
-    [ObservableProperty] public partial double RingCleanable { get; private set; }
-    [ObservableProperty] public partial double RingFree { get; private set; }
-    [ObservableProperty] public partial double RingInnerUsed { get; private set; }
-    [ObservableProperty] public partial double RingInnerFree { get; private set; }
     [ObservableProperty] public partial string RingCenterTitle { get; private set; } = "";
     [ObservableProperty] public partial string RingCenterSubtitle { get; private set; } = "";
     [ObservableProperty] public partial string LegendUsedText { get; private set; } = "";
@@ -72,7 +69,37 @@ public sealed partial class HomeViewModel : PageViewModel
     [ObservableProperty] public partial string LegendCleanText { get; private set; } = "—";
     [ObservableProperty] public partial string LegendLargeText { get; private set; } = "—";
 
-    private void RefreshStorageRings(long cleanableBytes, long largeFileBytes)
+    private static readonly Color[] DrivePalette =
+    [
+        Color.Parse("#06B6D4"), // C: Camgöbeği
+        Color.Parse("#EC4899"), // D: Gül
+        Color.Parse("#6366F1"), // F: İndigo
+        Color.Parse("#84CC16"), // G: Limon
+        Color.Parse("#EAB308"), // U: Altın
+        Color.Parse("#14B8A6"), // Ek sürücüler
+    ];
+
+    public void HandleRingClick(RingSegment seg)
+    {
+        if (HasScanned && seg.Key is "cleanup" or "largefiles" or "programs" or "health_warn")
+        {
+            Results.SelectScopeByKey(seg.Key == "health_warn" ? "repair" : seg.Key);
+            _navigate(Results);
+            return;
+        }
+        var targetKey = seg.Key switch
+        {
+            "cleanup" => "cleanup",
+            "programs" => "programs",
+            "health_warn" or "health_ok" => "repair",
+            _ => "disk",
+        };
+        var page = Modules.FirstOrDefault(m => m.Key == targetKey);
+        if (page is not null)
+            _navigate(page);
+    }
+
+    private void RefreshStorageRings(long cleanableBytes, long largeFileBytes, long programBytes = 0)
     {
         try
         {
@@ -90,22 +117,45 @@ public sealed partial class HomeViewModel : PageViewModel
             var total = drives.Sum(d => d.TotalSize);
             var free = drives.Sum(d => d.AvailableFreeSpace);
             var used = Math.Max(0, total - free);
-            var otherUsed = Math.Max(0, used - cleanableBytes - largeFileBytes);
+            var otherUsed = Math.Max(0, used - cleanableBytes - largeFileBytes - programBytes);
 
             DrivesBadgeText = Loc.T("f3.rings.drives", ByteSize.Count(drives.Count));
+
+            var segs = new List<RingSegment>();
             if (total > 0)
             {
-                RingUsed = (double)otherUsed / total;
-                RingLarge = (double)largeFileBytes / total;
-                RingCleanable = (double)cleanableBytes / total;
-                RingFree = (double)free / total;
-                RingInnerUsed = (double)used / total;
-                RingInnerFree = (double)free / total;
+                // Dış halka (Ring 0): Depolama kırılımı — 5 farklı renk
+                if (otherUsed > 0)
+                    segs.Add(new("used", Loc.T("f3.rings.legend.used"), ByteSize.Format(otherUsed), otherUsed, Color.Parse("#3B82F6"), 0));
+                if (programBytes > 0)
+                    segs.Add(new("programs", Loc.T("f3.rings.legend.programs"), ByteSize.Format(programBytes), programBytes, Color.Parse("#A855F7"), 0));
+                if (largeFileBytes > 0)
+                    segs.Add(new("largefiles", Loc.T("f3.rings.legend.large"), ByteSize.Format(largeFileBytes), largeFileBytes, Color.Parse("#F59E0B"), 0));
+                if (cleanableBytes > 0)
+                    segs.Add(new("cleanup", Loc.T("f3.rings.legend.clean"), ByteSize.Format(cleanableBytes), cleanableBytes, Color.Parse("#FF5C28"), 0));
+                if (free > 0)
+                    segs.Add(new("free", Loc.T("f3.rings.legend.free"), ByteSize.Format(free), free, Color.Parse("#22C55E"), 0));
+
+                // Orta halka (Ring 1): Her sabit sürücü kendi renginde
+                for (var i = 0; i < drives.Count; i++)
+                {
+                    var d = drives[i];
+                    var usedPct = d.TotalSize == 0 ? 0 : (int)Math.Round((1.0 - (double)d.AvailableFreeSpace / d.TotalSize) * 100);
+                    var name = d.Name.TrimEnd('\\');
+                    segs.Add(new($"drive:{name}", Loc.T("f3.rings.drive", name), $"{usedPct}% ({ByteSize.Format(d.AvailableFreeSpace)})",
+                        Math.Max(1, d.TotalSize), DrivePalette[i % DrivePalette.Length], 1));
+                }
+
+                // İç halka (Ring 2): Sistem doluluk / sağlık dengesi
+                segs.Add(new("health_ok", Loc.T("f3.rings.legend.health_ok"), ByteSize.Format(free), Math.Max(1, free), Color.Parse("#10B981"), 2));
+                segs.Add(new("health_warn", Loc.T("f3.rings.legend.health_warn"), ByteSize.Format(used), Math.Max(1, used), Color.Parse("#F43F5E"), 2));
+
                 RingCenterTitle = cleanableBytes > 0 ? ByteSize.Format(cleanableBytes) : ByteSize.Format(free);
                 RingCenterSubtitle = cleanableBytes > 0
                     ? Loc.T("f3.rings.within", ByteSize.Format(total))
-                    : Loc.T("f3.telemetry.free", ByteSize.Format(total));
+                    : Loc.T("f3.rings.within", ByteSize.Format(total));
             }
+            RingSegments = segs;
             LegendUsedText = ByteSize.Format(otherUsed);
             LegendFreeText = ByteSize.Format(free);
             LegendCleanText = cleanableBytes > 0 ? ByteSize.Format(cleanableBytes) : "—";
@@ -254,7 +304,7 @@ public sealed partial class HomeViewModel : PageViewModel
             Results.LoadReport(scopes);
             LastCleanableBytes = Results.CleanableBytes;
             LastFindingCount = Results.TotalFindings;
-            RefreshStorageRings(Results.CleanableBytes, Results.LargeFileBytes);
+            RefreshStorageRings(Results.CleanableBytes, Results.LargeFileBytes, Results.ProgramBytes);
             _navigate(Results);
         }
         catch (OperationCanceledException)
