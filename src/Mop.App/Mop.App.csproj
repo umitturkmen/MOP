@@ -5,6 +5,7 @@
     <AssemblyName>MOP</AssemblyName>
     <RootNamespace>Mop.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\mop.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
     <PublishAot>true</PublishAot>
@@ -20,6 +21,8 @@
   <ItemGroup>
     <!-- Schibsted Grotesk (SIL OFL 1.1), sabit ağırlıklar değişken fonttan üretildi. -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+    <AvaloniaResource Include="Assets\mop-logo.png" />
+    <AvaloniaResource Include="Assets\mop.ico" />
     <None Include="Assets\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="licenses\SchibstedGrotesk-OFL.txt" />
   </ItemGroup>
   <ItemGroup>
