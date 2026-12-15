@@ -143,8 +143,9 @@ public sealed partial class HomeViewModel : PageViewModel
             ct.ThrowIfCancellationRequested();
             steps[2].State = 1;
             ScanStatus = steps[2].Title;
-            var diskFindings = await ScanDiskAsync(p => SetProgress(0.46 + p * 0.24), ct);
+            var (diskFindings, largeFileFindings) = await ScanDiskAsync(p => SetProgress(0.46 + p * 0.24), ct);
             scopes.Add(new ScanScopeGroup("disk", Loc.T("scan.scope.disk"), "\uEDA2", diskFindings));
+            scopes.Add(new ScanScopeGroup("largefiles", Loc.T("scan.scope.largefiles"), "\uE8B7", largeFileFindings));
             steps[2].State = 2;
             ScanProgress = 0.70;
 
@@ -315,9 +316,11 @@ public sealed partial class HomeViewModel : PageViewModel
         return list;
     }
 
-    private static Task<IReadOnlyList<ScanFindingItem>> ScanDiskAsync(Action<double> reportProgress, CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    private static Task<(IReadOnlyList<ScanFindingItem> Disk, IReadOnlyList<ScanFindingItem> LargeFiles)> ScanDiskAsync(Action<double> reportProgress, CancellationToken ct) =>
+        Task.Run<(IReadOnlyList<ScanFindingItem>, IReadOnlyList<ScanFindingItem>)>(() =>
     {
         var list = new List<ScanFindingItem>();
+        var largeFiles = new List<ScanFindingItem>();
         var drives = DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed).ToList();
         foreach (var drive in drives)
         {
@@ -357,20 +360,20 @@ public sealed partial class HomeViewModel : PageViewModel
         }
         reportProgress(0.30);
 
-        // Tüm sabit disklerdeki en büyük dosyalar (>= 500 MB, hiçbiri varsayılan seçili değil)
+        // Tüm sabit disklerdeki en büyük dosyalar (>= 500 MB, ayrı grupta, hiçbiri varsayılan seçili değil)
         foreach (var (path, size) in FindLargeFilesAcrossDrives(drives, minBytes: 500L * 1024 * 1024, maxCount: 40, p => reportProgress(0.30 + p * 0.70), ct))
         {
             var fileName = Path.GetFileName(path);
-            list.Add(new ScanFindingItem(
+            largeFiles.Add(new ScanFindingItem(
                 ScanFindingKind.LargeFile,
-                Loc.T("scan.disk.large_file", fileName),
+                fileName,
                 path,
                 new SafetyRating(SafetyLevel.Preference, Loc.T("scan.disk.large_file.reason", fileName, ByteSize.Format(size))),
                 isChecked: false,
                 bytes: size,
                 payload: path));
         }
-        return list;
+        return (list, largeFiles);
     }, ct);
 
     private static List<(string Path, long Size)> FindLargeFilesAcrossDrives(IReadOnlyList<DriveInfo> drives, long minBytes, int maxCount, Action<double> reportProgress, CancellationToken ct)

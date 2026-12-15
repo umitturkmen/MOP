@@ -1075,6 +1075,7 @@
   "scan.scope.cleanup": "Cleanup",
   "scan.scope.repair": "Repair & Health",
   "scan.scope.disk": "Disk Analysis",
+  "scan.scope.largefiles": "Large Files",
   "scan.scope.programs": "Programs",
   "scan.scope.startup": "Startup",
   "scan.scope.privacy": "Privacy & Features",

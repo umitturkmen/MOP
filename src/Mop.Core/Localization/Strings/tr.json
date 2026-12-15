@@ -1075,6 +1075,7 @@
   "scan.scope.cleanup": "Temizlik",
   "scan.scope.repair": "Onarım & Sağlık",
   "scan.scope.disk": "Disk Analizi",
+  "scan.scope.largefiles": "Büyük Dosyalar",
   "scan.scope.programs": "Programlar",
   "scan.scope.startup": "Başlangıç",
   "scan.scope.privacy": "Gizlilik & Özellikler",
