@@ -125,7 +125,7 @@ Kaynak kısaltmaları:
 | "Muhtemel bloatware" etiketi | BCU, TRON | ✅ v0.1.4 (Win11Debloat önerileri, TR/EN) |
 | winget ile güncellemeler, "hepsini güncelle" | UGU, CTT | ✅ v0.1.4 |
 | Önceden yüklü uygulamaları (AppX) kaldırma | W11D, CTT, SOP, BN | ✅ v0.1.4 (Programlar → Önceden yüklü filtresi) |
-| Küratörlü uygulama kataloğu ile toplu kurulum | CTT (241 uygulama), OPT, WH | 📅 v0.2 |
+| Küratörlü uygulama kataloğu ile toplu kurulum | CTT (241 uygulama), OPT, WH | ✅ v0.4 (Uygulama yükle sayfası, winget ile sessiz) |
 | Scoop, Chocolatey, pip, npm gibi diğer paket yöneticileri | UGU | 📅 v0.3 |
 | Windows isteğe bağlı özellikleri (WSL, Sandbox, Hyper-V, .NET 3.5) | CTT, W11D, WH | 📅 v0.2 |
 | OneDrive ve Edge kaldırma | CTT, W11D, SOP | 📅 v0.2 |

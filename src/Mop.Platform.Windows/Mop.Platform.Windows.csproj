@@ -9,6 +9,7 @@
     <EmbeddedResource Include="Data\Win11Debloat\Tweaks\*.json" LogicalName="Mop.Tweaks.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Data\Win11Debloat\Tweaks\Apply\*.reg" LogicalName="Mop.Tweaks.Apply.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Data\Win11Debloat\Tweaks\Undo\*.reg" LogicalName="Mop.Tweaks.Undo.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Data\Winutil\applications.json" LogicalName="Mop.Winutil.applications.json" />
     <InternalsVisibleTo Include="Mop.Tests" />
   </ItemGroup>
   <ItemGroup>

@@ -15,6 +15,7 @@
     <DataTemplate DataType="vm:StartupViewModel"><v:StartupView /></DataTemplate>
     <DataTemplate DataType="vm:PrivacyViewModel"><v:PrivacyView /></DataTemplate>
     <DataTemplate DataType="vm:HardwareViewModel"><v:HardwareView /></DataTemplate>
+    <DataTemplate DataType="vm:InstallViewModel"><v:InstallView /></DataTemplate>
     <DataTemplate DataType="vm:ModulePlaceholderViewModel"><v:ModulePlaceholderView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
   </Application.DataTemplates>

@@ -144,3 +144,44 @@ public class WindowsProgramsIntegrationTests
         Assert.All(items, i => Assert.False(string.IsNullOrEmpty(i.Name)));
     }
 }
+
+public class AppCatalogTests
+{
+    [Fact]
+    public void Winutil_catalog_loads_with_winget_ids()
+    {
+        var apps = AppCatalog.Load();
+        Assert.True(apps.Count >= 200, $"{apps.Count} apps");
+        Assert.Contains(apps, a => a.WingetId == "7zip.7zip" && a.OpenSource);
+        Assert.All(apps, a => Assert.DoesNotContain(' ', a.WingetId));
+    }
+
+    [Fact]
+    public void Installed_ids_are_read_from_the_list_table()
+    {
+        var output = string.Join("\n",
+            "Name".PadRight(30) + "Id".PadRight(30) + "Version".PadRight(12) + "Source",
+            new string('-', 80),
+            "7-Zip 24.09 (x64)".PadRight(30) + "7zip.7zip".PadRight(30) + "24.09".PadRight(12) + "winget",
+            "Some MSIX app".PadRight(30) + "MSIX\\Some.App_1.0_x64__abc".PadRight(30) + "1.0");
+        var ids = WingetParser.ParseIds(output);
+        Assert.Contains("7zip.7zip", ids);
+        Assert.Contains("MSIX\\Some.App_1.0_x64__abc", ids);
+    }
+
+    [Fact]
+    public async Task Winget_list_works_on_this_machine()
+    {
+        var ids = await new WindowsAppInventory(new WindowsProgramsIntegrationTestsElevation(), new Mop.Platform.Windows.WindowsFileActions())
+            .ListInstalledIdsAsync(TestContext.Current.CancellationToken);
+        Assert.NotNull(ids);
+        Assert.NotEmpty(ids);
+    }
+}
+
+internal sealed class WindowsProgramsIntegrationTestsElevation : Mop.Core.Abstractions.IElevation
+{
+    public bool IsElevated => false;
+    public Task<int> RunElevatedAsync(string command, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException("no elevation in tests");
+}

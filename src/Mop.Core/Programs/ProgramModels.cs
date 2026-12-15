@@ -39,6 +39,9 @@ public sealed record InstalledApp(
     BloatRating Bloat = BloatRating.None,
     string? BloatNote = null);
 
+/// <summary>Kurulabilecek bir uygulama (winutil kataloğu).</summary>
+public sealed record CatalogApp(string Key, string Name, string Category, string? Description, string WingetId, bool OpenSource, string? Link);
+
 /// <summary>winget'in bildirdiği bir güncelleme.</summary>
 public sealed record AppUpdate(string Name, string Id, string Version, string Available);
 
@@ -60,6 +63,11 @@ public interface IAppInventory
 
     /// <summary>Güncellenebilir paketler; winget yoksa ya da çalışmadıysa null (boş liste "hepsi güncel" demektir).</summary>
     Task<IReadOnlyList<AppUpdate>?> ListUpdatesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>winget'in kurulu saydığı paket kimlikleri; winget çalışmazsa null.</summary>
+    Task<IReadOnlySet<string>?> ListInstalledIdsAsync(CancellationToken cancellationToken = default);
+
+    Task<bool> InstallAsync(string wingetId, Action<string> output, CancellationToken cancellationToken = default);
 
     /// <summary>Tek bir paketi (id) ya da hepsini (id null) günceller.</summary>
     Task<bool> UpgradeAsync(string? id, Action<string> output, CancellationToken cancellationToken = default);

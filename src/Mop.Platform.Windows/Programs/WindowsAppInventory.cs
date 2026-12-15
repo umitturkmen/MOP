@@ -313,6 +313,21 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
         return File.Exists(alias) ? alias : "winget.exe";
     }
 
+    public async Task<IReadOnlySet<string>?> ListInstalledIdsAsync(CancellationToken cancellationToken = default)
+    {
+        var (exitCode, output) = await RunWingetAsync(["list", "--accept-source-agreements", "--disable-interactivity"], null, cancellationToken);
+        return exitCode == -1 ? null : WingetParser.ParseIds(output);
+    }
+
+    public async Task<bool> InstallAsync(string wingetId, Action<string> output, CancellationToken cancellationToken = default)
+    {
+        Log.Info($"Installing {wingetId} with winget.");
+        var (exitCode, _) = await RunWingetAsync(
+            ["install", "--id", wingetId, "--exact", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"],
+            output, cancellationToken);
+        return exitCode == 0;
+    }
+
     public async Task<bool> UpgradeAsync(string? id, Action<string> output, CancellationToken cancellationToken = default)
     {
         string[] args = id is null

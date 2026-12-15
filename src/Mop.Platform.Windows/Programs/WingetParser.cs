@@ -36,6 +36,26 @@ public static class WingetParser
         return result;
     }
 
+    /// <summary>"winget list" tablosundaki kimlikler (ikinci sütun).</summary>
+    public static IReadOnlySet<string> ParseIds(string output)
+    {
+        var lines = output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        var dashes = Array.FindIndex(lines, l => l.Trim().Length > 10 && l.Trim().All(c => c == '-'));
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (dashes <= 0)
+            return ids;
+        var starts = ColumnStarts(lines[dashes - 1]);
+        if (starts.Count < 3)
+            return ids;
+        foreach (var line in lines.Skip(dashes + 1))
+        {
+            var id = Cell(line, starts, 1);
+            if (id.Length > 0 && !id.Contains(' ') && !id.Contains('…'))
+                ids.Add(id);
+        }
+        return ids;
+    }
+
     private static List<int> ColumnStarts(string header)
     {
         var starts = new List<int>();

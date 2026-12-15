@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.InstallView"
+             x:DataType="vm:InstallViewModel">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <StackPanel Grid.Row="0" Margin="56,44,56,0" Spacing="14">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <TextBlock Classes="lead" Text="{l:T install.lead}" MaxWidth="600" HorizontalAlignment="Left" />
+      <Grid ColumnDefinitions="440,220" ColumnSpacing="12" HorizontalAlignment="Left">
+        <TextBox Text="{Binding Search}" PlaceholderText="{l:T install.search}" />
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Classes="accent primary" Content="{Binding InstallText}" Command="{Binding InstallCommand}" />
+        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+      </StackPanel>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+      <Border Classes="rule" />
+    </StackPanel>
+
+    <ListBox Grid.Row="1" ItemsSource="{Binding Items}" Background="Transparent" Margin="48,4,48,8" IsEnabled="{Binding IsIdle}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:CatalogItem">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
+            <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <TextBlock Classes="muted small" Text="{Binding Description}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Description}" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Classes="small" Text="{l:T install.installed}" IsVisible="{Binding IsInstalled}"
+                       Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="3" Classes="muted small" Text="{Binding CategoryText}" VerticalAlignment="Center" MinWidth="110" TextAlignment="Right" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <Border Grid.Row="2" Background="{DynamicResource MopSidebar}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,1,0,0"
+            IsVisible="{Binding IsBusy}">
+      <ScrollViewer Margin="56,12,56,16" Height="140">
+        <ItemsControl ItemsSource="{Binding Output}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>
