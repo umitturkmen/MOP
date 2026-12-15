@@ -58,6 +58,12 @@ public sealed record FileHealthRow(FileHealthIssue Issue)
     public bool CanStripExif => Issue.Kind == FileIssueKind.HasExif;
 }
 
+public sealed class SimilarMediaGroupItem(SimilarMediaGroup group)
+{
+    public string Title { get; } = Loc.T("disk.similar.group", group.Label, ByteSize.Count(group.Paths.Count));
+    public IReadOnlyList<SelectablePath> Paths { get; } = group.Paths.Select((p, i) => new SelectablePath(p, i > 0)).ToList();
+}
+
 public sealed partial class DiskViewModel : PageViewModel
 {
     private const long DuplicateMinimum = 1024 * 1024;
@@ -601,6 +607,120 @@ public sealed partial class DiskViewModel : PageViewModel
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    // --- Benzer resim / video ve aynı müzik ---
+
+    public ObservableCollection<SimilarMediaGroupItem> SimilarMedia { get; } = [];
+
+    [ObservableProperty]
+    public partial string? SimilarStatus { get; private set; }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task FindSimilarImagesAsync()
+    {
+        if ((Current ?? Root) is not { } root)
+            return;
+        IsBusy = true;
+        SimilarMedia.Clear();
+        SimilarStatus = Loc.T("disk.similar.searching");
+        try
+        {
+            var groups = await Task.Run(() => SimilarMediaFinder.FindSimilarImages(root, LoadGrayscale9x8));
+            foreach (var g in groups.Take(300))
+                SimilarMedia.Add(new SimilarMediaGroupItem(g));
+            SimilarStatus = groups.Count == 0
+                ? Loc.T("disk.similar.none")
+                : Loc.T("disk.similar.found", ByteSize.Count(groups.Count));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task FindDuplicateMusicAsync()
+    {
+        if ((Current ?? Root) is not { } root)
+            return;
+        IsBusy = true;
+        SimilarMedia.Clear();
+        SimilarStatus = Loc.T("disk.similar.searching");
+        try
+        {
+            IReadOnlyList<SimilarMediaGroup>? groups = null;
+            if (SimilarMediaFinder.FindCzkawkaCli() is { } czkawka)
+                groups = await SimilarMediaFinder.RunCzkawkaAsync(czkawka, "music", root.FullPath);
+            groups ??= await Task.Run(() => SimilarMediaFinder.FindDuplicateMusicBuiltIn(root));
+            foreach (var g in groups.Take(300))
+                SimilarMedia.Add(new SimilarMediaGroupItem(g));
+            SimilarStatus = groups.Count == 0
+                ? Loc.T("disk.similar.none")
+                : Loc.T("disk.similar.found", ByteSize.Count(groups.Count));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task FindSimilarVideosAsync()
+    {
+        if ((Current ?? Root) is not { } root)
+            return;
+        if (SimilarMediaFinder.FindCzkawkaCli() is not { } czkawka)
+        {
+            SimilarStatus = Loc.T("disk.similar.noczkawka");
+            return;
+        }
+        IsBusy = true;
+        SimilarMedia.Clear();
+        SimilarStatus = Loc.T("disk.similar.searching");
+        try
+        {
+            var groups = await SimilarMediaFinder.RunCzkawkaAsync(czkawka, "video", root.FullPath) ?? [];
+            foreach (var g in groups.Take(300))
+                SimilarMedia.Add(new SimilarMediaGroupItem(g));
+            SimilarStatus = groups.Count == 0
+                ? Loc.T("disk.similar.none")
+                : Loc.T("disk.similar.found", ByteSize.Count(groups.Count));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void RecycleSimilarMedia()
+    {
+        var selected = SimilarMedia.SelectMany(g => g.Paths).Where(p => p.IsChecked).Select(p => p.Path).ToList();
+        if (selected.Count == 0 || !_files.MoveToRecycleBin(selected))
+            return;
+        SimilarStatus = Loc.T("disk.dup.recycled", ByteSize.Count(selected.Count));
+        SimilarMedia.Clear();
+    }
+
+    private static byte[]? LoadGrayscale9x8(string path)
+    {
+        try
+        {
+            using var bitmap = SkiaSharp.SKBitmap.Decode(path);
+            if (bitmap is null || bitmap.Width == 0 || bitmap.Height == 0)
+                return null;
+            var info = new SkiaSharp.SKImageInfo(PerceptualHash.GridWidth, PerceptualHash.GridHeight, SkiaSharp.SKColorType.Gray8);
+            using var resized = bitmap.Resize(info, SkiaSharp.SKSamplingOptions.Default);
+            if (resized is null)
+                return null;
+            var bytes = resized.Bytes;
+            return bytes.Length >= 72 ? bytes : null;
+        }
+        catch
+        {
+            return null;
         }
     }
 }

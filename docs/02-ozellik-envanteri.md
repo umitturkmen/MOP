@@ -111,7 +111,7 @@ Kaynak kısaltmaları:
 | Arama/filtre (ad, boyut, tür, sahibi, regex) | WDS | ✅ v0.5 (ad, joker, düzenli ifade, en az boyut, tür; dosya sahibi ⛔: her dosya için güvenlik bilgisi okumak taramayı çok yavaşlatır) |
 | Taramayı kaydet/yükle (CSV/JSON) | WDS | ✅ v0.5 (en büyük dosyalar CSV; tam tarama .mopscan olarak kaydedilip açılır) |
 | NTFS sıkıştırma | WDS | ✅ v0.5 (açık klasörü sıkıştır / aç, compact.exe) |
-| Benzer resim/video, aynı müzik | CZ | 📅 v0.4 (czkawka CLI yan süreç) |
+| Benzer resim/video, aynı müzik | CZ | ✅ v0.5 (Disk analizi → Benzer medya: yerleşik 64-bit dHash ile benzer resimler, ID3v1/ad ile aynı müzikler; video ve müzik için czkawka_cli yan süreç desteği) |
 | Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme | CZ | ✅ v0.5 (Disk analizi → Dosya sağlığı sekmesi: başlık baytlarına göre uzantı, bozuk resim/ZIP/PDF, uzun/sorunlu adlar, kayıpsız JPEG EXIF/GPS temizleme) |
 | Silinmiş dosya kurtarma | WDS | 📅 v0.5 |
 | Bulut depolama analizi, izin raporu | WDS | ⛔ ev kullanıcısı için gereksiz |

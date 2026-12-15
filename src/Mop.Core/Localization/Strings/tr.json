@@ -762,5 +762,15 @@
   "disk.health.kind.HasExif": "EXIF / konum",
   "disk.health.stripexif": "EXIF temizle",
   "disk.health.stripall": "Tüm EXIF verilerini temizle",
-  "disk.health.stripped": "{0} fotoğraftan EXIF/konum verisi kayıpsız temizlendi."
+  "disk.health.stripped": "{0} fotoğraftan EXIF/konum verisi kayıpsız temizlendi.",
+  "disk.tab.similar": "Benzer medya",
+  "disk.similar.lead": "Algısal özet (dHash) ile birbirine çok benzeyen fotoğrafları ve aynı müzik parçalarını bulur. Benzer videolar için czkawka_cli (PATH ya da veri klasöründe) kullanılır.",
+  "disk.similar.images": "Benzer resimler",
+  "disk.similar.music": "Aynı müzikler",
+  "disk.similar.videos": "Benzer videolar (czkawka)",
+  "disk.similar.searching": "Benzer medya taranıyor…",
+  "disk.similar.none": "Benzer medya bulunamadı.",
+  "disk.similar.found": "{0} benzer grup bulundu.",
+  "disk.similar.noczkawka": "Benzer video taraması için czkawka_cli.exe gerekir (PATH'e ya da MOP veri klasörüne koyabilirsin).",
+  "disk.similar.group": "{0} ({1} dosya)"
 }

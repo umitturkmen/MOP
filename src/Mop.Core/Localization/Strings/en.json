@@ -762,5 +762,15 @@
   "disk.health.kind.HasExif": "EXIF / GPS",
   "disk.health.stripexif": "Strip EXIF",
   "disk.health.stripall": "Strip all EXIF metadata",
-  "disk.health.stripped": "Losslessly stripped EXIF/GPS metadata from {0} photos."
+  "disk.health.stripped": "Losslessly stripped EXIF/GPS metadata from {0} photos.",
+  "disk.tab.similar": "Similar media",
+  "disk.similar.lead": "Finds visually similar photos using perceptual hashing (dHash) and duplicate music tracks. Similar videos use czkawka_cli if placed on PATH or in MOP's data folder.",
+  "disk.similar.images": "Similar images",
+  "disk.similar.music": "Duplicate music",
+  "disk.similar.videos": "Similar videos (czkawka)",
+  "disk.similar.searching": "Scanning similar media…",
+  "disk.similar.none": "No similar media found.",
+  "disk.similar.found": "{0} similar groups found.",
+  "disk.similar.noczkawka": "Similar video scanning requires czkawka_cli.exe (place it on PATH or in MOP's data folder).",
+  "disk.similar.group": "{0} ({1} files)"
 }

@@ -375,6 +375,41 @@
           </ListBox>
         </Grid>
       </TabItem>
+
+      <TabItem Header="{l:T disk.tab.similar}">
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="muted" Text="{l:T disk.similar.lead}" TextWrapping="Wrap" MaxWidth="660" HorizontalAlignment="Left" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="accent" Content="{l:T disk.similar.images}" Command="{Binding FindSimilarImagesCommand}" />
+              <Button Content="{l:T disk.similar.music}" Command="{Binding FindDuplicateMusicCommand}" />
+              <Button Content="{l:T disk.similar.videos}" Command="{Binding FindSimilarVideosCommand}" />
+              <TextBlock Text="{Binding SimilarStatus}" VerticalAlignment="Center" FontWeight="Medium" />
+            </StackPanel>
+          </StackPanel>
+          <ScrollViewer Grid.Row="1" Margin="0,10">
+            <ItemsControl ItemsSource="{Binding SimilarMedia}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SimilarMediaGroupItem">
+                  <StackPanel Margin="0,0,0,14" Spacing="4">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding Paths}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SelectablePath">
+                          <CheckBox IsChecked="{Binding IsChecked}">
+                            <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                          </CheckBox>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Button Grid.Row="2" Content="{l:T disk.empty.recycle}" Command="{Binding RecycleSimilarMediaCommand}" HorizontalAlignment="Left" />
+        </Grid>
+      </TabItem>
     </TabControl>
   </Grid>
 </UserControl>
