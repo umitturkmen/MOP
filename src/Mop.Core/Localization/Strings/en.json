@@ -749,5 +749,18 @@
   "hardware.io.stop": "Stop",
   "hardware.io.idle": "No noticeable disk activity right now.",
   "hardware.io.read": "Read: {0}/s",
-  "hardware.io.write": "Write: {0}/s"
+  "hardware.io.write": "Write: {0}/s",
+  "disk.tab.health": "File health",
+  "disk.health.lead": "Finds corrupt images and archives, mismatched file extensions, problematic filenames, and EXIF/GPS metadata in photos.",
+  "disk.health.scan": "Scan file health",
+  "disk.health.scanning": "Checking files…",
+  "disk.health.none": "No file issues or EXIF metadata found.",
+  "disk.health.found": "{0} findings.",
+  "disk.health.kind.BrokenFile": "Corrupt file",
+  "disk.health.kind.WrongExtension": "Wrong extension",
+  "disk.health.kind.BadFileName": "Bad filename",
+  "disk.health.kind.HasExif": "EXIF / GPS",
+  "disk.health.stripexif": "Strip EXIF",
+  "disk.health.stripall": "Strip all EXIF metadata",
+  "disk.health.stripped": "Losslessly stripped EXIF/GPS metadata from {0} photos."
 }

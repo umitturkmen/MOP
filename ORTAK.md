@@ -94,7 +94,7 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
 - **Disk analizi**: paralel tarama (C: 2,3 milyon dosya ~20-40 sn), treemap, en büyük dosyalar (CSV), dosya türleri, kopya dosyalar
   (Geri Dönüşüm Kutusu ya da hardlink), boş klasör/dosyalar, kırık kısayollar, arama (joker, regex, boyut, tür), taramayı
   kaydet/aç (.mopscan), NTFS sıkıştırma, güvenli silme, klasörü başka diske taşıma (junction, geri taşınabilir),
-  "Kim kullanıyor?" (Restart Manager).
+  "Kim kullanıyor?" (Restart Manager), dosya sağlığı (bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, kayıpsız JPEG EXIF/GPS temizleme).
 - **Programlar**: Win32 + Store + Steam + Scoop/Chocolatey/pip/npm tek listede, toplu kaldırma, artık tarama (klasör, HKCU, yetim başlangıç kayıtları ve servisler),
   winget ve paket yöneticisi güncellemeleri, Win11Debloat'ın şişkin uygulama önerileri.
 - **Uygulama yükle**: winutil kataloğundan toplu sessiz kurulum (winget).
@@ -118,8 +118,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 4. ~~**DNS-over-HTTPS**~~ ✅ (Ağ sayfasında Windows 11 DoH şablonu desteği, Otomatik'e dönünce geri alınır)
 5. ~~**Scoop / Chocolatey / pip / npm global paketleri**~~ ✅ (Programlar'da ek kaynak olarak listeleme, güncelleme ve kaldırma)
 6. ~~**Disk etkinliği izleme**~~ ✅ (Donanım sayfasında GetProcessIoCounters ile canlı süreç bazlı okuma/yazma izleme)
-7. **Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme** (czkawka fikri): başlık baytlarına göre tür tespiti,
-   açılamayan resim/arşivler, uzun ya da geçersiz adlar, fotoğraflardan konum/EXIF temizleme.
+7. ~~**Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme**~~ ✅ (Disk analizi → Dosya sağlığı sekmesi; kayıpsız JPEG EXIF/GPS temizleyici dahil)
 8. **Benzer resim/video ve aynı müzik**: algısal hash (pHash/dHash) ile benzer resimler; videolar ve müzik için czkawka CLI'yi yan
    süreç olarak kullanma seçeneği.
 9. **Kullanıcı klasörlerinin yerini değiştirme** (Belgeler, İndirilenler… başka sürücüye; Shell Folders) ve varsayılan uygulama atama.

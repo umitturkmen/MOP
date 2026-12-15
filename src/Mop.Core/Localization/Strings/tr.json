@@ -749,5 +749,18 @@
   "hardware.io.stop": "Durdur",
   "hardware.io.idle": "Şu an belirgin disk etkinliği yok.",
   "hardware.io.read": "Okuma: {0}/sn",
-  "hardware.io.write": "Yazma: {0}/sn"
+  "hardware.io.write": "Yazma: {0}/sn",
+  "disk.tab.health": "Dosya sağlığı",
+  "disk.health.lead": "Açık klasördeki bozuk resim ve arşivleri, başlığıyla uyuşmayan uzantıları, sorunlu dosya adlarını ve fotoğraflardaki EXIF/konum verilerini bulur.",
+  "disk.health.scan": "Dosya sağlığını tara",
+  "disk.health.scanning": "Dosyalar inceleniyor…",
+  "disk.health.none": "Sorunlu dosya ya da EXIF verisi bulunamadı.",
+  "disk.health.found": "{0} bulgu.",
+  "disk.health.kind.BrokenFile": "Bozuk dosya",
+  "disk.health.kind.WrongExtension": "Yanlış uzantı",
+  "disk.health.kind.BadFileName": "Sorunlu ad",
+  "disk.health.kind.HasExif": "EXIF / konum",
+  "disk.health.stripexif": "EXIF temizle",
+  "disk.health.stripall": "Tüm EXIF verilerini temizle",
+  "disk.health.stripped": "{0} fotoğraftan EXIF/konum verisi kayıpsız temizlendi."
 }

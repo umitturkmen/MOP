@@ -50,6 +50,14 @@ public sealed class DuplicateGroupItem(DuplicateGroup group)
 
 public sealed record ExtensionItem(string Extension, string SizeText, string CountText, double Fraction);
 
+public sealed record FileHealthRow(FileHealthIssue Issue)
+{
+    public string Path => Issue.Path;
+    public string Detail => Issue.Detail;
+    public string KindText { get; } = Loc.T($"disk.health.kind.{Issue.Kind}");
+    public bool CanStripExif => Issue.Kind == FileIssueKind.HasExif;
+}
+
 public sealed partial class DiskViewModel : PageViewModel
 {
     private const long DuplicateMinimum = 1024 * 1024;
@@ -525,5 +533,74 @@ public sealed partial class DiskViewModel : PageViewModel
         Status = Loc.T("disk.empty.recycled", ByteSize.Count(selected.Count));
         EmptyFolders = EmptyFolders.Where(p => !p.IsChecked).ToList();
         EmptyFiles = EmptyFiles.Where(p => !p.IsChecked).ToList();
+    }
+
+    // --- Dosya sağlığı (bozuk dosya, yanlış uzantı, sorunlu ad, EXIF) ---
+
+    public ObservableCollection<FileHealthRow> HealthIssues { get; } = [];
+
+    [ObservableProperty]
+    public partial string? HealthStatus { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasExifIssues { get; private set; }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task AnalyzeHealthAsync()
+    {
+        if ((Current ?? Root) is not { } root)
+            return;
+        IsBusy = true;
+        HealthIssues.Clear();
+        HasExifIssues = false;
+        HealthStatus = Loc.T("disk.health.scanning");
+        try
+        {
+            var issues = await Task.Run(() => FileHealthAnalyzer.AnalyzeTree(root));
+            foreach (var issue in issues)
+                HealthIssues.Add(new FileHealthRow(issue));
+            HasExifIssues = issues.Any(i => i.Kind == FileIssueKind.HasExif);
+            HealthStatus = issues.Count == 0
+                ? Loc.T("disk.health.none")
+                : Loc.T("disk.health.found", ByteSize.Count(issues.Count));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void StripOneExif(FileHealthRow row)
+    {
+        if (!row.CanStripExif)
+            return;
+        if (ExifStripper.StripFileInPlace(row.Path))
+        {
+            HealthIssues.Remove(row);
+            HasExifIssues = HealthIssues.Any(i => i.CanStripExif);
+            HealthStatus = Loc.T("disk.health.stripped", "1");
+        }
+    }
+
+    [RelayCommand]
+    private async Task StripAllExifAsync()
+    {
+        var targets = HealthIssues.Where(i => i.CanStripExif).ToList();
+        if (targets.Count == 0)
+            return;
+        IsBusy = true;
+        try
+        {
+            var stripped = await Task.Run(() => targets.Where(t => ExifStripper.StripFileInPlace(t.Path)).ToList());
+            foreach (var item in stripped)
+                HealthIssues.Remove(item);
+            HasExifIssues = HealthIssues.Any(i => i.CanStripExif);
+            HealthStatus = Loc.T("disk.health.stripped", ByteSize.Count(stripped.Count));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 }

@@ -112,7 +112,7 @@ Kaynak kısaltmaları:
 | Taramayı kaydet/yükle (CSV/JSON) | WDS | ✅ v0.5 (en büyük dosyalar CSV; tam tarama .mopscan olarak kaydedilip açılır) |
 | NTFS sıkıştırma | WDS | ✅ v0.5 (açık klasörü sıkıştır / aç, compact.exe) |
 | Benzer resim/video, aynı müzik | CZ | 📅 v0.4 (czkawka CLI yan süreç) |
-| Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme | CZ | 📅 v0.4 |
+| Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme | CZ | ✅ v0.5 (Disk analizi → Dosya sağlığı sekmesi: başlık baytlarına göre uzantı, bozuk resim/ZIP/PDF, uzun/sorunlu adlar, kayıpsız JPEG EXIF/GPS temizleme) |
 | Silinmiş dosya kurtarma | WDS | 📅 v0.5 |
 | Bulut depolama analizi, izin raporu | WDS | ⛔ ev kullanıcısı için gereksiz |
 
