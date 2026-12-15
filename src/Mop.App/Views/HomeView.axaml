@@ -6,76 +6,168 @@
              x:Class="Mop.App.Views.HomeView"
              x:DataType="vm:HomeViewModel">
   <Grid>
-    <!-- Normal Ana Sayfa Görünümü -->
-    <ScrollViewer IsVisible="{Binding !IsScanning}">
-      <Grid Classes="page">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" MaxWidth="760" />
-        </Grid.ColumnDefinitions>
-        <StackPanel Spacing="52">
+    <!-- F3 İki Sütunlu Ana Sayfa: Sol Çalışma Alanı + Sağ 310px Çok Katmanlı Yuvarlak Halka Sahnesi -->
+    <Grid ColumnDefinitions="*,310" IsVisible="{Binding !IsScanning}">
 
-          <!-- Durum: sayfanın tek büyük öğesi; tarama sonucunu söyler. -->
-          <StackPanel Spacing="14" MaxWidth="620" HorizontalAlignment="Left">
-            <TextBlock Classes="hero" Text="{Binding HeroTitle}" />
-            <TextBlock Classes="lead" Text="{Binding HeroText}" />
-            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
-              <Button Classes="accent primary" Content="{l:T home.scan}" Command="{Binding ScanCommand}"
-                      IsEnabled="{Binding !IsScanning}" />
-              <Button Classes="primary" Content="{l:T scan.open_results}" Command="{Binding OpenResultsCommand}"
-                      IsVisible="{Binding HasScanned}" />
+      <!-- Sol Ana İçerik -->
+      <ScrollViewer Grid.Column="0">
+        <StackPanel Margin="36,30,36,36" Spacing="28">
+
+          <!-- Hero ve Birincil Aksiyon -->
+          <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding MachineName}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+              <TextBlock Text="•" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding OsName}" FontSize="12" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+              <Border Background="{DynamicResource MopAccentSoft}" CornerRadius="4" Padding="6,2">
+                <TextBlock Text="{Binding AdminStatus}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MopAccent}" />
+              </Border>
+            </StackPanel>
+
+            <TextBlock Classes="hero" Text="{Binding HeroTitle}" FontSize="34" LineHeight="40" />
+            <TextBlock Classes="lead" Text="{Binding HeroText}" MaxWidth="560" HorizontalAlignment="Left" />
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+              <Button Classes="accent primary" Content="{l:T home.scan}" Command="{Binding ScanCommand}" IsEnabled="{Binding !IsScanning}" />
+              <Button Classes="primary" Content="{l:T scan.open_results}" Command="{Binding OpenResultsCommand}" IsVisible="{Binding HasScanned}" />
             </StackPanel>
           </StackPanel>
 
-          <!-- Bu bilgisayar: etiket / değer satırları. -->
+          <!-- Araçlar ve Modüller (Temiz 2 sütunlu grid) -->
           <StackPanel Spacing="10">
-            <TextBlock Classes="section" Text="{l:T home.system}" />
-            <Border Classes="rule" />
-            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" Margin="0,4,0,0">
-              <TextBlock Grid.Row="0" Classes="muted" Text="{l:T home.os}" />
-              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OsName}" FontWeight="Medium" />
-              <TextBlock Grid.Row="1" Classes="muted" Text="{l:T home.version}" />
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OsVersion}" />
-              <TextBlock Grid.Row="2" Classes="muted" Text="{l:T home.arch}" />
-              <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Architecture}" />
-              <TextBlock Grid.Row="3" Classes="muted" Text="{l:T home.machine}" />
-              <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding MachineName}" />
-              <TextBlock Grid.Row="4" Classes="muted" Text="{l:T home.admin}" />
-              <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AdminStatus}" />
+            <TextBlock Text="{l:T f3.home.quickmodules}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource MopMuted}" />
+            <Border Classes="group" Padding="6">
+              <ItemsControl ItemsSource="{Binding Modules}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PageViewModel">
+                    <Button Classes="row" Padding="12,11" Margin="2"
+                            Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource MopSurfaceAlt}" VerticalAlignment="Center">
+                          <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="16" Foreground="{DynamicResource MopAccent}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" />
+                          <TextBlock Classes="muted small" Text="{Binding Description}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </StackPanel>
+
+          <!-- Sistem Bilgisi Özet Şeridi -->
+          <Border Classes="group" Padding="16,12">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="muted small" Text="{l:T home.os}" />
+                <TextBlock Text="{Binding OsName}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="muted small" Text="{l:T home.version}" />
+                <TextBlock Text="{Binding OsVersion}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="2">
+                <TextBlock Classes="muted small" Text="{l:T home.arch}" />
+                <TextBlock Text="{Binding Architecture}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" />
+              </StackPanel>
             </Grid>
-          </StackPanel>
-
-          <!-- Modüller: tıklanınca o modüle gider. -->
-          <StackPanel Spacing="10">
-            <TextBlock Classes="section" Text="{l:T home.modules}" />
-            <Border Classes="rule" />
-            <ItemsControl ItemsSource="{Binding Modules}" Margin="-12,0">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PageViewModel">
-                  <Button Classes="row"
-                          Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenCommand}"
-                          CommandParameter="{Binding}">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                      <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="18" Foreground="{DynamicResource MopAccent}"
-                                 VerticalAlignment="Top" Margin="0,2,0,0" />
-                      <StackPanel Grid.Column="1" Spacing="3">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                        <TextBlock Classes="muted" Text="{Binding Description}" />
-                      </StackPanel>
-                      <TextBlock Grid.Column="2" Classes="muted small" Text="{Binding StatusText}" VerticalAlignment="Center" />
-                    </Grid>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
+          </Border>
         </StackPanel>
-      </Grid>
-    </ScrollViewer>
+      </ScrollViewer>
 
-    <!-- Animasyonlu Kapsamlı Tarama Yükleme Ekranı -->
+      <!-- F3 Sağ Sabit Çok Katmanlı Yuvarlak Halka Sahnesi -->
+      <Border Grid.Column="1" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="1,0,0,0">
+        <DockPanel Margin="20,18,20,20">
+
+          <!-- Üst Başlık & Sürücü Sayısı -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <TextBlock Text="{l:T f3.rings.title}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Background="{DynamicResource MopSurfaceAlt}" CornerRadius="5" Padding="8,3">
+              <TextBlock Text="{Binding DrivesBadgeText}" FontFamily="Cascadia Mono, Consolas" FontSize="11" FontWeight="SemiBold" />
+            </Border>
+          </Grid>
+
+          <!-- En Altta Ana Aksiyon -->
+          <Button DockPanel.Dock="Bottom" Classes="accent primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="{l:T home.scan}" Command="{Binding ScanCommand}" Margin="0,12,0,0" />
+
+          <!-- Ortada Çok Katmanlı Yuvarlak Halkalar + Lejand + Sürücüler -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="14">
+              <c:StorageRingsControl Width="210" Height="210" HorizontalAlignment="Center"
+                                     Segment1="{Binding RingUsed}"
+                                     Segment2="{Binding RingLarge}"
+                                     Segment3="{Binding RingCleanable}"
+                                     Segment4="{Binding RingFree}"
+                                     InnerPrimary="{Binding RingInnerUsed}"
+                                     InnerSecondary="{Binding RingInnerFree}"
+                                     CenterTitle="{Binding RingCenterTitle}"
+                                     CenterSubtitle="{Binding RingCenterSubtitle}" />
+
+              <!-- 2x2 Renkli Lejand -->
+              <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.clean}" />
+                  <TextBlock Classes="small" Text="{Binding LegendCleanText}" FontWeight="SemiBold" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="8" Height="8" Fill="#F59E0B" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.large}" />
+                  <TextBlock Classes="small" Text="{Binding LegendLargeText}" FontWeight="SemiBold" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="8" Height="8" Fill="#3B82F6" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.used}" />
+                  <TextBlock Classes="small" Text="{Binding LegendUsedText}" FontWeight="SemiBold" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="8" Height="8" Fill="#22C55E" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.free}" />
+                  <TextBlock Classes="small" Text="{Binding LegendFreeText}" FontWeight="SemiBold" />
+                </StackPanel>
+              </Grid>
+
+              <Border Classes="rule" />
+
+              <!-- Sabit Sürücüler Listesi -->
+              <StackPanel Spacing="8">
+                <TextBlock Text="{l:T f3.home.drives}" FontFamily="Cascadia Mono, Consolas" FontSize="10.5" Foreground="{DynamicResource MopMuted}" />
+                <ItemsControl ItemsSource="{Binding FixedDrives}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HomeDriveSummary">
+                      <StackPanel Spacing="4" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                          <TextBlock Text="{Binding Name}" FontFamily="Cascadia Mono, Consolas" FontWeight="Bold" FontSize="12.5" />
+                          <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding FreeText}" HorizontalAlignment="Right" />
+                          <TextBlock Grid.Column="2" Text="{Binding PctText}" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" FontSize="12" />
+                        </Grid>
+                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding UsedFraction}" Height="5" MinHeight="5" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Animasyonlu 60fps Kapsamlı Tarama Yükleme Ekranı -->
     <Grid IsVisible="{Binding IsScanning}" Background="{DynamicResource MopBackground}">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="20" MaxWidth="540" Margin="32">
-        <c:ScanRadarControl Width="190" Height="190" HorizontalAlignment="Center"
+        <c:ScanRadarControl Width="200" Height="200" HorizontalAlignment="Center"
                             IsActive="{Binding IsScanning}" Progress="{Binding ScanProgress}" />
 
         <StackPanel Spacing="6" HorizontalAlignment="Center">

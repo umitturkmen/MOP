@@ -1091,5 +1091,16 @@
   "scan.disk.large_file": "Büyük dosya: {0}",
   "scan.disk.large_file.reason": "{0} ({1}): diskinizde büyük yer kaplayan bir dosyadır. Seçerseniz Geri Dönüşüm Kutusu'na taşınır; artık gerekmiyorsa yer açabilirsiniz.",
   "scan.crash.found": "Son 90 günde {0} sistem çökmesi / beklenmedik kapanma kaydı",
-  "scan.home.done": "{0} bulgu ve {1} temizlenebilir alan tespit edildi."
+  "scan.home.done": "{0} bulgu ve {1} temizlenebilir alan tespit edildi.",
+  "f3.theme.toggle": "Karanlık / Aydınlık temayı değiştir",
+  "f3.telemetry.free": "{0} boş",
+  "f3.rings.title": "DEPOLAMA & SAĞLIK",
+  "f3.rings.drives": "{0} Disk",
+  "f3.rings.within": "{0} içinde",
+  "f3.rings.legend.clean": "Önbellek",
+  "f3.rings.legend.large": "Büyük Dosya",
+  "f3.rings.legend.used": "Kullanılan",
+  "f3.rings.legend.free": "Boş Alan",
+  "f3.home.drives": "Sürücüler",
+  "f3.home.quickmodules": "Araçlar ve Modüller"
 }

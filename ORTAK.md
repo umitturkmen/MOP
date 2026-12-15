@@ -34,8 +34,7 @@ CrystalDiskInfo, LibreHardwareMonitor gibi beğenilen projelerin en iyi özellik
   hosts, path, mft-scan, mft-deleted, mft-recover, edge-remove, contextmenu.
 - **Yerelleştirme**: `src/Mop.Core/Localization/Strings/tr.json` ve `en.json`. İki dosyada anahtar kümesi birebir aynı olmalı (test var).
   XAML'de `{l:T anahtar}`, kodda `Loc.T("anahtar", args)`.
-- **Tasarım**: kendi tema sözlükleri (`App.axaml`), yazı tipi Schibsted Grotesk (gömülü). Renk paleti "atölye ve temiz su"
-  (koyu: #182025 zemin, #3DBDB2 vurgu; tehlike rengi `MopDanger`). Simgeler Segoe Fluent Icons; C# içinde **`\uXXXX` kaçışıyla** yazılır.
+- **Tasarım**: F3 (Telemetry Rail + Sağ Halka Sahnesi) tasarım sistemi (`App.axaml`), yazı tipi Schibsted Grotesk (gömülü). Sol 58px ince ikon rayı (altta tek tıkla Karanlık/Aydınlık tema geçişi), üstte 48px canlı CPU/RAM/Disk sparkline telemetri şeridi, Ana Sayfa ve Tarama Raporu'nda sağda çok katmanlı yuvarlak depolama halkaları (`StorageRingsControl`). Renk paleti yüksek kontrastlı karbon/buz beyazı + Braun turuncusu (`#FF5C28` / `#E04412`); güvenlik damgaları `MopSafe` / `MopWarn` / `MopDanger`. Simgeler Segoe Fluent Icons; C# içinde **`\uXXXX` kaçışıyla** yazılır.
   Sınıflar: hero, title, section, lead, muted, small, icon, rule, group, page, primary, accent.
 - **Tweak (ayar) motoru**: Win11Debloat .reg dosyaları + MOP'un kendi ayarları (`src/Mop.Platform.Windows/Data/Mop/Tweaks.json`).
   Uygulamadan önce yedek alınır, geri alma yedekten birebir yapılır.

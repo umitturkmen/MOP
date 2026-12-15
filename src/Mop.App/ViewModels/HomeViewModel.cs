@@ -32,6 +32,8 @@ public sealed partial class ScanStepStatus(string title) : ObservableObject
     };
 }
 
+public sealed record HomeDriveSummary(string Name, string FreeText, string PctText, double UsedFraction);
+
 public sealed partial class HomeViewModel : PageViewModel
 {
     private readonly SystemSummary _summary;
@@ -43,6 +45,7 @@ public sealed partial class HomeViewModel : PageViewModel
         _summary = systemInfo.GetSummary();
         Results = results;
         _navigate = navigate;
+        RefreshStorageRings(cleanableBytes: 0, largeFileBytes: 0);
     }
 
     public ScanResultsViewModel Results { get; }
@@ -52,6 +55,66 @@ public sealed partial class HomeViewModel : PageViewModel
     public string Architecture => _summary.Architecture;
     public string MachineName => _summary.MachineName;
     public string AdminStatus => Loc.T(_summary.IsElevated ? "home.admin.yes" : "home.admin.no");
+
+    // --- F3 Sağ Halka Sahnesi Verileri ---
+    [ObservableProperty] public partial IReadOnlyList<HomeDriveSummary> FixedDrives { get; private set; } = [];
+    [ObservableProperty] public partial string DrivesBadgeText { get; private set; } = "";
+    [ObservableProperty] public partial double RingUsed { get; private set; }
+    [ObservableProperty] public partial double RingLarge { get; private set; }
+    [ObservableProperty] public partial double RingCleanable { get; private set; }
+    [ObservableProperty] public partial double RingFree { get; private set; }
+    [ObservableProperty] public partial double RingInnerUsed { get; private set; }
+    [ObservableProperty] public partial double RingInnerFree { get; private set; }
+    [ObservableProperty] public partial string RingCenterTitle { get; private set; } = "";
+    [ObservableProperty] public partial string RingCenterSubtitle { get; private set; } = "";
+    [ObservableProperty] public partial string LegendUsedText { get; private set; } = "";
+    [ObservableProperty] public partial string LegendFreeText { get; private set; } = "";
+    [ObservableProperty] public partial string LegendCleanText { get; private set; } = "—";
+    [ObservableProperty] public partial string LegendLargeText { get; private set; } = "—";
+
+    private void RefreshStorageRings(long cleanableBytes, long largeFileBytes)
+    {
+        try
+        {
+            var drives = DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed).ToList();
+            FixedDrives = drives.Select(d =>
+            {
+                var usedFrac = d.TotalSize == 0 ? 0 : Math.Clamp(1.0 - (double)d.AvailableFreeSpace / d.TotalSize, 0, 1);
+                return new HomeDriveSummary(
+                    d.Name.TrimEnd('\\'),
+                    Loc.T("f3.telemetry.free", ByteSize.Format(d.AvailableFreeSpace)),
+                    $"{Math.Round(usedFrac * 100):0}%",
+                    usedFrac);
+            }).ToList();
+
+            var total = drives.Sum(d => d.TotalSize);
+            var free = drives.Sum(d => d.AvailableFreeSpace);
+            var used = Math.Max(0, total - free);
+            var otherUsed = Math.Max(0, used - cleanableBytes - largeFileBytes);
+
+            DrivesBadgeText = Loc.T("f3.rings.drives", ByteSize.Count(drives.Count));
+            if (total > 0)
+            {
+                RingUsed = (double)otherUsed / total;
+                RingLarge = (double)largeFileBytes / total;
+                RingCleanable = (double)cleanableBytes / total;
+                RingFree = (double)free / total;
+                RingInnerUsed = (double)used / total;
+                RingInnerFree = (double)free / total;
+                RingCenterTitle = cleanableBytes > 0 ? ByteSize.Format(cleanableBytes) : ByteSize.Format(free);
+                RingCenterSubtitle = cleanableBytes > 0
+                    ? Loc.T("f3.rings.within", ByteSize.Format(total))
+                    : Loc.T("f3.telemetry.free", ByteSize.Format(total));
+            }
+            LegendUsedText = ByteSize.Format(otherUsed);
+            LegendFreeText = ByteSize.Format(free);
+            LegendCleanText = cleanableBytes > 0 ? ByteSize.Format(cleanableBytes) : "—";
+            LegendLargeText = largeFileBytes > 0 ? ByteSize.Format(largeFileBytes) : "—";
+        }
+        catch (Exception)
+        {
+        }
+    }
 
     /// <summary>Ana sayfada listelenen modüller (ana pencere doldurur).</summary>
     public IReadOnlyList<PageViewModel> Modules { get; set; } = [];
@@ -191,6 +254,7 @@ public sealed partial class HomeViewModel : PageViewModel
             Results.LoadReport(scopes);
             LastCleanableBytes = Results.CleanableBytes;
             LastFindingCount = Results.TotalFindings;
+            RefreshStorageRings(Results.CleanableBytes, Results.LargeFileBytes);
             _navigate(Results);
         }
         catch (OperationCanceledException)

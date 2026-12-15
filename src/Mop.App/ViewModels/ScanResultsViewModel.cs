@@ -133,7 +133,23 @@ public sealed partial class ScanResultsViewModel : PageViewModel
     public string ApplyButtonText => Loc.T("scan.apply", ByteSize.Count(SelectedCount));
 
     public long CleanableBytes { get; private set; }
+    public long LargeFileBytes { get; private set; }
     public int TotalFindings { get; private set; }
+
+    // --- F3 Sağ Halka Paneli Verileri ---
+    [ObservableProperty] public partial string DrivesBadgeText { get; private set; } = "";
+    [ObservableProperty] public partial double RingUsed { get; private set; }
+    [ObservableProperty] public partial double RingLarge { get; private set; }
+    [ObservableProperty] public partial double RingCleanable { get; private set; }
+    [ObservableProperty] public partial double RingFree { get; private set; }
+    [ObservableProperty] public partial double RingInnerUsed { get; private set; }
+    [ObservableProperty] public partial double RingInnerFree { get; private set; }
+    [ObservableProperty] public partial string RingCenterTitle { get; private set; } = "";
+    [ObservableProperty] public partial string RingCenterSubtitle { get; private set; } = "";
+    [ObservableProperty] public partial string LegendUsedText { get; private set; } = "";
+    [ObservableProperty] public partial string LegendFreeText { get; private set; } = "";
+    [ObservableProperty] public partial string LegendCleanText { get; private set; } = "";
+    [ObservableProperty] public partial string LegendLargeText { get; private set; } = "";
 
     public void LoadReport(IReadOnlyList<ScanScopeGroup> scopes)
     {
@@ -158,15 +174,49 @@ public sealed partial class ScanResultsViewModel : PageViewModel
         Status = null;
         IsConfirming = false;
         RefreshSummary();
+        RefreshRings();
     }
 
     private void RefreshSummary()
     {
         var all = Scopes.SelectMany(s => s.Items).ToList();
         TotalFindings = all.Count;
-        CleanableBytes = all.Sum(i => i.Bytes);
+        CleanableBytes = all.Where(i => i.Kind != ScanFindingKind.LargeFile).Sum(i => i.Bytes);
+        LargeFileBytes = all.Where(i => i.Kind == ScanFindingKind.LargeFile).Sum(i => i.Bytes);
         SelectedCount = all.Count(i => i.IsChecked);
         SummaryText = Loc.T("scan.summary", ByteSize.Count(TotalFindings), ByteSize.Format(CleanableBytes), ByteSize.Count(SelectedCount));
+    }
+
+    private void RefreshRings()
+    {
+        try
+        {
+            var drives = DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed).ToList();
+            var total = drives.Sum(d => d.TotalSize);
+            var free = drives.Sum(d => d.AvailableFreeSpace);
+            var used = Math.Max(0, total - free);
+            var otherUsed = Math.Max(0, used - CleanableBytes - LargeFileBytes);
+
+            DrivesBadgeText = Loc.T("f3.rings.drives", ByteSize.Count(drives.Count));
+            if (total > 0)
+            {
+                RingUsed = (double)otherUsed / total;
+                RingLarge = (double)LargeFileBytes / total;
+                RingCleanable = (double)CleanableBytes / total;
+                RingFree = (double)free / total;
+                RingInnerUsed = (double)used / total;
+                RingInnerFree = (double)free / total;
+                RingCenterTitle = ByteSize.Format(CleanableBytes);
+                RingCenterSubtitle = Loc.T("f3.rings.within", ByteSize.Format(total));
+            }
+            LegendUsedText = ByteSize.Format(otherUsed);
+            LegendFreeText = ByteSize.Format(free);
+            LegendCleanText = ByteSize.Format(CleanableBytes);
+            LegendLargeText = ByteSize.Format(LargeFileBytes);
+        }
+        catch (Exception)
+        {
+        }
     }
 
     [RelayCommand]

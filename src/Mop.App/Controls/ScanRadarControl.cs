@@ -28,6 +28,7 @@ public sealed class ScanRadarControl : Control
 
     public ScanRadarControl()
     {
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += (_, _) =>
         {
@@ -101,6 +102,13 @@ public sealed class ScanRadarControl : Control
         var midR = size * 0.35;
         var innerR = size * 0.255;
 
+        var accent = this.TryFindResource("MopAccent", ActualThemeVariant, out var accRes) && accRes is ISolidColorBrush ab
+            ? ab.Color
+            : Color.Parse("#FF5C28");
+        var track = this.TryFindResource("MopSurfaceAlt", ActualThemeVariant, out var trkRes) && trkRes is ISolidColorBrush tb
+            ? tb.Color
+            : Color.Parse("#1F242E");
+
         // 1. Nabız atan yumuşak dış parıltı (kesintisiz sinüs)
         var pulse = 1.0 + Math.Sin(t * 2.4) * 0.045;
         var glowBrush = new RadialGradientBrush
@@ -111,9 +119,9 @@ public sealed class ScanRadarControl : Control
             RadiusY = new RelativeScalar(0.52, RelativeUnit.Relative),
             GradientStops =
             [
-                new GradientStop(Color.Parse("#363DBDB2"), 0),
-                new GradientStop(Color.Parse("#143DBDB2"), 0.55),
-                new GradientStop(Color.Parse("#003DBDB2"), 1),
+                new GradientStop(Color.FromArgb(0x36, accent.R, accent.G, accent.B), 0),
+                new GradientStop(Color.FromArgb(0x14, accent.R, accent.G, accent.B), 0.55),
+                new GradientStop(Color.FromArgb(0x00, accent.R, accent.G, accent.B), 1),
             ],
         };
         context.DrawEllipse(glowBrush, null, center, outerR * 1.16 * pulse, outerR * 1.16 * pulse);
@@ -126,40 +134,40 @@ public sealed class ScanRadarControl : Control
             var frac = (double)(i + 1) / trailSteps;
             var alpha = (byte)(frac * frac * 42);
             var startDeg = sweepAngle - (trailSteps - i) * 7.5;
-            DrawSector(context, center, outerR * 0.96, startDeg, 8.0, new SolidColorBrush(Color.FromArgb(alpha, 0x3D, 0xBD, 0xB2)));
+            DrawSector(context, center, outerR * 0.96, startDeg, 8.0, new SolidColorBrush(Color.FromArgb(alpha, accent.R, accent.G, accent.B)));
         }
 
         // 3. Sabit kılavuz halkaları
-        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#26353D")), 5), center, outerR, outerR);
-        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#223DBDB2")), 1.2), center, midR, midR);
-        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#183DBDB2")), 1), center, innerR, innerR);
+        context.DrawEllipse(null, new Pen(new SolidColorBrush(track), 5), center, outerR, outerR);
+        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(0x28, accent.R, accent.G, accent.B)), 1.2), center, midR, midR);
+        context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(0x1C, accent.R, accent.G, accent.B)), 1), center, innerR, innerR);
 
         // 4. Dış ilerleme yayı (yumuşak süzülen gerçek yüzde)
         var pct = Math.Clamp(_displayProgress, 0, 1);
         if (pct > 0.005)
         {
             var progSweep = pct * 359.5;
-            DrawArc(context, center, outerR, -90, progSweep, new Pen(new SolidColorBrush(Color.Parse("#3DBDB2")), 5, lineCap: PenLineCap.Round));
+            DrawArc(context, center, outerR, -90, progSweep, new Pen(new SolidColorBrush(accent), 5, lineCap: PenLineCap.Round));
 
             // İlerleme ucunda parlayan nokta
             var tipRad = (-90 + progSweep) * Math.PI / 180.0;
             var tipPt = new Point(cx + Math.Cos(tipRad) * outerR, cy + Math.Sin(tipRad) * outerR);
-            context.DrawEllipse(new SolidColorBrush(Color.Parse("#669BF5EC")), null, tipPt, 6.5, 6.5);
-            context.DrawEllipse(new SolidColorBrush(Color.Parse("#D4FFF9")), null, tipPt, 3.2, 3.2);
+            context.DrawEllipse(new SolidColorBrush(Color.FromArgb(0x66, accent.R, accent.G, accent.B)), null, tipPt, 6.5, 6.5);
+            context.DrawEllipse(new SolidColorBrush(Color.FromArgb(0xFF, (byte)Math.Min(255, accent.R + 60), (byte)Math.Min(255, accent.G + 80), (byte)Math.Min(255, accent.B + 80))), null, tipPt, 3.2, 3.2);
         }
 
         // 5. Orta halka: kesintisiz ileri dönen çift yay + uydu
         var midAngle = t * 135.0;
-        DrawArc(context, center, midR, midAngle - 95, 95, new Pen(new SolidColorBrush(Color.Parse("#7AEAE0")), 2.6, lineCap: PenLineCap.Round));
-        DrawArc(context, center, midR, midAngle + 85, 45, new Pen(new SolidColorBrush(Color.Parse("#553DBDB2")), 2.0, lineCap: PenLineCap.Round));
+        DrawArc(context, center, midR, midAngle - 95, 95, new Pen(new SolidColorBrush(accent), 2.6, lineCap: PenLineCap.Round));
+        DrawArc(context, center, midR, midAngle + 85, 45, new Pen(new SolidColorBrush(Color.FromArgb(0x66, accent.R, accent.G, accent.B)), 2.0, lineCap: PenLineCap.Round));
         var headRad = midAngle * Math.PI / 180.0;
         var headPt = new Point(cx + Math.Cos(headRad) * midR, cy + Math.Sin(headRad) * midR);
-        context.DrawEllipse(new SolidColorBrush(Color.Parse("#B5FFF7")), null, headPt, 3.5, 3.5);
+        context.DrawEllipse(new SolidColorBrush(accent), null, headPt, 3.5, 3.5);
 
         // 6. İç halka: ters yönde kesintisiz dönen çift ince yay (sürekli t kullandığı için asla teklemez!)
         var innerAngle = -t * 92.0;
-        DrawArc(context, center, innerR, innerAngle, 110, new Pen(new SolidColorBrush(Color.Parse("#995ED8CE")), 2.0, lineCap: PenLineCap.Round));
-        DrawArc(context, center, innerR, innerAngle + 180, 65, new Pen(new SolidColorBrush(Color.Parse("#445ED8CE")), 1.5, lineCap: PenLineCap.Round));
+        DrawArc(context, center, innerR, innerAngle, 110, new Pen(new SolidColorBrush(Color.FromArgb(0xAA, accent.R, accent.G, accent.B)), 2.0, lineCap: PenLineCap.Round));
+        DrawArc(context, center, innerR, innerAngle + 180, 65, new Pen(new SolidColorBrush(Color.FromArgb(0x48, accent.R, accent.G, accent.B)), 1.5, lineCap: PenLineCap.Round));
 
         // 7. Merkezdeki yüzde metni
         var pctText = $"{(int)Math.Round(pct * 100)}%";

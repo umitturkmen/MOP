@@ -1091,5 +1091,16 @@
   "scan.disk.large_file": "Large file: {0}",
   "scan.disk.large_file.reason": "{0} ({1}): a large file taking up space on your drive. If selected, it will be moved to the Recycle Bin.",
   "scan.crash.found": "{0} system crashes / unexpected shutdowns in the last 90 days",
-  "scan.home.done": "Found {0} items and {1} cleanable space."
+  "scan.home.done": "Found {0} items and {1} cleanable space.",
+  "f3.theme.toggle": "Toggle Dark / Light theme",
+  "f3.telemetry.free": "{0} free",
+  "f3.rings.title": "STORAGE & HEALTH",
+  "f3.rings.drives": "{0} Drives",
+  "f3.rings.within": "of {0}",
+  "f3.rings.legend.clean": "Cleanable",
+  "f3.rings.legend.large": "Large Files",
+  "f3.rings.legend.used": "Used",
+  "f3.rings.legend.free": "Free Space",
+  "f3.home.drives": "Drives",
+  "f3.home.quickmodules": "Tools & Modules"
 }

@@ -33,49 +33,53 @@
       <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="MopBackground" Color="#EEF2F3" />
-          <SolidColorBrush x:Key="MopSidebar" Color="#E2E8EA" />
-          <SolidColorBrush x:Key="MopSurface" Color="#F9FBFB" />
-          <SolidColorBrush x:Key="MopInk" Color="#14232B" />
-          <SolidColorBrush x:Key="MopMuted" Color="#56666E" />
-          <SolidColorBrush x:Key="MopHairline" Color="#D3DCDF" />
-          <SolidColorBrush x:Key="MopAccent" Color="#0B7A75" />
-          <SolidColorBrush x:Key="MopAccentSoft" Color="#D3E7E5" />
-          <SolidColorBrush x:Key="MopDanger" Color="#A8321F" />
-          <SolidColorBrush x:Key="MopDangerSoft" Color="#F6DED8" />
-          <SolidColorBrush x:Key="MopSafe" Color="#1F7A4C" />
-          <SolidColorBrush x:Key="MopSafeSoft" Color="#D4EFE0" />
-          <SolidColorBrush x:Key="MopWarn" Color="#A86A08" />
-          <SolidColorBrush x:Key="MopWarnSoft" Color="#F7E8C6" />
-          <SolidColorBrush x:Key="MopHover" Color="#D8E0E3" />
+          <SolidColorBrush x:Key="MopBackground" Color="#F1F3F6" />
+          <SolidColorBrush x:Key="MopRail" Color="#E5E9EF" />
+          <SolidColorBrush x:Key="MopSidebar" Color="#EAEEF3" />
+          <SolidColorBrush x:Key="MopSurface" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="MopSurfaceAlt" Color="#E8ECF2" />
+          <SolidColorBrush x:Key="MopInk" Color="#12161E" />
+          <SolidColorBrush x:Key="MopMuted" Color="#5C6676" />
+          <SolidColorBrush x:Key="MopHairline" Color="#D3DAE3" />
+          <SolidColorBrush x:Key="MopAccent" Color="#E04412" />
+          <SolidColorBrush x:Key="MopAccentSoft" Color="#FDE5DD" />
+          <SolidColorBrush x:Key="MopDanger" Color="#DC2626" />
+          <SolidColorBrush x:Key="MopDangerSoft" Color="#FEE2E2" />
+          <SolidColorBrush x:Key="MopSafe" Color="#15803D" />
+          <SolidColorBrush x:Key="MopSafeSoft" Color="#DCFCE7" />
+          <SolidColorBrush x:Key="MopWarn" Color="#B45309" />
+          <SolidColorBrush x:Key="MopWarnSoft" Color="#FEF3C7" />
+          <SolidColorBrush x:Key="MopHover" Color="#E2E7EE" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="MopBackground" Color="#182025" />
-          <SolidColorBrush x:Key="MopSidebar" Color="#12191D" />
-          <SolidColorBrush x:Key="MopSurface" Color="#1F2A30" />
-          <SolidColorBrush x:Key="MopInk" Color="#E4ECEE" />
-          <SolidColorBrush x:Key="MopMuted" Color="#8FA1A8" />
-          <SolidColorBrush x:Key="MopHairline" Color="#2B373D" />
-          <SolidColorBrush x:Key="MopAccent" Color="#3DBDB2" />
-          <SolidColorBrush x:Key="MopAccentSoft" Color="#1D3739" />
-          <SolidColorBrush x:Key="MopDanger" Color="#F09A86" />
-          <SolidColorBrush x:Key="MopDangerSoft" Color="#3A2420" />
-          <SolidColorBrush x:Key="MopSafe" Color="#5BD48F" />
-          <SolidColorBrush x:Key="MopSafeSoft" Color="#1A3628" />
-          <SolidColorBrush x:Key="MopWarn" Color="#F2C14E" />
-          <SolidColorBrush x:Key="MopWarnSoft" Color="#3A2F17" />
-          <SolidColorBrush x:Key="MopHover" Color="#1B2428" />
+          <SolidColorBrush x:Key="MopBackground" Color="#101216" />
+          <SolidColorBrush x:Key="MopRail" Color="#0A0C0F" />
+          <SolidColorBrush x:Key="MopSidebar" Color="#13161C" />
+          <SolidColorBrush x:Key="MopSurface" Color="#161920" />
+          <SolidColorBrush x:Key="MopSurfaceAlt" Color="#1F242E" />
+          <SolidColorBrush x:Key="MopInk" Color="#EEF2F6" />
+          <SolidColorBrush x:Key="MopMuted" Color="#828D9E" />
+          <SolidColorBrush x:Key="MopHairline" Color="#272D38" />
+          <SolidColorBrush x:Key="MopAccent" Color="#FF5C28" />
+          <SolidColorBrush x:Key="MopAccentSoft" Color="#33170E" />
+          <SolidColorBrush x:Key="MopDanger" Color="#EF4444" />
+          <SolidColorBrush x:Key="MopDangerSoft" Color="#351417" />
+          <SolidColorBrush x:Key="MopSafe" Color="#22C55E" />
+          <SolidColorBrush x:Key="MopSafeSoft" Color="#102B1B" />
+          <SolidColorBrush x:Key="MopWarn" Color="#F59E0B" />
+          <SolidColorBrush x:Key="MopWarnSoft" Color="#33250C" />
+          <SolidColorBrush x:Key="MopHover" Color="#1D222B" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
-    <!-- Fluent temasının kendi vurgu rengi (butonlar, odak, seçim) bizim camgöbeğimiz olur. -->
+    <!-- Fluent temasının kendi vurgu rengi F3 Braun Turuncusu olur. -->
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#0B7A75" RegionColor="#EEF2F3" />
-        <ColorPaletteResources x:Key="Dark" Accent="#2FA69C" RegionColor="#182025" />
+        <ColorPaletteResources x:Key="Light" Accent="#E04412" RegionColor="#F1F3F6" />
+        <ColorPaletteResources x:Key="Dark" Accent="#FF5C28" RegionColor="#101216" />
       </FluentTheme.Palettes>
     </FluentTheme>
 
@@ -127,9 +131,9 @@
       <Setter Property="Padding" Value="0,0,20,0" />
     </Style>
 
-    <!-- Sayfa gövdesi: sola hizalı, en fazla 760 piksel genişlikte tek sütun. -->
+    <!-- Sayfa gövdesi: F3 geniş alanında temiz hizalama. -->
     <Style Selector="Grid.page">
-      <Setter Property="Margin" Value="56,44,56,48" />
+      <Setter Property="Margin" Value="36,28,36,36" />
     </Style>
 
     <!-- İnce ayırıcı çizgi: sadece satırları birbirinden ayırmak için. -->
@@ -225,6 +229,80 @@
       <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
       <Setter Property="Foreground" Value="{DynamicResource MopMuted}" />
       <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <!-- F3 İnce İkon Rayı (56px) -->
+    <Style Selector="ListBox.rail">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,2" />
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+    </Style>
+
+    <Style Selector="Button.railbtn">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource MopMuted}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.railbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopInk}" />
+    </Style>
+    <Style Selector="Button.railbtn.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource MopAccent}" />
+    </Style>
+
+    <!-- F3 Yatay Kapsam Hapları (Tarama Sonuç Ekranı) -->
+    <Style Selector="ListBox.scope-pills">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.scope-pills ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.scope-pills ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style Selector="ListBox.scope-pills ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+    </Style>
+    <Style Selector="ListBox.scope-pills ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopAccentSoft}" />
     </Style>
   </Application.Styles>
 </Application>

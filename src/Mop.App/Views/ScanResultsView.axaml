@@ -7,99 +7,151 @@
              x:DataType="vm:ScanResultsViewModel">
   <Grid RowDefinitions="Auto,*">
 
-    <!-- Üst Özet ve Eylemler -->
-    <Border Grid.Row="0" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,0,1" Padding="32,22,32,16">
-      <StackPanel Spacing="12">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-          <StackPanel Spacing="4">
-            <TextBlock Classes="title" Text="{Binding Title}" />
-            <TextBlock Classes="muted" Text="{Binding SummaryText}" FontWeight="Medium" />
-          </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <Button Content="{l:T scan.select_safe}" Command="{Binding SelectSafeOnlyCommand}" />
-            <Button Content="{l:T scan.select_none}" Command="{Binding SelectNoneCommand}" />
-            <Button Content="{l:T scan.rescan}" Command="{Binding RescanCommand}" />
-            <Button Classes="accent primary" Content="{Binding ApplyButtonText}" Command="{Binding ApplySelectedCommand}" />
-          </StackPanel>
-        </Grid>
-
-        <TextBlock Classes="muted small" Text="{Binding Description}" TextWrapping="Wrap" />
-        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="4" MinHeight="4" />
-        <TextBlock Text="{Binding Status}" FontWeight="Medium" TextWrapping="Wrap"
-                   IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-        <!-- Uygulama onayı -->
-        <Border Classes="group" IsVisible="{Binding IsConfirming}" Background="{DynamicResource MopAccentSoft}" Padding="16,12">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-            <TextBlock Text="{Binding ConfirmText}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <Button Content="{l:T cleanup.confirm.no}" Command="{Binding CancelApplyCommand}" />
-              <Button Classes="accent" Content="{l:T cleanup.confirm.yes}" Command="{Binding ConfirmApplyCommand}" />
-            </StackPanel>
-          </Grid>
-        </Border>
-      </StackPanel>
-    </Border>
-
-    <!-- İki sütunlu gövde: Sol kapsam listesi + Sağ detaylı seçim listesi -->
-    <Grid Grid.Row="1" ColumnDefinitions="260,*">
-
-      <!-- Sol Kapsamlar -->
-      <Border Grid.Column="0" Background="{DynamicResource MopSidebar}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0">
-        <ListBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}" Classes="nav" Margin="10,12">
+    <!-- F3 Yatay Kapsam Hapları Şeridi (Sol kenar çubuğu yerine tam genişlik) -->
+    <Border Grid.Row="0" Background="{DynamicResource MopBackground}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,0,1" Padding="18,8">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <ListBox Classes="scope-pills" ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ScanScopeGroup">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="10,9">
-                <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="16" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Spacing="1">
-                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="muted small" Text="{Binding CountText}" />
-                </StackPanel>
-                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                  <TextBlock Classes="small" Text="{Binding BytesText}" FontWeight="Medium" HorizontalAlignment="Right" />
-                  <Border Background="{DynamicResource MopAccentSoft}" CornerRadius="10" Padding="6,1" HorizontalAlignment="Right"
-                          IsVisible="{Binding SelectedCount, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter=0}">
-                    <TextBlock Text="{Binding SelectedCount}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MopAccent}" />
-                  </Border>
-                </StackPanel>
-              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="10,6" VerticalAlignment="Center">
+                <TextBlock Classes="icon" Text="{Binding Icon}" FontSize="13.5" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding BytesText}" FontSize="11.5" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center"
+                           IsVisible="{Binding BytesText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Border Background="{DynamicResource MopAccentSoft}" CornerRadius="9" Padding="6,1" VerticalAlignment="Center"
+                        IsVisible="{Binding SelectedCount, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter=0}">
+                  <TextBlock Text="{Binding SelectedCount}" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource MopAccent}" />
+                </Border>
+              </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-      </Border>
-
-      <!-- Sağ Seçilen Kapsamın Detaylı Maddeleri -->
-      <ScrollViewer Grid.Column="1">
-        <StackPanel Margin="32,22,32,36" Spacing="12" IsEnabled="{Binding IsIdle}">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="section" Text="{Binding SelectedScope.Title}" FontSize="18" />
-            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SelectedScope.BytesText}" VerticalAlignment="Center" FontWeight="SemiBold" />
-          </Grid>
-          <Border Classes="rule" />
-
-          <TextBlock Classes="muted" Text="{l:T scan.scope.empty}" IsVisible="{Binding SelectedScope.IsEmpty}" Margin="0,12" />
-
-          <ItemsControl ItemsSource="{Binding SelectedScope.Items}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:ScanFindingItem">
-                <StackPanel>
-                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Margin="0,9">
-                    <CheckBox IsChecked="{Binding IsChecked}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" MinWidth="0" />
-                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                      <TextBlock Classes="muted small" Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <c:SafetyBadge Grid.Column="2" Level="{Binding SafetyLevel}" Reason="{Binding SafetyReason}" />
-                    <TextBlock Grid.Column="3" Text="{Binding BadgeText}" FontWeight="Medium" VerticalAlignment="Center" MinWidth="70" TextAlignment="Right" />
-                  </Grid>
-                  <Border Classes="rule" />
-                </StackPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
       </ScrollViewer>
+    </Border>
 
+    <!-- F3 İki Dengeli Sütun: Sol Tam Boy Bulgu Listesi + Sağ 310px Büyük Yuvarlak Halkalar -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,310">
+
+      <!-- Sol: Tam Boy Bulgu Listesi -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,*">
+        <StackPanel Grid.Row="0" Margin="26,18,26,10" Spacing="10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="title" Text="{Binding SelectedScope.Title}" FontSize="22" />
+              <TextBlock Classes="muted small" Text="{Binding SummaryText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Content="{l:T scan.select_safe}" Command="{Binding SelectSafeOnlyCommand}" FontSize="12.5" Padding="10,6" />
+              <Button Content="{l:T scan.select_none}" Command="{Binding SelectNoneCommand}" FontSize="12.5" Padding="10,6" />
+              <Button Content="{l:T scan.rescan}" Command="{Binding RescanCommand}" FontSize="12.5" Padding="10,6" />
+            </StackPanel>
+          </Grid>
+
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="4" MinHeight="4" />
+          <TextBlock Text="{Binding Status}" FontWeight="Medium" TextWrapping="Wrap"
+                     IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+          <!-- Uygulama onayı -->
+          <Border Classes="group" IsVisible="{Binding IsConfirming}" Background="{DynamicResource MopAccentSoft}" Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+              <TextBlock Text="{Binding ConfirmText}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="{l:T cleanup.confirm.no}" Command="{Binding CancelApplyCommand}" />
+                <Button Classes="accent" Content="{l:T cleanup.confirm.yes}" Command="{Binding ConfirmApplyCommand}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <!-- Kaydırılabilir Bulgu Kartı -->
+        <ScrollViewer Grid.Row="1" Margin="26,0,26,22">
+          <Border Classes="group" Padding="14,6" IsEnabled="{Binding IsIdle}">
+            <StackPanel>
+              <TextBlock Classes="muted" Text="{l:T scan.scope.empty}" IsVisible="{Binding SelectedScope.IsEmpty}" Margin="6,16" />
+              <ItemsControl ItemsSource="{Binding SelectedScope.Items}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ScanFindingItem">
+                    <StackPanel>
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Margin="2,9">
+                        <CheckBox IsChecked="{Binding IsChecked}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" MinWidth="0" />
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                          <TextBlock Classes="muted small" Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <c:SafetyBadge Grid.Column="2" Level="{Binding SafetyLevel}" Reason="{Binding SafetyReason}" />
+                        <TextBlock Grid.Column="3" Text="{Binding BadgeText}" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" FontSize="12.5"
+                                   VerticalAlignment="Center" MinWidth="72" TextAlignment="Right" />
+                      </Grid>
+                      <Border Classes="rule" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- F3 Sağ Sabit Çok Katmanlı Yuvarlak Halka Paneli -->
+      <Border Grid.Column="1" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="1,0,0,0">
+        <DockPanel Margin="20,18,20,20">
+          <!-- Üst Etiket -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <TextBlock Text="{l:T f3.rings.title}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource MopMuted}" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Background="{DynamicResource MopSurfaceAlt}" CornerRadius="5" Padding="8,3">
+              <TextBlock Text="{Binding DrivesBadgeText}" FontFamily="Cascadia Mono, Consolas" FontSize="11" FontWeight="SemiBold" />
+            </Border>
+          </Grid>
+
+          <!-- En Altta Ana Uygula Butonu -->
+          <Button DockPanel.Dock="Bottom" Classes="accent primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Content="{Binding ApplyButtonText}" Command="{Binding ApplySelectedCommand}" Margin="0,14,0,0" />
+
+          <!-- Ortada Çok Katmanlı Halka + 2x2 Lejand -->
+          <StackPanel VerticalAlignment="Center" Spacing="18">
+            <c:StorageRingsControl Width="210" Height="210" HorizontalAlignment="Center"
+                                   Segment1="{Binding RingUsed}"
+                                   Segment2="{Binding RingLarge}"
+                                   Segment3="{Binding RingCleanable}"
+                                   Segment4="{Binding RingFree}"
+                                   InnerPrimary="{Binding RingInnerUsed}"
+                                   InnerSecondary="{Binding RingInnerFree}"
+                                   CenterTitle="{Binding RingCenterTitle}"
+                                   CenterSubtitle="{Binding RingCenterSubtitle}" />
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.clean}" />
+                <TextBlock Classes="small" Text="{Binding LegendCleanText}" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="#F59E0B" VerticalAlignment="Center" />
+                <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.large}" />
+                <TextBlock Classes="small" Text="{Binding LegendLargeText}" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="#3B82F6" VerticalAlignment="Center" />
+                <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.used}" />
+                <TextBlock Classes="small" Text="{Binding LegendUsedText}" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="#22C55E" VerticalAlignment="Center" />
+                <TextBlock Classes="muted small" Text="{l:T f3.rings.legend.free}" />
+                <TextBlock Classes="small" Text="{Binding LegendFreeText}" FontWeight="SemiBold" />
+              </StackPanel>
+            </Grid>
+
+            <Border Classes="rule" />
+            <TextBlock Classes="muted small" Text="{Binding Description}" TextWrapping="Wrap" LineHeight="19" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
     </Grid>
   </Grid>
 </UserControl>
