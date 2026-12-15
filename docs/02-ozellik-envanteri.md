@@ -126,7 +126,7 @@ Kaynak kısaltmaları:
 | winget ile güncellemeler, "hepsini güncelle" | UGU, CTT | ✅ v0.1.4 |
 | Önceden yüklü uygulamaları (AppX) kaldırma | W11D, CTT, SOP, BN | ✅ v0.1.4 (Programlar → Önceden yüklü filtresi) |
 | Küratörlü uygulama kataloğu ile toplu kurulum | CTT (241 uygulama), OPT, WH | ✅ v0.4 (Uygulama yükle sayfası, winget ile sessiz) |
-| Scoop, Chocolatey, pip, npm gibi diğer paket yöneticileri | UGU | 📅 v0.3 |
+| Scoop, Chocolatey, pip, npm gibi diğer paket yöneticileri | UGU | ✅ v0.5 (kurulu olanlar Programlar'da ek kaynak olarak listelenir, güncellenir ve kaldırılır) |
 | Windows isteğe bağlı özellikleri (WSL, Sandbox, Hyper-V, .NET 3.5) | CTT, W11D, WH | ✅ v0.5 (14 bileşen; SMB1, PowerShell 2.0, Recall için "kapalı kalsın" önerisi) |
 | OneDrive ve Edge kaldırma | CTT, W11D, SOP | ✅ v0.5 (OneDrive Programlar listesinden; Edge "Tehlikeli bölge"de, riskleri okuduğunu onaylayınca, Win11Debloat yöntemiyle; profil silinmez, winget ile geri yüklenir) |
 

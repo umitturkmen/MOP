@@ -32,7 +32,9 @@ public sealed partial class AppItem(InstalledApp app) : ObservableObject
 
 public sealed record UpdateItem(AppUpdate Update)
 {
-    public string Text { get; } = $"{Update.Name}  {Update.Version} → {Update.Available}";
+    public string Text { get; } = string.Equals(Update.Source, "winget", StringComparison.OrdinalIgnoreCase)
+        ? $"{Update.Name}  {Update.Version} → {Update.Available}"
+        : $"[{Update.Source}] {Update.Name}  {Update.Version} → {Update.Available}";
 }
 
 public enum ProgramFilter
@@ -41,6 +43,7 @@ public enum ProgramFilter
     Desktop,
     Store,
     Steam,
+    Packages,
     Preinstalled,
 }
 
@@ -108,6 +111,7 @@ public sealed partial class ProgramsViewModel : PageViewModel
                 ProgramFilter.Desktop => i.App.Source == AppSource.Desktop,
                 ProgramFilter.Store => i.App.Source == AppSource.Store,
                 ProgramFilter.Steam => i.App.Source == AppSource.Steam,
+                ProgramFilter.Packages => i.App.Source is AppSource.Scoop or AppSource.Chocolatey or AppSource.Pip or AppSource.Npm,
                 ProgramFilter.Preinstalled => i.App.Bloat != BloatRating.None,
                 _ => true,
             })
@@ -245,19 +249,30 @@ public sealed partial class ProgramsViewModel : PageViewModel
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task UpdateOneAsync(UpdateItem item) => UpgradeAsync(item.Update.Id, item.Update.Name);
+    private Task UpdateOneAsync(UpdateItem item) => UpgradeAsync(item.Update, item.Update.Name);
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task UpdateAllAsync() => UpgradeAsync(null, Loc.T("programs.updates.all"));
 
-    private async Task UpgradeAsync(string? id, string title)
+    private async Task UpgradeAsync(AppUpdate? update, string title)
     {
         IsBusy = true;
         Output.Clear();
         Status = Loc.T("programs.updating", title);
         try
         {
-            var ok = await _inventory.UpgradeAsync(id, line => Dispatcher.UIThread.Post(() => Output.Add(line)));
+            void Append(string line) => Dispatcher.UIThread.Post(() => Output.Add(line));
+            bool ok;
+            if (update is not null)
+            {
+                ok = await _inventory.UpgradeAsync(update, Append);
+            }
+            else
+            {
+                ok = await _inventory.UpgradeAsync((string?)null, Append);
+                foreach (var extra in Updates.Select(u => u.Update).Where(u => !string.Equals(u.Source, "winget", StringComparison.OrdinalIgnoreCase)).ToList())
+                    ok &= await _inventory.UpgradeAsync(extra, Append);
+            }
             Status = ok ? Loc.T("programs.updated", title) : Loc.T("programs.update.failed", title);
         }
         finally

@@ -10,6 +10,18 @@ public enum AppSource
 
     /// <summary>Steam oyunu; Steam'in kendi kaldırıcısıyla kaldırılır.</summary>
     Steam,
+
+    /// <summary>Scoop paketi.</summary>
+    Scoop,
+
+    /// <summary>Chocolatey paketi.</summary>
+    Chocolatey,
+
+    /// <summary>Python pip paketi.</summary>
+    Pip,
+
+    /// <summary>Node.js npm global paketi.</summary>
+    Npm,
 }
 
 /// <summary>Önceden yüklü uygulamalar için Win11Debloat'ın önerisi.</summary>
@@ -45,8 +57,8 @@ public sealed record InstalledApp(
 /// <summary>Kurulabilecek bir uygulama (winutil kataloğu).</summary>
 public sealed record CatalogApp(string Key, string Name, string Category, string? Description, string WingetId, bool OpenSource, string? Link);
 
-/// <summary>winget'in bildirdiği bir güncelleme.</summary>
-public sealed record AppUpdate(string Name, string Id, string Version, string Available);
+/// <summary>winget veya ek paket yöneticilerinin (Scoop, Chocolatey, pip, npm) bildirdiği güncelleme.</summary>
+public sealed record AppUpdate(string Name, string Id, string Version, string Available, string Source = "winget");
 
 /// <summary>Kaldırmadan sonra kalan klasör ya da registry anahtarı.</summary>
 public enum LeftoverKind
@@ -90,4 +102,8 @@ public interface IAppInventory
 
     /// <summary>Tek bir paketi (id) ya da hepsini (id null) günceller.</summary>
     Task<bool> UpgradeAsync(string? id, Action<string> output, CancellationToken cancellationToken = default);
+
+    /// <summary>Belirli bir kaynaktaki (winget, scoop, choco, pip, npm) güncellemeyi uygular.</summary>
+    Task<bool> UpgradeAsync(AppUpdate update, Action<string> output, CancellationToken cancellationToken = default) =>
+        UpgradeAsync(update.Id, output, cancellationToken);
 }

@@ -737,5 +737,10 @@
   "settings.profiles.invalid": "Not a valid MOP profile file.",
   "network.doh": "Use DNS-over-HTTPS (encrypted DNS)",
   "network.doh.desc": "Also enables the encrypted DNS template on Windows 11 for the selected provider. Reverted when switching back to Automatic.",
-  "network.dns.set.doh": "DNS set to {0} (DoH enabled)."
+  "network.dns.set.doh": "DNS set to {0} (DoH enabled).",
+  "programs.source.Scoop": "Scoop",
+  "programs.source.Chocolatey": "Chocolatey",
+  "programs.source.Pip": "pip",
+  "programs.source.Npm": "npm",
+  "programs.filter.Packages": "Package managers"
 }

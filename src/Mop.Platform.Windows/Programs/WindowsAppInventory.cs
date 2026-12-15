@@ -34,9 +34,10 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
     public async Task<IReadOnlyList<InstalledApp>> ListAsync(CancellationToken cancellationToken = default)
     {
         var store = ListStoreAppsAsync(cancellationToken);
+        var extra = ExtraPackageManagers.ListInstalledAsync(cancellationToken);
         var desktop = await Task.Run(ListDesktopApps, cancellationToken);
         var steam = await Task.Run(SteamLibrary.List, cancellationToken);
-        return [.. desktop, .. steam, .. await store];
+        return [.. desktop, .. steam, .. await store, .. await extra];
     }
 
     private static List<InstalledApp> ListDesktopApps()
@@ -153,6 +154,9 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
             return true;
         }
+
+        if (app.Source is AppSource.Scoop or AppSource.Chocolatey or AppSource.Pip or AppSource.Npm)
+            return await ExtraPackageManagers.UninstallAsync(app, cancellationToken);
 
         var command = quiet && app.QuietUninstallCommand is { } q ? q : app.UninstallCommand!;
         var (file, arguments) = UninstallCommand.Split(command);
@@ -341,10 +345,14 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
 
     public async Task<IReadOnlyList<AppUpdate>?> ListUpdatesAsync(CancellationToken cancellationToken = default)
     {
+        var extraTask = ExtraPackageManagers.ListUpdatesAsync(cancellationToken);
         var (exitCode, output) = await RunWingetAsync(["upgrade", "--accept-source-agreements", "--disable-interactivity"], null, cancellationToken);
         Log.Info($"winget upgrade list exited with {exitCode}.");
-        // Çalışmadıysa "hepsi güncel" demek yanıltıcı olur.
-        return exitCode == -1 ? null : WingetParser.ParseUpgrades(output);
+        var extra = await extraTask;
+        if (exitCode == -1 && extra.Count == 0)
+            return null;
+        var winget = exitCode == -1 ? [] : WingetParser.ParseUpgrades(output);
+        return [.. winget, .. extra];
     }
 
     /// <summary>winget bir "uygulama takma adı"dır; arama yolunda olmayabilir, bu yüzden tam yolu denenir.</summary>
@@ -377,6 +385,11 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
         var (exitCode, _) = await RunWingetAsync(args, output, cancellationToken);
         return exitCode == 0;
     }
+
+    public Task<bool> UpgradeAsync(AppUpdate update, Action<string> output, CancellationToken cancellationToken = default) =>
+        string.Equals(update.Source, "winget", StringComparison.OrdinalIgnoreCase)
+            ? UpgradeAsync(update.Id, output, cancellationToken)
+            : ExtraPackageManagers.UpgradeAsync(update, output, cancellationToken);
 
     private static async Task<(int ExitCode, string Output)> RunWingetAsync(string[] arguments, Action<string>? output, CancellationToken cancellationToken)
     {

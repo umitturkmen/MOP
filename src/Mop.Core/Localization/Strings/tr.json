@@ -737,5 +737,10 @@
   "settings.profiles.invalid": "Geçerli bir MOP profil dosyası değil.",
   "network.doh": "DNS-over-HTTPS (şifreli DNS) kullan",
   "network.doh.desc": "Windows 11'de seçilen sağlayıcı için şifreli DNS şablonunu da açar. Otomatik'e dönünce geri alınır.",
-  "network.dns.set.doh": "DNS {0} (DoH açık) olarak ayarlandı."
+  "network.dns.set.doh": "DNS {0} (DoH açık) olarak ayarlandı.",
+  "programs.source.Scoop": "Scoop",
+  "programs.source.Chocolatey": "Chocolatey",
+  "programs.source.Pip": "pip",
+  "programs.source.Npm": "npm",
+  "programs.filter.Packages": "Paket yöneticileri"
 }

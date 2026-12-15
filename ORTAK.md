@@ -95,8 +95,8 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
   (Geri Dönüşüm Kutusu ya da hardlink), boş klasör/dosyalar, kırık kısayollar, arama (joker, regex, boyut, tür), taramayı
   kaydet/aç (.mopscan), NTFS sıkıştırma, güvenli silme, klasörü başka diske taşıma (junction, geri taşınabilir),
   "Kim kullanıyor?" (Restart Manager).
-- **Programlar**: Win32 + Store + Steam tek listede, toplu kaldırma, artık tarama (klasör, HKCU, yetim başlangıç kayıtları ve servisler),
-  winget güncellemeleri, Win11Debloat'ın şişkin uygulama önerileri.
+- **Programlar**: Win32 + Store + Steam + Scoop/Chocolatey/pip/npm tek listede, toplu kaldırma, artık tarama (klasör, HKCU, yetim başlangıç kayıtları ve servisler),
+  winget ve paket yöneticisi güncellemeleri, Win11Debloat'ın şişkin uygulama önerileri.
 - **Uygulama yükle**: winutil kataloğundan toplu sessiz kurulum (winget).
 - **Windows özellikleri**: WSL, Sandbox, Hyper-V, .NET 3.5 ve diğer 14 bileşen (DISM); **tehlikeli bölge**: Edge kaldırma
   (Win11Debloat yöntemi, risk listesi + onay kutusu, winget ile geri yükleme).
@@ -116,7 +116,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 2. ~~**hosts dosyası düzenleyici ve PATH düzenleyici**~~ ✅ (Ağ sayfasında hosts düzenleyici, Donanım sayfasında Kullanıcı/Sistem PATH düzenleyici; yedekli ve yetkili komutlarla)
 3. ~~**Profil / ön ayar dosyası**~~ ✅ (Ayarlar'da Minimal / Standart / Gelişmiş hazır profilleri ve JSON dışa/içe aktarma)
 4. ~~**DNS-over-HTTPS**~~ ✅ (Ağ sayfasında Windows 11 DoH şablonu desteği, Otomatik'e dönünce geri alınır)
-5. **Scoop / Chocolatey / pip / npm global paketleri**: Programlar'da ek kaynak olarak listele ve güncelleme göster (UniGetUI fikri).
+5. ~~**Scoop / Chocolatey / pip / npm global paketleri**~~ ✅ (Programlar'da ek kaynak olarak listeleme, güncelleme ve kaldırma)
 6. **Disk etkinliği izleme**: hangi sürecin diske ne kadar yazdığını/okuduğunu canlı gösteren basit liste (ETW ya da performans sayaçları).
 7. **Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme** (czkawka fikri): başlık baytlarına göre tür tespiti,
    açılamayan resim/arşivler, uzun ya da geçersiz adlar, fotoğraflardan konum/EXIF temizleme.
