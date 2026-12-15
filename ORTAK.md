@@ -26,7 +26,7 @@ CrystalDiskInfo, LibreHardwareMonitor gibi beğenilen projelerin en iyi özellik
   - `src/Mop.Core` — platformdan bağımsız çekirdek (CA1416 hata sayılır; Windows'a özgü kod girmez). Temizlik motoru (CleanerML),
     disk analizi, onarım modeli, ayar (tweak) motoru, yerelleştirme, ayarlar, kayıt.
   - `src/Mop.Platform.Windows` — Windows uygulaması: registry, P/Invoke (`LibraryImport`), PowerShell/CIM, DISM, winget, Restart Manager…
-  - `src/Mop.App` — Avalonia arayüzü. Çıktı adı `MOP.exe`, `asInvoker` (normal kullanıcı olarak açılır).
+  - `src/Mop.App` — Avalonia arayüzü. Çıktı adı `MOP.exe`, `requireAdministrator` (yönetici izniyle açılır; zaten yöneticiyse `--elevated` alt süreçleri UAC sormadan doğrudan çalışır).
   - `tests/Mop.Tests` — 200+ test.
 - **Yönetici yetkisi**: arayüz asla yönetici olarak çalışmaz. Yetki gereken iş aynı EXE'nin `--elevated <komut> <istek.json>` moduyla
   (UAC onayı) yapılır. İstek dosyasında **sadece kimlik/anahtar** gider; yetkili süreç işi kendi kataloğundan yeniden bulur ve
@@ -80,7 +80,8 @@ Sürüm: **0.6.0** (`Directory.Build.props`). 266 test (265 başarılı, 1 açı
 - Arayüz, "AI slop" görünmeyen sade ve özgün bir tasarımla yeniden yapıldı (kullanıcı beğendi: "sade olması iyi").
 
 **Sayfalar ve özellikler**
-- **Ana sayfa**: sistem özeti, tek tıkla tarama, modül listesi.
+- **Ana sayfa ve Kapsamlı Sistem Taraması**: sistem özeti, dönen dairesel radar animasyonlu kapsamlı sistem taraması (7 modül: Temizlik, Onarım/Zararlı Ayarlar/Çökmeler, Disk/Kırık Kısayollar, Programlar/Bloatware, Başlangıç, Gizlilik & Riskli Özellikler, Donanım/SMART), kapsamlarına ayrılmış detaylı Sonuç Ekranı ve modül listesi.
+- **Güvenlik damgaları (tüm uygulamada)**: her seçilebilir maddede Yeşil (güvenli) / Sarı (tercih meselesi) / Kırmızı (güvenilir değil) damga; hover ve tıklamayla o maddeye özgü spesifik açıklama.
 - **Temizlik**: BleachBit'in 107 CleanerML tanımı + MOP'un Windows ve geliştirici önbellek tanımları (npm, yarn, pnpm, NuGet, pip,
   Gradle, Maven, Cargo, Go…); json/ini düzenleme; Geri Dönüşüm Kutusu, pano; tarayıcı veritabanları (geçmiş — yer imleri korunur,
   çerez — korunan siteler listesi, otomatik doldurma, arama motorları, simgeler, SQLite VACUUM); Winapp2 desteği (Ayarlar'dan
@@ -91,14 +92,13 @@ Sürüm: **0.6.0** (`Directory.Build.props`). 266 test (265 başarılı, 1 açı
   (Dengeli/Yüksek/Nihai), boş alan silme (cipher /w), dosya ilişkilendirme onarımı, **belirtiye göre onarım** (internet, ses, yazıcı,
   Windows Update, Store, simgeler, programlar açılmıyor), RepairBadTweaks'in 16 zararlı ayar kontrolü, çökme (BSOD/uygulama) geçmişi,
   geri yükleme noktası.
-- **Disk analizi**: paralel tarama (C: 2,3 milyon dosya ~20-40 sn) ve NTFS MFT ile hızlı tarama (salt okunur, yetkili komut), treemap, en büyük dosyalar (CSV), dosya türleri, kopya dosyalar
+- **Disk analizi**: paralel tarama (C: 2,3 milyon dosya ~20-40 sn) ve NTFS MFT ile hızlı tarama (salt okunur, yetkili komut), treemap ve baloncuk haritası (tüm öğelerde sağ tık menüsü: Klasörü aç, Gezgin'de göster, Yolu kopyala, Kim kullanıyor?, Taşı, Sil), en büyük dosyalar (CSV), dosya türleri, kopya dosyalar
   (Geri Dönüşüm Kutusu ya da hardlink), boş klasör/dosyalar, kırık kısayollar, arama (joker, regex, boyut, tür), taramayı
   kaydet/aç (.mopscan), NTFS sıkıştırma, güvenli silme, klasörü başka diske taşıma (junction, geri taşınabilir),
   "Kim kullanıyor?" (Restart Manager), dosya sağlığı (bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, kayıpsız JPEG EXIF/GPS temizleme),
   benzer medya (yerleşik dHash ile benzer resimler, aynı müzikler, czkawka_cli ile benzer videolar),
   silinmiş dosya kurtarma (MFT'den salt okunur tarama, yalnızca başka sürücüye yazma).
-- **Programlar**: Win32 + Store + Steam + Scoop/Chocolatey/pip/npm tek listede, toplu kaldırma, artık tarama (klasör, HKCU, yetim başlangıç kayıtları ve servisler),
-  winget ve paket yöneticisi güncellemeleri, Win11Debloat'ın şişkin uygulama önerileri.
+- **Programlar (BCU tarzı)**: Bulk Crap Uninstaller görünümü ve işlevselliği — sol arama/karşılaştırma/hedef özellik/ters çevirme + Süz filtreleri (Microsoft gizle, kayıtsızlar, sistem bileşenleri, korunanlar, güncellemeler, Store, Steam, paket yöneticileri, bloatware) + liste görünümü ayarları (gruplama, sertifikalı/eksik/özel satır vurgulama), dijital sertifika doğrulama, başlangıç çapraz kontrolü, alt boyut treemap şeridi, sağ tık menüsü, özellikler paneli, normal & sessiz toplu kaldırma ve derin artık tarama/temizleme (Program Files, AppData/LocalLow, HKCU/HKLM kayıt defteri, yetim başlangıç, servis, zamanlanmış görev, kırık kısayol).
 - **Uygulama yükle**: winutil kataloğundan toplu sessiz kurulum (winget).
 - **Windows özellikleri**: WSL, Sandbox, Hyper-V, .NET 3.5 ve diğer 14 bileşen (DISM); kullanıcı klasörlerini başka sürücüye taşıma (Known Folders) ve varsayılan uygulamalar; temiz kurulum `autounattend.xml` oluşturucu; **tehlikeli bölge**: Edge kaldırma
   (Win11Debloat yöntemi, risk listesi + onay kutusu, winget ile geri yükleme).

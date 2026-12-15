@@ -1051,6 +1051,8 @@
   "programs.bcu.leftover.found": "{0} için {1} artık bulundu.",
   "scan.title": "Sistem tarama raporu",
   "scan.lead": "Tüm modüllerden toplanan bulgular kapsamlarına göre ayrıldı. Yeşil damgalılar güvenle seçilebilir; her damgaya tıklayarak nedenini görebilirsin.",
+  "nav.scanresults": "Sistem tarama raporu",
+  "nav.scanresults.desc": "Tüm modüllerden toplanan bulgular kapsamlarına göre ayrıldı. Yeşil damgalılar güvenle seçilebilir; her damgaya tıklayarak nedenini görebilirsin.",
   "scan.running.title": "Sistem derinlemesine taranıyor…",
   "scan.running.sub": "Önbellekler, onarım kontrolleri, disk, programlar, başlangıç, gizlilik ve donanım inceleniyor.",
   "scan.cancel": "Taramayı iptal et",

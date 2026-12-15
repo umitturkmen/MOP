@@ -42,7 +42,9 @@ Kaynak kısaltmaları:
 | Özellik | Kaynak | Durum |
 |---|---|---|
 | Türkçe + İngilizce arayüz, açık/koyu tema | OPT, UGU | ✅ v0.1.0 |
-| Arayüz normal kullanıcı, yetkili işler ayrı süreçte (UAC) | UGU | ✅ v0.1.0 |
+| Yönetici izniyle çalışma (`requireAdministrator`) + yetkili alt süreçler | UGU | ✅ v0.6.1 |
+| Yeşil / Sarı / Kırmızı güvenlik damgaları (maddeye özel açıklamalı) | MOP | ✅ v0.6.1 |
+| Animasyonlu kapsamlı sistem taraması ve kapsam bazlı sonuç ekranı | MOP | ✅ v0.6.1 |
 | Günlük log dosyaları | Hepsi | ✅ v0.1.0 |
 | İşlem raporu (ne yapıldı, ne atlandı, ne yeniden başlatma istiyor) | BN, TRON | ✅ v0.1.1 (temizlik raporu) |
 | Geri yükleme noktası oluşturma | CTT, ODK, TRON, W11D | ✅ v0.1.2 |

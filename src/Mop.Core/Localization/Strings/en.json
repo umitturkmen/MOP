@@ -1051,6 +1051,8 @@
   "programs.bcu.leftover.found": "Found {1} leftovers for {0}.",
   "scan.title": "System scan report",
   "scan.lead": "Findings from all modules grouped by scope. Green badges are safe to select; click or hover any badge to see its specific reason.",
+  "nav.scanresults": "System scan report",
+  "nav.scanresults.desc": "Findings from all modules grouped by scope. Green badges are safe to select; click or hover any badge to see its specific reason.",
   "scan.running.title": "Scanning your system in detail…",
   "scan.running.sub": "Inspecting caches, repair checks, disk, programs, startup, privacy and hardware.",
   "scan.cancel": "Cancel scan",

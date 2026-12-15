@@ -18,18 +18,25 @@ public sealed class WindowsElevation : IElevation
     public async Task<int> RunElevatedAsync(string command, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
     {
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Process path is unknown.");
-        var startInfo = new ProcessStartInfo(exe)
-        {
-            UseShellExecute = true,
-            Verb = "runas",
-            WindowStyle = ProcessWindowStyle.Hidden,
-        };
+        var alreadyElevated = IsElevated;
+        var startInfo = alreadyElevated
+            ? new ProcessStartInfo(exe)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            }
+            : new ProcessStartInfo(exe)
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+                WindowStyle = ProcessWindowStyle.Hidden,
+            };
         startInfo.ArgumentList.Add(ElevatedCommand.Switch);
         startInfo.ArgumentList.Add(command);
         foreach (var argument in arguments)
             startInfo.ArgumentList.Add(argument);
 
-        Log.Info($"Requesting elevation for '{command}'.");
+        Log.Info(alreadyElevated ? $"Running elevated '{command}' directly (already admin)." : $"Requesting elevation for '{command}'.");
         try
         {
             using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Elevated process did not start.");

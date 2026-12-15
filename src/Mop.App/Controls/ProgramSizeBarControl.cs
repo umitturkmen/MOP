@@ -44,7 +44,7 @@ public sealed class ProgramSizeBarControl : Control
         if (sized.Count == 0 || bounds.Width < 4 || bounds.Height < 4)
             return;
 
-        var rects = TreemapLayout.Layout(sized.Select(a => (double)a.SizeBytes!.Value).ToList(), new TreemapRect(1, 1, bounds.Width - 2, bounds.Height - 2));
+        var rects = TreemapLayout.Layout(sized.Select(a => (double)a.SizeBytes!.Value).ToList(), new TreemapRect(1, 1, bounds.Width - 2, bounds.Height - 2)).ToList();
         var borderPen = new Pen(new SolidColorBrush(Color.Parse("#2B373D")), 1);
         var hoverPen = new Pen(new SolidColorBrush(Color.Parse("#3DBDB2")), 2);
 

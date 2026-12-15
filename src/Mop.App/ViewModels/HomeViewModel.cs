@@ -214,21 +214,19 @@ public sealed partial class HomeViewModel : PageViewModel
     private static async Task<IReadOnlyList<ScanFindingItem>> ScanCleanupAsync(CancellationToken ct)
     {
         var list = new List<ScanFindingItem>();
-        var allOptions = Services.Cleanup.Cleaners
+        var detected = await Task.Run(Services.Cleanup.Detected, ct);
+        var allOptions = detected
             .SelectMany(c => c.Options.Select(o => (Cleaner: c, Option: o)))
             .ToList();
-        var results = await Services.Cleanup.ScanAsync(allOptions.Select(x => x.Option).ToList(), ct);
-        var byKey = allOptions.ToDictionary(x => x.Option.Key, StringComparer.OrdinalIgnoreCase);
+        var results = await Services.Cleanup.AnalyzeAsync(allOptions, null, ct);
 
-        foreach (var (key, scan) in results.OrderByDescending(kv => kv.Value.Bytes))
+        foreach (var scan in results.OrderByDescending(r => r.Bytes))
         {
             if (scan.Bytes <= 0 && scan.ItemCount <= 0)
                 continue;
-            if (!byKey.TryGetValue(key, out var pair))
-                continue;
-            var safety = SafetyClassifier.ForCleaner(pair.Cleaner, pair.Option);
-            var appLabel = Loc.TryT($"cleaner.{pair.Cleaner.Id}") ?? pair.Cleaner.Label;
-            var optLabel = Loc.TryT($"cleaner.{pair.Cleaner.Id}.{pair.Option.Id}") ?? Loc.TryT($"option.{pair.Option.Id}") ?? pair.Option.Label;
+            var safety = SafetyClassifier.ForCleaner(scan.Cleaner, scan.Option);
+            var appLabel = Loc.TryT($"cleaner.{scan.Cleaner.Id}") ?? scan.Cleaner.Label;
+            var optLabel = Loc.TryT($"cleaner.{scan.Cleaner.Id}.{scan.Option.Id}") ?? Loc.TryT($"option.{scan.Option.Id}") ?? scan.Option.Label;
             list.Add(new ScanFindingItem(
                 ScanFindingKind.CleanupOption,
                 $"{appLabel} — {optLabel}",
@@ -236,40 +234,44 @@ public sealed partial class HomeViewModel : PageViewModel
                 safety,
                 isChecked: safety.Level == SafetyLevel.Safe,
                 bytes: scan.Bytes,
-                payload: pair.Option));
+                payload: scan));
         }
         return list;
     }
 
-    private static Task<IReadOnlyList<ScanFindingItem>> ScanRepairAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    private static async Task<IReadOnlyList<ScanFindingItem>> ScanRepairAsync(CancellationToken ct)
     {
         var list = new List<ScanFindingItem>();
-        foreach (var check in Services.Repair.Platform.TweakChecks)
+        await Task.Run(() =>
         {
-            ct.ThrowIfCancellationRequested();
-            if (check.Detect() == TweakState.Changed)
+            foreach (var check in Services.Repair.Platform.TweakChecks)
             {
-                var title = Loc.T($"repair.tweak.{check.Id}");
-                list.Add(new ScanFindingItem(
-                    ScanFindingKind.RepairBadTweak,
-                    title,
-                    Loc.T($"repair.tweak.{check.Id}.desc"),
-                    new SafetyRating(SafetyLevel.Safe, Loc.T("safety.repair.safe", title)),
-                    isChecked: true,
-                    badgeText: Loc.T("repair.state.Changed"),
-                    payload: check));
+                ct.ThrowIfCancellationRequested();
+                if (check.Detect() == TweakState.Changed)
+                {
+                    var title = Loc.T($"repair.tweak.{check.Id}");
+                    list.Add(new ScanFindingItem(
+                        ScanFindingKind.RepairBadTweak,
+                        title,
+                        Loc.T($"repair.tweak.{check.Id}.desc"),
+                        new SafetyRating(SafetyLevel.Safe, Loc.T("safety.repair.safe", title)),
+                        isChecked: true,
+                        badgeText: Loc.T("repair.state.Changed"),
+                        payload: check));
+                }
             }
-        }
+        }, ct);
 
         try
         {
-            var crashes = Services.Crashes.Read(90);
-            if (crashes.SystemCrashes.Count > 0)
+            var crashes = await Services.Crashes.ReadAsync(90, ct);
+            if (crashes is { SystemCrashes.Count: > 0 })
             {
+                var first = crashes.SystemCrashes[0];
                 list.Add(new ScanFindingItem(
                     ScanFindingKind.InfoOnly,
                     Loc.T("scan.crash.found", ByteSize.Count(crashes.SystemCrashes.Count)),
-                    crashes.SystemCrashes.First().Summary,
+                    $"{first.Time:g}  •  {first.Code ?? first.Kind.ToString()}",
                     new SafetyRating(SafetyLevel.Preference, Loc.T("crash.lead")),
                     isChecked: false));
             }
@@ -291,7 +293,7 @@ public sealed partial class HomeViewModel : PageViewModel
                 payload: task));
         }
         return list;
-    }, ct);
+    }
 
     private static Task<IReadOnlyList<ScanFindingItem>> ScanDiskAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
     {
@@ -439,22 +441,24 @@ public sealed partial class HomeViewModel : PageViewModel
         return list;
     }
 
-    private static Task<IReadOnlyList<ScanFindingItem>> ScanHardwareAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
+    private static async Task<IReadOnlyList<ScanFindingItem>> ScanHardwareAsync(CancellationToken ct)
     {
         var list = new List<ScanFindingItem>();
         try
         {
-            var summary = Services.Hardware.ReadSummary();
+            var summary = await Services.Hardware.GetSummaryAsync(ct);
+            if (summary is null)
+                return list;
             foreach (var disk in summary.Disks)
             {
                 ct.ThrowIfCancellationRequested();
-                var ok = string.Equals(disk.Status, "Healthy", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(disk.Status);
+                var ok = string.Equals(disk.Health, "Healthy", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(disk.Health);
                 var statusText = ok ? Loc.T("scan.hw.smart_ok") : Loc.T("scan.hw.smart_warn");
                 list.Add(new ScanFindingItem(
                     ScanFindingKind.InfoOnly,
-                    disk.Model,
-                    $"{ByteSize.Format(disk.SizeBytes)}  •  {disk.Status}",
-                    new SafetyRating(ok ? SafetyLevel.Safe : SafetyLevel.Risky, $"{disk.Model}: {statusText}"),
+                    disk.Name,
+                    $"{ByteSize.Format(disk.SizeBytes)}  •  {disk.Health ?? statusText}",
+                    new SafetyRating(ok ? SafetyLevel.Safe : SafetyLevel.Risky, $"{disk.Name}: {statusText}"),
                     isChecked: false,
                     badgeText: statusText));
             }
@@ -463,5 +467,5 @@ public sealed partial class HomeViewModel : PageViewModel
         {
         }
         return list;
-    }, ct);
+    }
 }

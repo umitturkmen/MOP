@@ -99,9 +99,6 @@ public sealed partial class ScanResultsViewModel : PageViewModel
         _rescan = rescan;
     }
 
-    public override string Title => Loc.T("scan.title");
-    public override string Description => Loc.T("scan.lead");
-
     [ObservableProperty]
     public partial IReadOnlyList<ScanScopeGroup> Scopes { get; private set; } = [];
 
@@ -222,8 +219,8 @@ public sealed partial class ScanResultsViewModel : PageViewModel
             if (cleanupItems.Count > 0)
             {
                 Status = Loc.T("scan.applying", applied + 1, chosen.Count, Loc.T("scan.scope.cleanup"));
-                var options = cleanupItems.Select(i => i.Payload).OfType<CleanerOption>().ToList();
-                var report = await Services.Cleanup.CleanAsync(options);
+                var scanResults = cleanupItems.Select(i => i.Payload).OfType<OptionScanResult>().ToList();
+                var report = await Services.Cleanup.CleanAsync(scanResults);
                 applied += cleanupItems.Count;
                 foreach (var ci in cleanupItems)
                     ci.IsChecked = false;
