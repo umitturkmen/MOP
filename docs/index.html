@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOP — Master of PC | Open-Source Windows Cleaner, Disk Analyzer &amp; Maintenance Suite</title>
+  <meta name="description" content="MOP (Master of PC) unites open-source Windows cleanup, NTFS MFT disk analysis, BCU-style deep uninstaller, reversible privacy tweaks, repair tools, and live hardware sensors into one fast .NET 10 + Avalonia app." />
+  <meta name="keywords" content="MOP, Master of PC, Windows cleaner, open source PC cleaner, CCleaner alternative, BleachBit, WinDirStat, Bulk Crap Uninstaller, Windows 11 debloat, disk analyzer, NTFS MFT, SMART monitor" />
+  <meta name="author" content="Ümit Türkmen" />
+  <link rel="canonical" href="https://umitturkmen.github.io/MOP/" />
+  <link rel="icon" type="image/x-icon" href="assets/mop.ico" />
+  <link rel="apple-touch-icon" href="assets/mop-logo.png" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MOP — Master of PC (v1.0.0 Stable)" />
+  <meta property="og:description" content="Fifteen Windows maintenance utilities united in one fast, open-source, telemetry-free desktop app. Built with .NET 10 &amp; Avalonia." />
+  <meta property="og:url" content="https://umitturkmen.github.io/MOP/" />
+  <meta property="og:image" content="https://umitturkmen.github.io/MOP/screenshots/ana-sayfa-koyu.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MOP — Master of PC | Open-Source Windows Maintenance Suite" />
+  <meta name="twitter:description" content="Cleaner, NTFS MFT disk analyzer, BCU-style uninstaller, 90+ reversible privacy tweaks, repair wizards &amp; live hardware telemetry." />
+  <meta name="twitter:image" content="https://umitturkmen.github.io/MOP/screenshots/ana-sayfa-koyu.jpg" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MOP — Master of PC",
+    "operatingSystem": "Windows 10, Windows 11 (x64)",
+    "applicationCategory": "UtilitiesApplication",
+    "softwareVersion": "1.0.0",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "url": "https://umitturkmen.github.io/MOP/",
+    "downloadUrl": "https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe",
+    "screenshot": "https://umitturkmen.github.io/MOP/screenshots/ana-sayfa-koyu.jpg",
+    "author": { "@type": "Person", "name": "Ümit Türkmen", "url": "https://github.com/umitturkmen" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <img src="assets/mop-logo.png" alt="MOP Logo" width="32" height="32" />
+        <span class="brand-name">MOP</span>
+        <span class="brand-tag">v1.0.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#screenshots" data-i18n="nav_screens">Screenshots</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+        <a href="#credits" data-i18n="nav_credits">Credits</a>
+        <a href="https://github.com/umitturkmen/MOP" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="langToggle" class="icon-btn" type="button" title="Switch Language">TR</button>
+        <button id="themeToggle" class="icon-btn" type="button" title="Toggle Theme" aria-label="Toggle dark or light theme">&#9728;</button>
+        <a href="https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe" class="btn btn-primary btn-sm" data-i18n="nav_cta">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot-live"></span>
+            <span data-i18n="hero_eyebrow">Open-Source GPL-3.0 &middot; Windows 10 / 11 (x64) &middot; Zero Telemetry</span>
+          </div>
+          <h1 data-i18n="hero_title">One fast tool instead of fifteen Windows utilities.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            <strong>MOP (Master of PC)</strong> unites trusted system &amp; browser cleanup, fast NTFS MFT disk analysis, Bulk Crap Uninstaller-style deep removal, 90+ reversible privacy tweaks, Windows repair wizards, and live hardware telemetry in a single native <strong>.NET 10 + Avalonia</strong> app.
+          </p>
+          <div class="hero-actions">
+            <a href="https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe" class="btn btn-primary">
+              <span data-i18n="btn_setup">Download Setup (.exe)</span>
+              <span class="btn-meta">51.5 MB</span>
+            </a>
+            <a href="https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.rar" class="btn btn-secondary">
+              <span data-i18n="btn_portable">Portable (.rar)</span>
+              <span class="btn-meta">58.1 MB</span>
+            </a>
+            <a href="https://github.com/umitturkmen/MOP" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="btn_source">View Source</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong>107+</strong> <span data-i18n="stat_cleaners">CleanerML Rules</span></div>
+            <div><strong>90+</strong> <span data-i18n="stat_tweaks">Reversible Tweaks</span></div>
+            <div><strong>284</strong> <span data-i18n="stat_tests">Automated Tests</span></div>
+            <div><strong>0</strong> <span data-i18n="stat_telemetry">Telemetry Calls</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="window-frame">
+            <div class="window-bar">
+              <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+              <span class="win-title">MOP — Master of PC v1.0.0</span>
+            </div>
+            <img src="screenshots/ana-sayfa-koyu.jpg" alt="MOP Master of PC Dashboard with live CPU, GPU, RAM telemetry and interactive storage rings" loading="eager" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety Strip -->
+    <section class="safety-strip">
+      <div class="container safety-inner">
+        <div class="safety-copy">
+          <h2 data-i18n="safety_title">Transparent 3-Tier Safety Badges Everywhere</h2>
+          <p data-i18n="safety_desc">Every cleanable item, privacy tweak, startup entry, and Windows feature carries a specific safety badge with an item-level explanation — no blind checkboxes.</p>
+        </div>
+        <div class="badge-row">
+          <div class="safety-pill pill-safe">
+            <span class="pill-dot"></span>
+            <div>
+              <strong data-i18n="badge_safe">Safe</strong>
+              <span data-i18n="badge_safe_desc">No functional downside</span>
+            </div>
+          </div>
+          <div class="safety-pill pill-warn">
+            <span class="pill-dot"></span>
+            <div>
+              <strong data-i18n="badge_warn">Optional</strong>
+              <span data-i18n="badge_warn_desc">Review user preference</span>
+            </div>
+          </div>
+          <div class="safety-pill pill-danger">
+            <span class="pill-dot"></span>
+            <div>
+              <strong data-i18n="badge_danger">Caution</strong>
+              <span data-i18n="badge_danger_desc">High-impact &mdash; explicit warning</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="feat_kicker">ALL-IN-ONE ARCHITECTURE</span>
+          <h2 data-i18n="feat_title">Everything you need to keep Windows lean and healthy</h2>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <div class="card-tag">01 / TELEMETRY</div>
+            <h3 data-i18n="f1_t">Live Telemetry &amp; 3-Ring Storage</h3>
+            <p data-i18n="f1_d">Real-time CPU, GPU (temp &amp; VRAM), RAM sparklines, C: drive bar, collapsible icon rail, Dark/Light themes, and interactive 3-ring storage breakdown.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag">02 / DEEP SCAN</div>
+            <h3 data-i18n="f2_t">One-Click 7-Scope System Scan</h3>
+            <p data-i18n="f2_d">Smooth 60fps radar scan inspecting cleanup, harmful tweaks, crashes, disk health, 500 MB+ large files, bloatware, startup, privacy, and SMART in one pass.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag">03 / CLEANUP</div>
+            <h3 data-i18n="f3_t">CleanerML + Winapp2 + Dev Caches</h3>
+            <p data-i18n="f3_d">107+ BleachBit definitions, browser SQLite VACUUM (bookmarks &amp; chosen cookies preserved), npm/NuGet/pip/Cargo/Gradle caches, and Recycle Bin by default.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag">04 / DISK</div>
+            <h3 data-i18n="f4_t">NTFS MFT, Space Lens &amp; Recovery</h3>
+            <p data-i18n="f4_d">Fast parallel and MFT scanner, Bubble Map &amp; Treemap with right-click menus, duplicate hardlinking, lossless JPEG EXIF strip, similar media, and deleted file recovery.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag">05 / PROGRAMS</div>
+            <h3 data-i18n="f5_t">BCU-Style Uninstaller &amp; Leftovers</h3>
+            <p data-i18n="f5_d">Full filter sidebar, certificate verification, silent bulk uninstall, deep leftover cleanup (AppData/LocalLow, HKLM/HKCU, tasks), plus winget, Scoop, Choco, pip &amp; npm.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag">06 / REPAIR</div>
+            <h3 data-i18n="f6_t">DISM, SFC &amp; Symptom Wizards</h3>
+            <p data-i18n="f6_d">One-click system repairs, RepairBadTweaks (16 harmful tweak checks), BSOD/crash history, restore points, and guided fixes for internet, audio, Store, or icons.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag">07 / PRIVACY &amp; FEATURES</div>
+            <h3 data-i18n="f7_t">90+ Reversible Tweaks &amp; DISM</h3>
+            <p data-i18n="f7_d">Win11Debloat + MOP tweaks with full registry backup &amp; 1-to-1 restore, WSL/Sandbox/Hyper-V toggles, Known Folders mover, and autounattend.xml generator.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag">08 / NETWORK &amp; HARDWARE</div>
+            <h3 data-i18n="f8_t">DNS-over-HTTPS, SMART &amp; PATH</h3>
+            <p data-i18n="f8_d">DNS switcher with Windows 11 DoH &amp; latency benchmarks, hosts editor, app firewall, CrystalDiskInfo-style SMART health, live sensors, and User/System PATH editor.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Screenshots -->
+    <section id="screenshots" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="scr_kicker">VISUAL TOUR</span>
+          <h2 data-i18n="scr_title">Clean, high-contrast native UI</h2>
+        </div>
+
+        <div class="screen-tabs" role="tablist">
+          <button class="tab-btn active" data-img="screenshots/ana-sayfa-koyu.jpg" data-i18n="tab_home" type="button">Home</button>
+          <button class="tab-btn" data-img="screenshots/programlar.jpg" data-i18n="tab_programs" type="button">Programs (BCU)</button>
+          <button class="tab-btn" data-img="screenshots/temizlik.jpg" data-i18n="tab_cleanup" type="button">Cleanup</button>
+          <button class="tab-btn" data-img="screenshots/disk-analizi.jpg" data-i18n="tab_disk" type="button">Disk Analysis</button>
+          <button class="tab-btn" data-img="screenshots/onarim.jpg" data-i18n="tab_repair" type="button">Repair</button>
+          <button class="tab-btn" data-img="screenshots/donanim.jpg" data-i18n="tab_hardware" type="button">Hardware</button>
+        </div>
+
+        <div class="screen-stage">
+          <img id="activeScreenshot" src="screenshots/ana-sayfa-koyu.jpg" alt="MOP Screenshot" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Terminal -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="dl_kicker">RELEASE v1.0.0 (STABLE)</span>
+          <h2 data-i18n="dl_title">Download or install from PowerShell</h2>
+          <p class="section-sub" data-i18n="dl_sub">Self-contained Windows x64 packages &mdash; no .NET runtime installation required.</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="dl-card dl-featured">
+            <div class="dl-badge" data-i18n="dl_rec">RECOMMENDED</div>
+            <h3 data-i18n="dl_setup_t">Windows Setup Installer</h3>
+            <p data-i18n="dl_setup_d">Inno Setup 6 wizard with EN/TR language selection, Program Files\MOP install, Desktop &amp; Start Menu shortcuts, and clean uninstaller.</p>
+            <a href="https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe" class="btn btn-primary btn-full">MOP-1.0.0-win-x64-Setup.exe</a>
+          </div>
+
+          <div class="dl-card">
+            <div class="dl-badge">ZERO-INSTALL</div>
+            <h3 data-i18n="dl_port_t">Portable Edition</h3>
+            <p data-i18n="dl_port_d">Extract anywhere or run from USB. Includes the <code>portable</code> marker file so settings and logs stay inside <code>Data\</code>.</p>
+            <div class="dl-pair">
+              <a href="https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.rar" class="btn btn-secondary">Portable .RAR</a>
+              <a href="https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.zip" class="btn btn-secondary">Portable .ZIP</a>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div class="dl-badge">POWERSHELL</div>
+            <h3 data-i18n="dl_ps_t">Terminal Quick Install</h3>
+            <p data-i18n="dl_ps_d">Download and launch the official v1.0.0 Setup directly from PowerShell:</p>
+            <div class="code-box">
+              <code id="psSnippet">$u="https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe"; $f="$env:TEMP\MOP-Setup.exe"; iwr $u -OutFile $f; Start-Process $f</code>
+              <button id="copyPs" class="copy-btn" type="button" data-i18n="btn_copy">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="checksum-note">
+          <a href="https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+          &middot;
+          <a href="https://github.com/umitturkmen/MOP/releases/tag/v1.0.0" target="_blank" rel="noopener" data-i18n="dl_all_releases">All release notes &amp; assets on GitHub</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Credits & Code Signing Policy -->
+    <section id="credits" class="section section-alt">
+      <div class="container two-col">
+        <div>
+          <span class="section-kicker" data-i18n="cr_kicker">OPEN-SOURCE ECOSYSTEM</span>
+          <h2 data-i18n="cr_title">Standing on the shoulders of giants</h2>
+          <p data-i18n="cr_desc">MOP was created to bring the best ideas of trusted Windows utilities under one roof. Full credit and links to every referenced project live in our README:</p>
+          <div class="credit-pills">
+            <a href="https://github.com/bleachbit/bleachbit" target="_blank" rel="noopener">BleachBit</a>
+            <a href="https://github.com/windirstat/windirstat" target="_blank" rel="noopener">WinDirStat</a>
+            <a href="https://github.com/Klocman/Bulk-Crap-Uninstaller" target="_blank" rel="noopener">Bulk Crap Uninstaller</a>
+            <a href="https://github.com/ChrisTitusTech/winutil" target="_blank" rel="noopener">winutil</a>
+            <a href="https://github.com/Raphire/Win11Debloat" target="_blank" rel="noopener">Win11Debloat</a>
+            <a href="https://github.com/Devolutions/UniGetUI" target="_blank" rel="noopener">UniGetUI</a>
+            <a href="https://github.com/qarmin/czkawka" target="_blank" rel="noopener">czkawka</a>
+            <a href="https://github.com/hellzerg/optimizer" target="_blank" rel="noopener">Optimizer</a>
+            <a href="https://github.com/itsfatduck/optimizerDuck" target="_blank" rel="noopener">optimizerDuck</a>
+            <a href="https://github.com/farag2/Sophia-Script-for-Windows" target="_blank" rel="noopener">Sophia Script</a>
+            <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" target="_blank" rel="noopener">LibreHardwareMonitor</a>
+            <a href="https://github.com/hiyohiyo/CrystalDiskInfo" target="_blank" rel="noopener">CrystalDiskInfo</a>
+            <a href="https://github.com/bmrf/tron" target="_blank" rel="noopener">Tron</a>
+            <a href="https://github.com/builtbybel/Bloatynosy" target="_blank" rel="noopener">Bloatynosy</a>
+            <a href="https://github.com/MoscaDotTo/Winapp2" target="_blank" rel="noopener">Winapp2</a>
+            <a href="https://github.com/zoicware/RepairBadTweaks" target="_blank" rel="noopener">RepairBadTweaks</a>
+          </div>
+        </div>
+
+        <div class="policy-box">
+          <h3>Code signing policy</h3>
+          <p>Free code signing provided by <a href="https://signpath.io/" target="_blank" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org/" target="_blank" rel="noopener">SignPath Foundation</a>.</p>
+          <ul>
+            <li><strong>Committers, Reviewers &amp; Approvers:</strong> <a href="https://github.com/umitturkmen" target="_blank" rel="noopener">Ümit Türkmen (@umitturkmen)</a></li>
+            <li><strong>Privacy Policy:</strong> This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.</li>
+            <li><strong>License:</strong> <a href="https://github.com/umitturkmen/MOP/blob/main/LICENSE" target="_blank" rel="noopener">GNU General Public License v3.0 (GPL-3.0)</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>MOP &mdash; Master of PC &middot; GPL-3.0 Open Source</span>
+      <span>
+        <a href="https://github.com/umitturkmen/MOP" target="_blank" rel="noopener">GitHub</a> &middot;
+        <a href="https://github.com/umitturkmen/MOP/releases" target="_blank" rel="noopener">Releases</a> &middot;
+        <a href="https://github.com/umitturkmen/MOP/issues" target="_blank" rel="noopener">Issues</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
