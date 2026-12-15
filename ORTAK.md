@@ -1,0 +1,151 @@
+# MOP — Ortak çalışma dosyası
+
+Bu dosya MOP üzerinde çalışan her yapay zekâ ajanı (Claude Code, Antigravity…) ve geliştirici için ortak başlangıç noktasıdır.
+**Yeni bir oturuma başlamadan önce baştan sona oku.** İşini bitirince "Yapılanlar" ve "Kalan işler" bölümlerini güncelle.
+
+---
+
+## 1. Proje nedir
+
+**MOP (Master of PC)**: açık kaynaklı (GPL-3.0), hızlı ve sade bir Windows bilgisayar temizleme, onarma ve bakım programı.
+BleachBit, WinDirStat, winutil, Win11Debloat, BCUninstaller, UniGetUI, Sophia Script, Optimizer, czkawka, RepairBadTweaks,
+CrystalDiskInfo, LibreHardwareMonitor gibi beğenilen projelerin en iyi özelliklerini tek uygulamada toplar.
+
+- Depo: `github.com/umitturkmen/MOP` (özel), dal: `main`. Yerel klasör: `C:\Project\MOP`
+- Proje sahibi Türkçe konuşur ("brom" diye hitap eder). Açıklamalar ve commit mesajları **Türkçe**.
+- Hedef: önce Windows 10/11'in tüm sürümleri; Windows tamamen bitince Linux ve macOS'a port.
+- Ayrıntılı geçmiş kararlar: `docs/01-arastirma-ve-kararlar.md`. Özellik listesi ve durumları: `docs/02-ozellik-envanteri.md`
+  (✅ bitti, 📅 sonra, ⛔ bilerek yok). **Bu envanter, kalan işlerin tek doğru kaynağıdır.**
+- `research/` klasörü (git'e girmez) incelenen 19 açık kaynak projenin kaynak kodunu içerir; özellik eklerken önce oraya bak.
+
+## 2. Teknoloji ve mimari
+
+- **C# .NET 10** (SDK 10.0.405, `C:\Program Files\dotnet`), **Avalonia 12** (Fluent, compiled bindings), CommunityToolkit.Mvvm 8.4
+  (`[ObservableProperty] public partial ...` biçimi), xUnit v3 + Microsoft.Testing.Platform.
+- Projeler (`Mop.slnx`):
+  - `src/Mop.Core` — platformdan bağımsız çekirdek (CA1416 hata sayılır; Windows'a özgü kod girmez). Temizlik motoru (CleanerML),
+    disk analizi, onarım modeli, ayar (tweak) motoru, yerelleştirme, ayarlar, kayıt.
+  - `src/Mop.Platform.Windows` — Windows uygulaması: registry, P/Invoke (`LibraryImport`), PowerShell/CIM, DISM, winget, Restart Manager…
+  - `src/Mop.App` — Avalonia arayüzü. Çıktı adı `MOP.exe`, `asInvoker` (normal kullanıcı olarak açılır).
+  - `tests/Mop.Tests` — 200+ test.
+- **Yönetici yetkisi**: arayüz asla yönetici olarak çalışmaz. Yetki gereken iş aynı EXE'nin `--elevated <komut> <istek.json>` moduyla
+  (UAC onayı) yapılır. İstek dosyasında **sadece kimlik/anahtar** gider; yetkili süreç işi kendi kataloğundan yeniden bulur ve
+  doğrular (komut ya da yol kabul edilmez). Komutlar `ElevatedHost.cs` içinde: clean, repair, leftovers, startup, tweaks, smart, dns,
+  edge-remove, contextmenu.
+- **Yerelleştirme**: `src/Mop.Core/Localization/Strings/tr.json` ve `en.json`. İki dosyada anahtar kümesi birebir aynı olmalı (test var).
+  XAML'de `{l:T anahtar}`, kodda `Loc.T("anahtar", args)`.
+- **Tasarım**: kendi tema sözlükleri (`App.axaml`), yazı tipi Schibsted Grotesk (gömülü). Renk paleti "atölye ve temiz su"
+  (koyu: #182025 zemin, #3DBDB2 vurgu; tehlike rengi `MopDanger`). Simgeler Segoe Fluent Icons; C# içinde **`\uXXXX` kaçışıyla** yazılır.
+  Sınıflar: hero, title, section, lead, muted, small, icon, rule, group, page, primary, accent.
+- **Tweak (ayar) motoru**: Win11Debloat .reg dosyaları + MOP'un kendi ayarları (`src/Mop.Platform.Windows/Data/Mop/Tweaks.json`).
+  Uygulamadan önce yedek alınır, geri alma yedekten birebir yapılır.
+- Veri klasörü: `%LocalAppData%\MOP` (EXE yanında `portable` dosyası varsa `Data\`). Ayarlar `settings.json`, günlükler `logs\`.
+
+## 3. Derleme, test, çalıştırma
+
+```powershell
+dotnet build Mop.slnx
+dotnet test --solution Mop.slnx
+```
+
+- Bu makinede kullanıcı ortam değişkeni `DOTNET_ROOT` sadece .NET 8 içeren klasörü gösteriyor. MOP.exe'yi ya da test EXE'sini doğrudan
+  çalıştırırken `DOTNET_ROOT=C:\Program Files\dotnet` verilmeli. (`dotnet test` etkilenmez.)
+- MOP açıkken derleme DLL kilidine takılır: önce kapat.
+- Tek test sınıfı: `tests\Mop.Tests\bin\Debug\net10.0-windows\Mop.Tests.exe -class "Tam.Sınıf.Adı" -showLiveOutput`
+
+## 4. Çalışma kuralları (önemli)
+
+1. **Kullanıcının bilgisayarında gerçek temizlik/silme, sistem değişikliği, ayar uygulama, kurulum/kaldırma, DNS değişikliği yapma.**
+   Doğrulama: salt okunur analiz + test sandbox'ları (`Sandbox` sınıfı, geçici klasörler). Gerçek registry testleri sadece kendi test
+   anahtarlarında (`HKCU\Software\MOP-Tests`, `\MOP-Tests\` görev klasörü) ve test sonunda temizlenir.
+2. UAC istemi tetikleme; dosya indirme ya da dışarıya veri gönderme gerekiyorsa önce kullanıcıya sor.
+3. Her özellik: Core'da test edilebilir mantık → Windows uygulaması → arayüz (tr + en metinler) → test → `dotnet test` yeşil →
+   gerekirse uygulamayı açıp ekranı kontrol et → envanteri güncelle → **ayrı commit + push** (Türkçe mesaj).
+4. Silme işlemleri: varsayılan Geri Dönüşüm Kutusu; kalıcı silme yalnızca açık uyarı + onayla. Tehlikeli işlemler "tehlikeli bölge"
+   biçiminde, risk listesi ve "anladım" onay kutusuyla (örnek: Windows özellikleri sayfasındaki Edge kaldırma).
+5. Güvenlik kapısı `PathGuard` her silmede yeniden sorulur; bağlantılara (junction/symlink) girilmez; kullanıcı hariç tutmaları geçerlidir.
+6. Sade kod: istenmeyen özellik ekleme, gereksiz soyutlama yapma, çevredeki kodu "iyileştirme".
+7. Lisanslar: Winhance (PolyForm Shield) ve WindowsCleaner (CC BY-NC-SA) kodu **kullanılamaz**. privacy.sexy (AGPL) yalnızca fikir.
+   Win11Debloat ve winutil MIT, BleachBit GPL, Winapp2 CC BY-SA 4.0 (kaynak belirtilerek).
+8. Kod düzenlerken dikkat: Python/heredoc ile C# yazarken ters eğik çizgi ve tırnak kaçışları bozuluyor; parçaları dosyaya yazıp ekle,
+   her değiştirmenin gerçekten uygulandığını doğrula.
+
+## 5. Yapılanlar (baştan sona)
+
+Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellikten ~83'ü tamam.
+
+**Başlangıç ve kararlar**
+- 19 açık kaynak proje araştırıldı, `research/` altına indirildi; özellik envanteri ve lisans analizi çıkarıldı.
+- Teknoloji kararı: C# .NET 10 + Avalonia (Rust değerlendirildi, gerek görülmedi). İsim: MOP — Master of PC. GitHub deposu kuruldu.
+- Arayüz, "AI slop" görünmeyen sade ve özgün bir tasarımla yeniden yapıldı (kullanıcı beğendi: "sade olması iyi").
+
+**Sayfalar ve özellikler**
+- **Ana sayfa**: sistem özeti, tek tıkla tarama, modül listesi.
+- **Temizlik**: BleachBit'in 107 CleanerML tanımı + MOP'un Windows ve geliştirici önbellek tanımları (npm, yarn, pnpm, NuGet, pip,
+  Gradle, Maven, Cargo, Go…); json/ini düzenleme; Geri Dönüşüm Kutusu, pano; tarayıcı veritabanları (geçmiş — yer imleri korunur,
+  çerez — korunan siteler listesi, otomatik doldurma, arama motorları, simgeler, SQLite VACUUM); Winapp2 desteği (Ayarlar'dan
+  indirilir, sadece kurulu uygulamalar); yönetici gereken kısımlar tek UAC ile; hariç tutma listesi; komut satırı (`MOP clean
+  --dry-run`, `repair`, `schedule`) ve zamanlanmış otomatik temizlik; taşınabilir mod.
+- **Onarım**: SFC, DISM, chkdsk, WMI, ağ sıfırlama, Windows Update ve Store sıfırlama, winget onarımı, simge/yazı tipi önbelleği,
+  yazdırma biriktiricisi, Disk Temizleme, hazırda bekletme, ayrılmış depolama, CompactOS, .NET ngen, Defender taraması, güç planları
+  (Dengeli/Yüksek/Nihai), boş alan silme (cipher /w), dosya ilişkilendirme onarımı, **belirtiye göre onarım** (internet, ses, yazıcı,
+  Windows Update, Store, simgeler, programlar açılmıyor), RepairBadTweaks'in 16 zararlı ayar kontrolü, çökme (BSOD/uygulama) geçmişi,
+  geri yükleme noktası.
+- **Disk analizi**: paralel tarama (C: 2,3 milyon dosya ~20-40 sn), treemap, en büyük dosyalar (CSV), dosya türleri, kopya dosyalar
+  (Geri Dönüşüm Kutusu ya da hardlink), boş klasör/dosyalar, kırık kısayollar, arama (joker, regex, boyut, tür), taramayı
+  kaydet/aç (.mopscan), NTFS sıkıştırma, güvenli silme, klasörü başka diske taşıma (junction, geri taşınabilir),
+  "Kim kullanıyor?" (Restart Manager).
+- **Programlar**: Win32 + Store + Steam tek listede, toplu kaldırma, artık tarama (klasör, HKCU, yetim başlangıç kayıtları ve servisler),
+  winget güncellemeleri, Win11Debloat'ın şişkin uygulama önerileri.
+- **Uygulama yükle**: winutil kataloğundan toplu sessiz kurulum (winget).
+- **Windows özellikleri**: WSL, Sandbox, Hyper-V, .NET 3.5 ve diğer 14 bileşen (DISM); **tehlikeli bölge**: Edge kaldırma
+  (Win11Debloat yöntemi, risk listesi + onay kutusu, winget ile geri yükleme).
+- **Başlangıç**: açılış programları (Görev Yöneticisi yöntemi), zamanlanmış görevler (aç/kapat, çalıştır, sil — önce XML yedeği),
+  sağ tık menüsü yöneticisi (üçüncü parti öğeler, silmeden kapatma), Win+R komutları ve masaüstü sağ tık kısayolları.
+- **Gizlilik**: Win11Debloat'ın ~86 ayarı + MOP ayarları (Office/NVIDIA telemetrisi, Edge sadeleştirme, HAGS, MPO, UAC her zaman bildir,
+  9 servis profili); önerilenleri seç; yedekli ve birebir geri alınabilir.
+- **Ağ**: DNS seçici (Cloudflare, Google, Quad9, AdGuard, OpenDNS) ve gecikme ölçümü, ping.
+- **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu.
+- **Ayarlar**: dil (TR/EN), tema, otomatik temizlik zamanlaması, hariç tutmalar, çerezleri korunan siteler, Winapp2, günlükler.
+
+## 6. Kalan işler (sırayla yapılması istenenler)
+
+Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
+
+1. **Destek paketi (zip)**: Ayarlar'a "Destek paketi oluştur": `logs\`, `settings.json` ve Donanım sayfasındaki sistem raporu metni tek
+   zip'e (kullanıcı nereye kaydedeceğini seçer). Kişisel veri eklenmez.
+2. **hosts dosyası düzenleyici ve PATH düzenleyici**: hosts satırlarını listele, ekle/kapat (yorum)/sil, kaydetmeden önce yedek
+   (yönetici gerekir → yeni yetkili komut). PATH: kullanıcı ve sistem PATH girdilerini listele, var olmayan klasörleri işaretle,
+   sırala/sil; değişiklik öncesi yedek.
+3. **Profil / ön ayar dosyası**: Temizlik seçimleri + Gizlilik ayarları + Onarım seçimlerini JSON olarak dışa/içe aktar; hazır
+   "Minimal / Standart / Gelişmiş" profilleri.
+4. **DNS-over-HTTPS**: Ağ sayfasında seçilen sağlayıcı için Windows 11 DoH şablonunu ayarla (`netsh dns add encryption` /
+   `Set-DnsClientDohServerAddress`), geri alınabilir.
+5. **Scoop / Chocolatey / pip / npm global paketleri**: Programlar'da ek kaynak olarak listele ve güncelleme göster (UniGetUI fikri).
+6. **Disk etkinliği izleme**: hangi sürecin diske ne kadar yazdığını/okuduğunu canlı gösteren basit liste (ETW ya da performans sayaçları).
+7. **Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme** (czkawka fikri): başlık baytlarına göre tür tespiti,
+   açılamayan resim/arşivler, uzun ya da geçersiz adlar, fotoğraflardan konum/EXIF temizleme.
+8. **Benzer resim/video ve aynı müzik**: algısal hash (pHash/dHash) ile benzer resimler; videolar ve müzik için czkawka CLI'yi yan
+   süreç olarak kullanma seçeneği.
+9. **Kullanıcı klasörlerinin yerini değiştirme** (Belgeler, İndirilenler… başka sürücüye; Shell Folders) ve varsayılan uygulama atama.
+10. **autounattend.xml oluşturucu**: temiz kurulum için yerel hesap, gizlilik, şişkin uygulamaları kaldırma seçenekleriyle dosya üretir.
+11. **NTFS MFT ile hızlı tarama**: MFT'yi doğrudan okuyarak çok daha hızlı disk taraması (yönetici gerekir; WinDirStat/WizTree yöntemi).
+12. **Silinmiş dosya kurtarma**: MFT'deki silinmiş kayıtlardan dosya kurtarma (salt okunur, kurtarılan dosya başka sürücüye yazılır).
+13. **Otomatik güncelleme kontrolü**: GitHub Releases'tan yeni sürüm kontrolü (depo şu an özel; herkese açık olunca ya da kullanıcı
+    karar verince).
+
+**Kullanıcının kararını bekleyenler (sormadan yapma):**
+- **hosts ile telemetri engelleme**: liste dışarıdan indirilmeli ve bazı Microsoft hizmetlerini bozabilir.
+- **Canlı CPU sıcaklığı/fan/voltaj**: ayrı bir çekirdek sürücüsü (PawnIO) gerektirir.
+
+**Ayrıca:**
+- Son eklenen Disk sekmesindeki "Güvenli sil" ve "Başka diske taşı" düğmeleri ve Onarım'daki "Belirtiye göre onar" grubu
+  ekranda henüz görsel olarak kontrol edilmedi; aç ve bak.
+- Tüm işler bitince: sürümü 0.6.0 yap, README ve ekran görüntülerini güncelle, sonra Linux/macOS portunu planla.
+
+## 7. Bu dosyayı okuyan ajana görev
+
+1. Bu dosyayı ve `docs/02-ozellik-envanteri.md`'yi oku, projeyi derle ve testleri çalıştır (`dotnet test --solution Mop.slnx`).
+2. "Kalan işler" listesini sırayla yap; 4. bölümdeki kurallara uy (özellikle kullanıcının bilgisayarında gerçek değişiklik yapmama).
+3. Her özelliği ayrı commit'le ve `main`'e push'la; bu dosyadaki listeleri güncel tut.
+4. Kullanıcının kararını bekleyen işlere dokunma; sorularını kısa ve Türkçe sor.
