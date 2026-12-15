@@ -589,5 +589,11 @@
   "startup.task.delete.confirm": "Delete this task? A backup is saved first in MOP's data folder (task-backups), so it can be restored if needed.",
   "startup.task.deleted": "{0} was deleted; its backup is in the task-backups folder.",
   "programs.source.Steam": "Steam",
-  "programs.filter.Steam": "Steam games"
+  "programs.filter.Steam": "Steam games",
+  "repair.task.power_balanced": "Power plan: Balanced",
+  "repair.task.power_balanced.desc": "The plan Windows recommends; best for laptop battery life.",
+  "repair.task.power_high": "Power plan: High performance",
+  "repair.task.power_high.desc": "Keeps the processor fast even when idle. Uses more power.",
+  "repair.task.power_ultimate": "Power plan: Ultimate performance",
+  "repair.task.power_ultimate.desc": "Adds and selects Windows' hidden plan, for gaming desktops and workstations. Not recommended on laptops."
 }

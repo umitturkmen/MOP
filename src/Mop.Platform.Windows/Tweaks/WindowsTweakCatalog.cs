@@ -69,7 +69,38 @@ public static class WindowsTweakCatalog
                 Priority = Int(feature, "Priority") ?? int.MaxValue,
             });
         }
+        AddMopTweaks(language, categories, tweaks);
         return (categories.Where(c => tweaks.Any(t => t.Category == c.Id)).ToList(), tweaks);
+    }
+
+    /// <summary>MOP'un kendi ayarları (HAGS, MPO, UAC, Office/NVIDIA telemetrisi, Edge): Data/Mop/Tweaks.json.</summary>
+    private static void AddMopTweaks(string language, List<Category> categories, List<TweakDefinition> tweaks)
+    {
+        using var stream = typeof(WindowsTweakCatalog).Assembly.GetManifestResourceStream("Mop.MopTweaks.json")
+            ?? throw new InvalidOperationException("Missing MOP tweak resource.");
+        using var json = JsonDocument.Parse(stream);
+        var lang = language == "tr" ? "tr" : "en";
+        foreach (var category in json.RootElement.GetProperty("Categories").EnumerateArray())
+        {
+            var after = categories.FindIndex(c => c.Id == Str(category, "After"));
+            categories.Insert(after + 1, new Category(Str(category, "Id")!, Str(category, lang)!));
+        }
+        foreach (var tweak in json.RootElement.GetProperty("Tweaks").EnumerateArray())
+        {
+            var text = tweak.GetProperty(lang);
+            tweaks.Add(new TweakDefinition
+            {
+                Id = Str(tweak, "Id")!,
+                Category = Str(tweak, "Category")!,
+                Label = text[0].GetString()!,
+                Description = text[1].GetString(),
+                Apply = RegFile.Parse(Str(tweak, "Apply")!),
+                Undo = RegFile.Parse(Str(tweak, "Undo")!),
+                RequiresReboot = tweak.GetProperty("RequiresReboot").GetBoolean(),
+                Recommended = tweak.GetProperty("Recommended").GetBoolean(),
+                Priority = int.MaxValue,
+            });
+        }
     }
 
     private static string? Str(JsonElement element, string name) =>

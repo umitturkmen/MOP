@@ -56,6 +56,22 @@ public sealed partial class WindowsRepairPlatform : IRepairPlatform
         [
             Step("powercfg.exe", "-restoredefaultschemes"),
         ]),
+        // Güç planı seçimi yönetici yetkisi istemez.
+        new("power_balanced", RepairCategory.System,
+        [
+            Step("powercfg.exe", "-setactive", "381b4222-f694-41f0-9685-ff5bb260df2e"),
+        ], RequiresAdmin: false),
+        new("power_high", RepairCategory.System,
+        [
+            Step("powercfg.exe", "-duplicatescheme", "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c") with { ContinueOnError = true },
+            Step("powercfg.exe", "-setactive", "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"),
+        ], RequiresAdmin: false),
+        // Nihai Performans gizli bir şablondur; aynı kimlikle kopyalanıp etkinleştirilir.
+        new("power_ultimate", RepairCategory.System,
+        [
+            Step("powercfg.exe", "-duplicatescheme", "e9a42b02-d5df-448d-aa00-03f14749eb61", "e9a42b02-d5df-448d-aa00-03f14749eb61") with { ContinueOnError = true },
+            Step("powercfg.exe", "-setactive", "e9a42b02-d5df-448d-aa00-03f14749eb61"),
+        ]),
         new("pagefile_auto", RepairCategory.System,
         [
             Ps("Get-CimInstance Win32_ComputerSystem | Set-CimInstance -Property @{AutomaticManagedPagefile=$true}"),

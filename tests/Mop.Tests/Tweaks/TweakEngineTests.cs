@@ -169,6 +169,15 @@ public class WindowsTweakTests
         Assert.NotEmpty(categories);
         Assert.Contains(tweaks, t => t.Id == "DisableTelemetry" && t.Recommended && t.Undo is not null);
         Assert.All(tweaks, t => Assert.False(string.IsNullOrWhiteSpace(t.Label)));
+        // MOP'un kendi ayarları da yüklenir, kategorileri gerçek ve kimlikleri benzersizdir.
+        foreach (var id in new[] { "MopDisableOfficeTelemetry", "MopDisableNvidiaTelemetry", "MopDisableEdgeBloat", "MopEnableHags", "MopDisableMpo", "MopUacAlwaysNotify" })
+        {
+            var tweak = Assert.Single(tweaks, t => t.Id == id);
+            Assert.Contains(categories, c => c.Id == tweak.Category);
+            Assert.NotEmpty(tweak.Apply);
+            Assert.NotEmpty(tweak.Undo!);
+        }
+        Assert.Equal(tweaks.Count, tweaks.DistinctBy(t => t.Id).Count());
     }
 
     [Fact]

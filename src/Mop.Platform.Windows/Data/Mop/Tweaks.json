@@ -1,0 +1,108 @@
+{
+ "Categories": [
+  {
+   "Id": "AppTelemetry",
+   "tr": "Uygulama telemetrisi",
+   "en": "App telemetry",
+   "After": "PrivacySuggestedContent"
+  }
+ ],
+ "Tweaks": [
+  {
+   "Id": "MopDisableOfficeTelemetry",
+   "Category": "AppTelemetry",
+   "Recommended": true,
+   "RequiresReboot": false,
+   "tr": [
+    "Office telemetrisini kapat",
+    "Microsoft Office'in kullanım verisi, geri bildirim ekran görüntüsü ve müşteri deneyimi programı gönderimini kapatır."
+   ],
+   "en": [
+    "Turn off Office telemetry",
+    "Stops Microsoft Office from sending usage data, feedback screenshots and customer experience data."
+   ],
+   "Apply": "[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\common\\clienttelemetry]\n\"DisableTelemetry\"=dword:00000001\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\common\\clienttelemetry]\n\"SendTelemetry\"=dword:00000003\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\common]\n\"sendcustomerdata\"=dword:00000000\n\"qmenable\"=dword:00000000\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\common\\feedback]\n\"enabled\"=dword:00000000\n\"includescreenshot\"=dword:00000000\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\osm]\n\"enablelogging\"=dword:00000000\n\"enableupload\"=dword:00000000",
+   "Undo": "[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\common\\clienttelemetry]\n\"DisableTelemetry\"=-\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\common\\clienttelemetry]\n\"SendTelemetry\"=-\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\common]\n\"sendcustomerdata\"=-\n\"qmenable\"=-\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\common\\feedback]\n\"enabled\"=-\n\"includescreenshot\"=-\n[HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\office\\16.0\\osm]\n\"enablelogging\"=-\n\"enableupload\"=-"
+  },
+  {
+   "Id": "MopDisableNvidiaTelemetry",
+   "Category": "AppTelemetry",
+   "Recommended": true,
+   "RequiresReboot": false,
+   "tr": [
+    "NVIDIA telemetrisini kapat",
+    "NVIDIA sürücüsünün ve Denetim Masası'nın kullanım verisi göndermesini kapatır. Sürücüyü etkilemez."
+   ],
+   "en": [
+    "Turn off NVIDIA telemetry",
+    "Stops the NVIDIA driver and Control Panel from sending usage data. The driver itself is not affected."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\NVIDIA Corporation\\NvControlPanel2\\Client]\n\"OptInOrOutPreference\"=dword:00000000\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm\\Global\\Startup]\n\"SendTelemetryData\"=dword:00000000",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\NVIDIA Corporation\\NvControlPanel2\\Client]\n\"OptInOrOutPreference\"=-\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm\\Global\\Startup]\n\"SendTelemetryData\"=-"
+  },
+  {
+   "Id": "MopDisableEdgeBloat",
+   "Category": "AppTelemetry",
+   "Recommended": false,
+   "RequiresReboot": false,
+   "tr": [
+    "Edge'i sadeleştir",
+    "Edge'de kenar çubuğunu, alışveriş asistanını, Rewards'ı, Koleksiyonlar'ı, yeni sekme içeriğini, açılışta ve arka planda çalışmayı kapatır."
+   ],
+   "en": [
+    "Declutter Edge",
+    "Turns off the Edge sidebar, shopping assistant, Rewards, Collections, new tab content, startup boost and running in the background."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge]\n\"HubsSidebarEnabled\"=dword:00000000\n\"StartupBoostEnabled\"=dword:00000000\n\"BackgroundModeEnabled\"=dword:00000000\n\"EdgeShoppingAssistantEnabled\"=dword:00000000\n\"ShowMicrosoftRewards\"=dword:00000000\n\"EdgeCollectionsEnabled\"=dword:00000000\n\"HideFirstRunExperience\"=dword:00000001\n\"ShowRecommendationsEnabled\"=dword:00000000\n\"NewTabPageContentEnabled\"=dword:00000000\n\"SpotlightExperiencesAndRecommendationsEnabled\"=dword:00000000",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge]\n\"HubsSidebarEnabled\"=-\n\"StartupBoostEnabled\"=-\n\"BackgroundModeEnabled\"=-\n\"EdgeShoppingAssistantEnabled\"=-\n\"ShowMicrosoftRewards\"=-\n\"EdgeCollectionsEnabled\"=-\n\"HideFirstRunExperience\"=-\n\"ShowRecommendationsEnabled\"=-\n\"NewTabPageContentEnabled\"=-\n\"SpotlightExperiencesAndRecommendationsEnabled\"=-"
+  },
+  {
+   "Id": "MopEnableHags",
+   "Category": "Gaming",
+   "Recommended": false,
+   "RequiresReboot": true,
+   "tr": [
+    "Donanım hızlandırmalı GPU zamanlamasını (HAGS) aç",
+    "Ekran kartının kendi belleğini yönetmesini sağlar; DLSS Kare Üretimi için gerekir. Bazı eski kartlarda takılmaya yol açabilir."
+   ],
+   "en": [
+    "Turn on hardware-accelerated GPU scheduling (HAGS)",
+    "Lets the graphics card manage its own memory; required for DLSS Frame Generation. Can cause stutter on some older cards."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers]\n\"HwSchMode\"=dword:00000002",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers]\n\"HwSchMode\"=dword:00000001"
+  },
+  {
+   "Id": "MopDisableMpo",
+   "Category": "Gaming",
+   "Recommended": false,
+   "RequiresReboot": true,
+   "tr": [
+    "Çok düzlemli kaplamayı (MPO) kapat",
+    "Bazı NVIDIA ve AMD kartlarda ekranda titreme, siyah ekran ve tarayıcıda takılmayı giderir. Sorun yoksa açık bırak."
+   ],
+   "en": [
+    "Turn off multiplane overlay (MPO)",
+    "Fixes flicker, black screens and browser stutter on some NVIDIA and AMD cards. Leave it on if you have no such problems."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\Dwm]\n\"OverlayTestMode\"=dword:00000005",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\Dwm]\n\"OverlayTestMode\"=-"
+  },
+  {
+   "Id": "MopUacAlwaysNotify",
+   "Category": "System",
+   "Recommended": false,
+   "RequiresReboot": false,
+   "tr": [
+    "Kullanıcı Hesabı Denetimi: her zaman bildir",
+    "UAC'yi en yüksek seviyeye çıkarır: Windows ayarları değiştirilirken de onay sorulur. Daha güvenli, ama daha sık soru gelir."
+   ],
+   "en": [
+    "User Account Control: always notify",
+    "Raises UAC to its highest level, so changes to Windows settings also ask for approval. Safer, with more prompts."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System]\n\"ConsentPromptBehaviorAdmin\"=dword:00000002\n\"PromptOnSecureDesktop\"=dword:00000001",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System]\n\"ConsentPromptBehaviorAdmin\"=dword:00000005\n\"PromptOnSecureDesktop\"=dword:00000001"
+  }
+ ]
+}

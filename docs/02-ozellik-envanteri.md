@@ -150,13 +150,13 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 | Bing araması, Store önerileri, web araması | W11D, CTT, ODK | ✅ v0.2 |
 | Windows Update davranışı (erteleme, otomatik yeniden başlatma, sürücü güncellemesi, Delivery Optimization) | W11D, CTT, OPT | ✅ v0.2 |
 | Görev çubuğu, Başlat menüsü, Gezgin ayarları (hizalama, widget, eski sağ tık menüsü, uzantıları göster…) | W11D, CTT, ODK, SOP, WH | ✅ v0.2 |
-| Oyun ayarları (Game Mode, Game Bar, HAGS, MPO, fare ivmesi) | ODK, CTT, W11D | ✅ v0.2 (Game Bar/DVR, fare ivmesi; HAGS/MPO 📅 v0.3) |
-| Güç ayarları (hızlı başlatma, hazırda bekletme, USB askıya alma, güç planları) | ODK, CTT, W11D | ✅ v0.2 (hızlı başlatma, modern bekleme ağı; güç planları 📅 v0.3) |
-| Office, NVIDIA, Edge, Brave telemetri/şişkinlik | OPT, TRON, CTT, W11D | 📅 v0.2 |
+| Oyun ayarları (Game Mode, Game Bar, HAGS, MPO, fare ivmesi) | ODK, CTT, W11D | ✅ v0.5 (Game Bar/DVR, fare ivmesi, HAGS, MPO) |
+| Güç ayarları (hızlı başlatma, hazırda bekletme, USB askıya alma, güç planları) | ODK, CTT, W11D | ✅ v0.5 (hızlı başlatma, modern bekleme ağı; Dengeli / Yüksek / Nihai performans planları Onarım'da) |
+| Office, NVIDIA, Edge, Brave telemetri/şişkinlik | OPT, TRON, CTT, W11D | ✅ v0.5 (Office ve NVIDIA telemetrisi, Edge sadeleştirme; Brave ve Edge reklamları Win11Debloat'tan) |
 | Üretici uygulamalarının otomatik kurulumunu engelleme (Razer, Logitech, Armoury…) | W11D, CTT | ✅ v0.2 |
 | hosts ile telemetri engelleme (geri alınabilir) | WindowsSpyBlocker fikri, OPT | 📅 v0.5 (liste dışarıdan indirilmeli ve Microsoft hizmetlerini bozabilir; kullanıcı onayı bekliyor) |
 | DNS seçici (Cloudflare, Quad9, Google, AdGuard) + DNS-over-HTTPS | OPT, SOP, CTT | ✅ v0.4 (gecikme ölçümüyle; DNS-over-HTTPS 📅 v0.5) |
-| UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | ✅ v0.2 (BitLocker otomatik şifreleme, kilit ekranı; UAC 📅 v0.3) |
+| UAC seviyesi, BitLocker otomatik şifreleme, kilit ekranı | W11D, WH, CTT | ✅ v0.5 (UAC "her zaman bildir", BitLocker otomatik şifreleme, kilit ekranı) |
 | Kullanıcı klasörlerinin yerini değiştirme, varsayılan uygulama atama | SOP | 📅 v0.4 |
 | autounattend.xml oluşturucu | WH (fikir) | 📅 v0.5 |
 

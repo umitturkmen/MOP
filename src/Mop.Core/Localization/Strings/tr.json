@@ -589,5 +589,11 @@
   "startup.task.delete.confirm": "Bu görev silinsin mi? Önce bir yedeği MOP'un veri klasörüne (task-backups) kaydedilir; gerekirse oradan geri yüklenebilir.",
   "startup.task.deleted": "{0} silindi; yedeği task-backups klasöründe.",
   "programs.source.Steam": "Steam",
-  "programs.filter.Steam": "Steam oyunları"
+  "programs.filter.Steam": "Steam oyunları",
+  "repair.task.power_balanced": "Güç planı: Dengeli",
+  "repair.task.power_balanced.desc": "Windows'un önerdiği plan; dizüstünde pil ömrü için en iyisi.",
+  "repair.task.power_high": "Güç planı: Yüksek performans",
+  "repair.task.power_high.desc": "İşlemci boştayken de hızlı kalır. Daha çok enerji harcar.",
+  "repair.task.power_ultimate": "Güç planı: Nihai performans",
+  "repair.task.power_ultimate.desc": "Windows'un gizli planını ekler ve seçer; masaüstü oyun ve iş istasyonları için. Dizüstünde önerilmez."
 }
