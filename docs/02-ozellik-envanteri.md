@@ -167,7 +167,7 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 | Sıcaklık, fan, voltaj (canlı) | LHM | 📅 v0.4 (CPU sensörleri ayrı bir çekirdek sürücüsü (PawnIO) ister; disk sıcaklığı ✅ v0.3) |
 | Disk SMART sağlık puanı, SSD ömrü | CDI, LHM | ✅ v0.3 (Windows depolama sayaçları: sıcaklık, kalan ömür, saat, hatalar) |
 | Batarya raporu (kapasite kaybı) | (genel) | ✅ v0.3 (Windows pil raporu) |
-| Disk etkinliği izleme, dosya kilidini bulma ("kim kullanıyor") | OPT | 📅 v0.4 |
+| Disk etkinliği izleme, dosya kilidini bulma ("kim kullanıyor") | OPT | ✅ v0.5 (Restart Manager ile "kim kullanıyor" + programı kapatma; disk etkinliği izleme 📅) |
 | Ping/gecikme ölçümü | OPT | ✅ v0.4 |
 | hosts dosyası düzenleyici, sistem PATH düzenleyici | OPT | 📅 v0.4 |
 | Windows 11 uyumluluk kontrolü | WhyNotWin11 fikri | 📅 v0.4 |

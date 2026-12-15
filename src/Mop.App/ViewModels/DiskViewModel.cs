@@ -115,6 +115,40 @@ public sealed partial class DiskViewModel : PageViewModel
 
     public ObservableCollection<DuplicateGroupItem> Duplicates { get; } = [];
 
+    /// <summary>"Kim kullanıyor" sorgusunda dosyayı açık tutan süreçler.</summary>
+    public ObservableCollection<LockingProcess> Lockers { get; } = [];
+
+    [ObservableProperty]
+    public partial string? LockStatus { get; private set; }
+
+    private string? _lockedPath;
+
+    public async Task FindLockersAsync(string path)
+    {
+        _lockedPath = path;
+        Lockers.Clear();
+        LockStatus = Loc.T("disk.locks.checking");
+        var found = await Task.Run(() => _files.WhoIsUsing(path));
+        foreach (var process in found ?? [])
+            Lockers.Add(process);
+        LockStatus = found switch
+        {
+            null => Loc.T("disk.locks.failed"),
+            [] => Loc.T("disk.locks.none", Path.GetFileName(path)),
+            _ => Loc.T("disk.locks.found", Path.GetFileName(path)),
+        };
+    }
+
+    [RelayCommand]
+    private async Task EndLockerAsync(LockingProcess process)
+    {
+        var ended = await Task.Run(() => _files.EndProcess(process));
+        if (ended && _lockedPath is { } path)
+            await FindLockersAsync(path);
+        else if (!ended)
+            LockStatus = Loc.T("disk.locks.end_failed", process.Name);
+    }
+
     /// <summary>En büyük dosyalar listesi CSV olarak (yol;bayt).</summary>
     public string LargestFilesCsv() =>
         "Path;Bytes\n" + string.Join("\n", LargestFiles.Select(f => $"\"{f.Path.Replace("\"", "\"\"", StringComparison.Ordinal)}\";{f.Size}"));

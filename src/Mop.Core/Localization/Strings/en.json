@@ -544,5 +544,13 @@
   "features.powershell2": "Windows PowerShell 2.0",
   "features.powershell2.desc": "An old PowerShell version attackers use to get around security logging.",
   "features.recall": "Recall",
-  "features.recall.desc": "On Copilot+ PCs, takes regular snapshots of the screen and makes them searchable."
+  "features.recall.desc": "On Copilot+ PCs, takes regular snapshots of the screen and makes them searchable.",
+  "disk.locks.button": "Who is using it?",
+  "disk.locks.tip": "Find which program keeps a file open when it cannot be deleted or moved.",
+  "disk.locks.checking": "Looking for programs using the file…",
+  "disk.locks.failed": "This file could not be checked.",
+  "disk.locks.none": "No program is using {0} right now.",
+  "disk.locks.found": "{0} is open in these programs. If you have unsaved work, closing the program yourself is safer.",
+  "disk.locks.end": "Close program",
+  "disk.locks.end_failed": "{0} could not be closed; it may be running as administrator."
 }

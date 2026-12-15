@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:core="using:Mop.Core.Abstractions"
              xmlns:c="using:Mop.App.Controls"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.DiskView"
@@ -51,8 +52,27 @@
 
       <StackPanel Orientation="Horizontal" Spacing="12">
         <Button Content="{l:T disk.choosefolder}" Click="OnChooseFolder" IsEnabled="{Binding IsIdle}" />
+        <Button Content="{l:T disk.locks.button}" Click="OnFindLockers" ToolTip.Tip="{l:T disk.locks.tip}" />
         <Button Content="{l:T disk.cancel}" Command="{Binding CancelScanCommand}" IsVisible="{Binding IsBusy}" />
         <TextBlock Text="{Binding Status}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding LockStatus, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="760" HorizontalAlignment="Left">
+        <TextBlock Text="{Binding LockStatus}" FontWeight="Medium" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Lockers}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="core:LockingProcess">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,2">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted small" Text="{Binding Id, StringFormat='PID {0}'}" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted small" Text="{Binding Service}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{l:T disk.locks.end}" IsVisible="{Binding CanEnd}" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).EndLockerCommand}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
     </StackPanel>

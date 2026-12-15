@@ -49,6 +49,15 @@ public partial class DiskView : UserControl
             await vm.ScanCommand.ExecuteAsync(path);
     }
 
+    private async void OnFindLockers(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)
+            return;
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false });
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+            await vm.FindLockersAsync(path);
+    }
+
     private async void OnExportCsv(object? sender, RoutedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)

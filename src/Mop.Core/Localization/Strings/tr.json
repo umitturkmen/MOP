@@ -544,5 +544,13 @@
   "features.powershell2": "Windows PowerShell 2.0",
   "features.powershell2.desc": "Eski PowerShell sürümü; saldırganlar güvenlik kayıtlarını atlatmak için kullanır.",
   "features.recall": "Recall",
-  "features.recall.desc": "Copilot+ bilgisayarlarda ekranın düzenli görüntüsünü alıp aranabilir hale getirir."
+  "features.recall.desc": "Copilot+ bilgisayarlarda ekranın düzenli görüntüsünü alıp aranabilir hale getirir.",
+  "disk.locks.button": "Kim kullanıyor?",
+  "disk.locks.tip": "Silinemeyen ya da taşınamayan bir dosyayı hangi programın açık tuttuğunu bul.",
+  "disk.locks.checking": "Dosyayı kullanan programlar aranıyor…",
+  "disk.locks.failed": "Bu dosya sorgulanamadı.",
+  "disk.locks.none": "{0} şu anda hiçbir program tarafından kullanılmıyor.",
+  "disk.locks.found": "{0} şu programlarda açık. Kaydedilmemiş işin varsa programı kendin kapatman daha güvenli.",
+  "disk.locks.end": "Programı kapat",
+  "disk.locks.end_failed": "{0} kapatılamadı; yönetici olarak çalışıyor olabilir."
 }

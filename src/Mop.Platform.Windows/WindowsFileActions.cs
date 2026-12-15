@@ -41,6 +41,10 @@ public sealed partial class WindowsFileActions : IFileActions
         }
     }
 
+    public IReadOnlyList<LockingProcess>? WhoIsUsing(string path) => FileLocks.WhoIsUsing(path);
+
+    public bool EndProcess(LockingProcess process) => FileLocks.End(process);
+
     [StructLayout(LayoutKind.Sequential)]
     private struct ShFileOpStruct
     {
