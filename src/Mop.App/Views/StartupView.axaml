@@ -7,7 +7,7 @@
   <UserControl.DataTemplates>
     <DataTemplate x:DataType="vm:StartupEntry">
       <StackPanel>
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,10">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12" Margin="0,10">
           <StackPanel Spacing="2">
             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
             <TextBlock Classes="muted small" Text="{Binding Details}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -18,7 +18,26 @@
                   Command="{Binding $parent[UserControl].((vm:StartupViewModel)DataContext).RevealCommand}">
             <TextBlock Classes="icon" Text="&#xE838;" />
           </Button>
-          <ToggleSwitch Grid.Column="2" IsChecked="{Binding Enabled}" OnContent="" OffContent="" VerticalAlignment="Center" MinWidth="0" />
+          <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Padding="8,6" VerticalAlignment="Center"
+                  IsVisible="{Binding IsTask}" ToolTip.Tip="{l:T startup.task.run}" CommandParameter="{Binding}"
+                  Command="{Binding $parent[UserControl].((vm:StartupViewModel)DataContext).RunTaskCommand}">
+            <TextBlock Classes="icon" Text="&#xE768;" />
+          </Button>
+          <Button Grid.Column="3" Background="Transparent" BorderThickness="0" Padding="8,6" VerticalAlignment="Center"
+                  IsVisible="{Binding IsTask}" ToolTip.Tip="{l:T startup.task.delete}">
+            <TextBlock Classes="icon" Text="&#xE74D;" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Spacing="10" MaxWidth="320">
+                  <TextBlock Text="{l:T startup.task.delete.confirm}" TextWrapping="Wrap" />
+                  <Button Content="{l:T startup.task.delete}" HorizontalAlignment="Right" CommandParameter="{Binding}"
+                          Background="{DynamicResource MopDanger}" Foreground="White"
+                          Command="{Binding $parent[UserControl].((vm:StartupViewModel)DataContext).DeleteTaskCommand}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <ToggleSwitch Grid.Column="4" IsChecked="{Binding Enabled}" OnContent="" OffContent="" VerticalAlignment="Center" MinWidth="0" />
         </Grid>
         <Border Classes="rule" />
       </StackPanel>

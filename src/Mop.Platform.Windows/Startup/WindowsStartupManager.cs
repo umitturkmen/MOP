@@ -14,6 +14,9 @@ public sealed class StartupRequest
 {
     public string Key { get; set; } = "";
     public bool Enabled { get; set; }
+
+    /// <summary>Boşsa aç/kapat; görevler için "start", "stop" ya da "delete".</summary>
+    public string? Action { get; set; }
 }
 
 [JsonSerializable(typeof(StartupRequest))]
@@ -88,14 +91,27 @@ public sealed class WindowsStartupManager(IElevation? elevation) : IStartupManag
         });
     }
 
-    public async Task<bool> SetEnabledAsync(StartupItem item, bool enabled, CancellationToken cancellationToken = default)
+    public Task<bool> SetEnabledAsync(StartupItem item, bool enabled, CancellationToken cancellationToken = default) =>
+        RunAsync(item, new StartupRequest { Key = item.Key, Enabled = enabled }, cancellationToken);
+
+    public Task<bool> RunTaskAsync(StartupItem item, bool start, CancellationToken cancellationToken = default) =>
+        item.Source == StartupSource.ScheduledTask
+            ? RunAsync(item, new StartupRequest { Key = item.Key, Action = start ? "start" : "stop" }, cancellationToken)
+            : Task.FromResult(false);
+
+    public Task<bool> DeleteTaskAsync(StartupItem item, CancellationToken cancellationToken = default) =>
+        item.Source == StartupSource.ScheduledTask
+            ? RunAsync(item, new StartupRequest { Key = item.Key, Action = "delete" }, cancellationToken)
+            : Task.FromResult(false);
+
+    private async Task<bool> RunAsync(StartupItem item, StartupRequest request, CancellationToken cancellationToken)
     {
         if (!item.RequiresAdmin || elevation is null || elevation.IsElevated)
-            return Apply(item, enabled);
+            return Apply(item, request);
 
         var requestPath = Path.Combine(Path.GetTempPath(), "MOP", $"startup-{Guid.NewGuid():N}.json");
         Directory.CreateDirectory(Path.GetDirectoryName(requestPath)!);
-        await File.WriteAllTextAsync(requestPath, JsonSerializer.Serialize(new StartupRequest { Key = item.Key, Enabled = enabled }, StartupJsonContext.Default.StartupRequest), cancellationToken);
+        await File.WriteAllTextAsync(requestPath, JsonSerializer.Serialize(request, StartupJsonContext.Default.StartupRequest), cancellationToken);
         try
         {
             return await elevation.RunElevatedAsync(ElevatedCommandName, [requestPath], cancellationToken) == ElevatedCommand.Ok;
@@ -115,7 +131,32 @@ public sealed class WindowsStartupManager(IElevation? elevation) : IStartupManag
     {
         var request = JsonSerializer.Deserialize(File.ReadAllText(requestPath), StartupJsonContext.Default.StartupRequest);
         var item = List().FirstOrDefault(i => i.Key == request?.Key);
-        return item is not null && Apply(item, request!.Enabled) ? ElevatedCommand.Ok : ElevatedCommand.Failed;
+        return item is not null && Apply(item, request!) ? ElevatedCommand.Ok : ElevatedCommand.Failed;
+    }
+
+    private static bool Apply(StartupItem item, StartupRequest request) => request.Action switch
+    {
+        null => Apply(item, request.Enabled),
+        "start" or "stop" or "delete" when item.Source == StartupSource.ScheduledTask => TaskAction(item, request.Action),
+        _ => false,
+    };
+
+    /// <summary>Silmeden önce görevin XML'i yedeklenir; schtasks /Create /XML ile geri yüklenebilir.</summary>
+    private static bool TaskAction(StartupItem item, string action)
+    {
+        Log.Info($"Scheduled task '{item.TaskPath}{item.Name}' -> {action}.");
+        var target = $"-TaskPath {PowerShellJson.Quote(item.TaskPath ?? "\\")} -TaskName {PowerShellJson.Quote(item.Name)}";
+        var backup = Path.Combine(Mop.Core.AppPaths.DataDir, "task-backups", $"{string.Concat(item.Name.Split(Path.GetInvalidFileNameChars()))}-{DateTime.Now:yyyyMMdd-HHmmss}.xml");
+        var script = action switch
+        {
+            "start" => $"Start-ScheduledTask {target}",
+            "stop" => $"Stop-ScheduledTask {target}",
+            _ => $"New-Item -ItemType Directory -Force -Path {PowerShellJson.Quote(Path.GetDirectoryName(backup)!)} | Out-Null; " +
+                 $"Export-ScheduledTask {target} | Set-Content -Encoding Unicode -LiteralPath {PowerShellJson.Quote(backup)}; " +
+                 $"Unregister-ScheduledTask {target} -Confirm:$false",
+        };
+        return PowerShellJson.RunAsync($"$ErrorActionPreference='Stop'; {script} | Out-Null; ConvertTo-Json @()",
+            PowerShellJsonContext.Default.ScheduledTaskInfoArray).GetAwaiter().GetResult() is not null;
     }
 
     private static bool Apply(StartupItem item, bool enabled)

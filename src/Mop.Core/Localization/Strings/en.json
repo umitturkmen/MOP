@@ -582,5 +582,10 @@
   "features.edge.result.Removed": "Edge was removed.",
   "features.edge.result.NotInstalled": "Edge is already not installed.",
   "features.edge.result.Declined": "Admin approval was not given; Edge was not removed.",
-  "features.edge.result.Failed": "Edge could not be removed. Details are in the log."
+  "features.edge.result.Failed": "Edge could not be removed. Details are in the log.",
+  "startup.task.run": "Run now",
+  "startup.task.started": "{0} was started.",
+  "startup.task.delete": "Delete task",
+  "startup.task.delete.confirm": "Delete this task? A backup is saved first in MOP's data folder (task-backups), so it can be restored if needed.",
+  "startup.task.deleted": "{0} was deleted; its backup is in the task-backups folder."
 }

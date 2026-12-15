@@ -25,6 +25,7 @@ public sealed partial class StartupEntry : ObservableObject
     public string Command => Item.Command;
     public bool RequiresAdmin => Item.RequiresAdmin;
     public bool CanReveal => Item.FilePath is not null;
+    public bool IsTask => Item.Source == StartupSource.ScheduledTask;
 
     private bool _enabled;
 
@@ -112,6 +113,27 @@ public sealed partial class StartupViewModel : PageViewModel
             ? Loc.T(enabled ? "startup.enabled" : "startup.disabled", entry.Name)
             : Loc.T("startup.failed", entry.Name);
         return ok;
+    }
+
+    [RelayCommand]
+    private async Task RunTaskAsync(StartupEntry entry)
+    {
+        var ok = await _manager.RunTaskAsync(entry.Item, start: true);
+        Status = Loc.T(ok ? "startup.task.started" : "startup.failed", entry.Name);
+    }
+
+    [RelayCommand]
+    private async Task DeleteTaskAsync(StartupEntry entry)
+    {
+        if (await _manager.DeleteTaskAsync(entry.Item))
+        {
+            Tasks = Tasks.Where(t => t != entry).ToList();
+            Status = Loc.T("startup.task.deleted", entry.Name);
+        }
+        else
+        {
+            Status = Loc.T("startup.failed", entry.Name);
+        }
     }
 
     [RelayCommand]

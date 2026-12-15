@@ -41,4 +41,10 @@ public interface IStartupManager
 
     /// <summary>Silmeden açar/kapatır (Görev Yöneticisi'nin kullandığı yöntem). Başarılıysa true.</summary>
     Task<bool> SetEnabledAsync(StartupItem item, bool enabled, CancellationToken cancellationToken = default);
+
+    /// <summary>Zamanlanmış görevi şimdi çalıştırır ya da durdurur.</summary>
+    Task<bool> RunTaskAsync(StartupItem item, bool start, CancellationToken cancellationToken = default);
+
+    /// <summary>Zamanlanmış görevi siler; önce XML yedeği veri klasörüne alınır.</summary>
+    Task<bool> DeleteTaskAsync(StartupItem item, CancellationToken cancellationToken = default);
 }

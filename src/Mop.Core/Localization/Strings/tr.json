@@ -582,5 +582,10 @@
   "features.edge.result.Removed": "Edge kaldırıldı.",
   "features.edge.result.NotInstalled": "Edge zaten kurulu değil.",
   "features.edge.result.Declined": "Yönetici onayı verilmedi; Edge kaldırılmadı.",
-  "features.edge.result.Failed": "Edge kaldırılamadı. Ayrıntılar günlükte."
+  "features.edge.result.Failed": "Edge kaldırılamadı. Ayrıntılar günlükte.",
+  "startup.task.run": "Şimdi çalıştır",
+  "startup.task.started": "{0} çalıştırıldı.",
+  "startup.task.delete": "Görevi sil",
+  "startup.task.delete.confirm": "Bu görev silinsin mi? Önce bir yedeği MOP'un veri klasörüne (task-backups) kaydedilir; gerekirse oradan geri yüklenebilir.",
+  "startup.task.deleted": "{0} silindi; yedeği task-backups klasöründe."
 }
