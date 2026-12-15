@@ -848,5 +848,11 @@
   "hardware.sensors.kind.Voltage": "Voltaj",
   "hardware.sensors.kind.Power": "Güç",
   "hardware.sensors.kind.Clock": "Saat hızı",
-  "hardware.sensors.kind.Load": "Yük"
+  "hardware.sensors.kind.Load": "Yük",
+  "disk.lens.bubbles": "Baloncuklar",
+  "disk.lens.treemap": "Treemap",
+  "disk.lens.other": "Diğer öğeler",
+  "disk.lens.summary": "{0}   •   {1} öğe",
+  "disk.lens.selected": "{0} öğe seçildi   •   {1}",
+  "disk.lens.remove": "Seçilenleri kaldır"
 }

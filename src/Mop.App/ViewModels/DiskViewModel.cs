@@ -20,7 +20,7 @@ public sealed class DriveItem(DriveInfo drive)
 }
 
 /// <summary>Seçili klasördeki bir satır: alt klasör ya da dosya.</summary>
-public sealed class FolderEntry(string name, string path, long size, long parentSize, DiskNode? directory)
+public sealed partial class FolderEntry(string name, string path, long size, long parentSize, DiskNode? directory) : ObservableObject
 {
     public string Name { get; } = name;
     public string Path { get; } = path;
@@ -30,7 +30,12 @@ public sealed class FolderEntry(string name, string path, long size, long parent
     public DiskNode? Directory { get; } = directory;
     public bool IsDirectory => Directory is not null;
     public string Icon => IsDirectory ? "\uE8B7" : "\uE8A5";
+
+    [ObservableProperty]
+    public partial bool IsChecked { get; set; }
 }
+
+public sealed record BreadcrumbNode(string Label, DiskNode Node, bool IsLast);
 
 public sealed partial class SelectablePath(string path, bool isChecked) : ObservableObject
 {
@@ -123,6 +128,30 @@ public sealed partial class DiskViewModel : PageViewModel
 
     [ObservableProperty]
     public partial IReadOnlyList<FolderEntry> Entries { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<BreadcrumbNode> Breadcrumbs { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string CurrentFolderTitle { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial string CurrentFolderMeta { get; private set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTreemapView))]
+    public partial bool IsBubbleView { get; set; } = true;
+
+    public bool IsTreemapView => !IsBubbleView;
+
+    [ObservableProperty]
+    public partial int SelectionVersion { get; private set; }
+
+    [ObservableProperty]
+    public partial string? SelectedSummary { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasSelectedEntries { get; private set; }
 
     [ObservableProperty]
     public partial FolderEntry? SelectedEntry { get; set; }
@@ -501,14 +530,60 @@ public sealed partial class DiskViewModel : PageViewModel
     [RelayCommand]
     private void CancelScan() => _scan?.Cancel();
 
-    /// <summary>Bir klasöre girer; liste ve treemap onu gösterir.</summary>
+    /// <summary>Bir klasöre girer; liste, baloncuk haritası ve treemap onu gösterir.</summary>
     public void Open(DiskNode node)
     {
         Current = node;
-        Entries = node.Directories.Select(d => new FolderEntry(d.Name, d.FullPath, d.Size, node.Size, d))
+        CurrentFolderTitle = node.Parent is null ? node.FullPath : node.Name;
+        var list = node.Directories.Select(d => new FolderEntry(d.Name, d.FullPath, d.Size, node.Size, d))
             .Concat(node.Files.Select(f => new FolderEntry(f.Name, System.IO.Path.Combine(node.FullPath, f.Name), f.Size, node.Size, null)))
             .OrderByDescending(e => e.Size)
             .ToList();
+        foreach (var item in list)
+            item.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(FolderEntry.IsChecked)) RefreshEntrySelection(); };
+        Entries = list;
+        CurrentFolderMeta = Loc.T("disk.lens.summary", ByteSize.Format(node.Size), ByteSize.Count(list.Count));
+
+        var trail = new List<DiskNode>();
+        for (var cur = node; cur is not null; cur = cur.Parent)
+            trail.Add(cur);
+        trail.Reverse();
+        Breadcrumbs = trail.Select((n, idx) => new BreadcrumbNode(n.Parent is null ? n.FullPath.TrimEnd('\\') : n.Name, n, idx == trail.Count - 1)).ToList();
+        RefreshEntrySelection();
+    }
+
+    public void ToggleEntry(FolderEntry entry) => entry.IsChecked = !entry.IsChecked;
+
+    private void RefreshEntrySelection()
+    {
+        var chosen = Entries.Where(e => e.IsChecked).ToList();
+        HasSelectedEntries = chosen.Count > 0;
+        SelectedSummary = chosen.Count > 0
+            ? Loc.T("disk.lens.selected", ByteSize.Count(chosen.Count), ByteSize.Format(chosen.Sum(c => c.Size)))
+            : null;
+        SelectionVersion++;
+    }
+
+    [RelayCommand]
+    private void SetBubbleView() => IsBubbleView = true;
+
+    [RelayCommand]
+    private void SetTreemapView() => IsBubbleView = false;
+
+    [RelayCommand]
+    private void OpenBreadcrumb(BreadcrumbNode crumb) => Open(crumb.Node);
+
+    [RelayCommand]
+    private void RecycleSelectedEntries()
+    {
+        var chosen = Entries.Where(e => e.IsChecked).ToList();
+        if (chosen.Count == 0 || !_files.MoveToRecycleBin(chosen.Select(c => c.Path).ToList()))
+            return;
+        Status = Loc.T("disk.recycled", ByteSize.Format(chosen.Sum(c => c.Size)));
+        var removed = chosen.Select(c => c.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Entries = Entries.Where(e => !removed.Contains(e.Path)).ToList();
+        LargestFiles = LargestFiles.Where(e => !removed.Contains(e.Path)).ToList();
+        RefreshEntrySelection();
     }
 
     [RelayCommand]

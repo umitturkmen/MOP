@@ -97,57 +97,101 @@
     <TabControl Grid.Row="1" Margin="48,8,48,20" IsVisible="{Binding HasResult}">
 
       <TabItem Header="{l:T disk.tab.folders}">
-        <Grid RowDefinitions="Auto,2*,Auto,3*" Margin="0,10,0,0">
-          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+        <Grid RowDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+          <!-- Üst çubuk: geri/yukarı, tıklanabilir breadcrumb, Baloncuk / Treemap geçişi ve sıkıştırma -->
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,0,0,10">
             <Button Classes="iconbutton" Command="{Binding GoUpCommand}" ToolTip.Tip="{l:T disk.up}">
               <TextBlock Classes="icon" Text="&#xE74A;" />
             </Button>
-            <TextBlock Text="{Binding CurrentPath}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="PathSegmentEllipsis" MaxWidth="520" />
-            <Button Content="{l:T disk.compress.on}" Command="{Binding CompressCommand}" CommandParameter="on" ToolTip.Tip="{l:T disk.compress.tip}" />
-            <Button Content="{l:T disk.compress.off}" Command="{Binding CompressCommand}" CommandParameter="off" />
-          </StackPanel>
-          <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource MopHairline}" BorderThickness="1">
-            <c:TreemapControl x:Name="Treemap" Node="{Binding Current}" />
-          </Border>
-          <TextBlock Grid.Row="2" Classes="muted small" Text="{Binding HoverText}" Margin="2,6" TextTrimming="CharacterEllipsis" MinHeight="18" />
-          <ListBox Grid.Row="3" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" Background="Transparent"
-                   DoubleTapped="OnEntryDoubleTapped">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:FolderEntry">
-                <Grid ColumnDefinitions="Auto,*,160,90,Auto" ColumnSpacing="12">
-                  <TextBlock Classes="icon" Text="{Binding Icon}" VerticalAlignment="Center" Foreground="{DynamicResource MopAccent}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <ProgressBar Grid.Column="2" Classes="bar" Value="{Binding Fraction}" />
-                  <TextBlock Grid.Column="3" Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="Medium" />
-                  <StackPanel Grid.Column="4" Orientation="Horizontal">
-                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.reveal}"
-                            Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RevealCommand}" CommandParameter="{Binding}">
-                      <TextBlock Classes="icon" Text="&#xE838;" />
-                    </Button>
-                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.recycle}"
-                            Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RecycleCommand}" CommandParameter="{Binding}">
-                      <TextBlock Classes="icon" Text="&#xE74D;" />
-                    </Button>
-                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.move}" IsVisible="{Binding IsDirectory}" Click="OnMoveFolder">
-                      <TextBlock Classes="icon" Text="&#xE8DE;" />
-                    </Button>
-                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.shred}">
-                      <TextBlock Classes="icon" Text="&#xE72E;" />
-                      <Button.Flyout>
-                        <Flyout Placement="BottomEdgeAlignedRight">
-                          <StackPanel Spacing="10" MaxWidth="320">
-                            <TextBlock Text="{l:T disk.shred.confirm}" TextWrapping="Wrap" />
-                            <Button Content="{l:T disk.shred}" HorizontalAlignment="Right" Background="{DynamicResource MopDanger}" Foreground="White"
-                                    Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).ShredCommand}" CommandParameter="{Binding}" />
-                          </StackPanel>
-                        </Flyout>
-                      </Button.Flyout>
-                    </Button>
-                  </StackPanel>
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding Breadcrumbs}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:BreadcrumbNode">
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <Button Classes="iconbutton" Padding="6,4" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).OpenBreadcrumbCommand}">
+                        <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                      </Button>
+                      <TextBlock Classes="muted" Text="›" IsVisible="{Binding !IsLast}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+              <Button Content="{l:T disk.lens.bubbles}" Command="{Binding SetBubbleViewCommand}" Classes.accent="{Binding IsBubbleView}" />
+              <Button Content="{l:T disk.lens.treemap}" Command="{Binding SetTreemapViewCommand}" Classes.accent="{Binding IsTreemapView}" />
+              <Button Content="{l:T disk.compress.on}" Command="{Binding CompressCommand}" CommandParameter="on" ToolTip.Tip="{l:T disk.compress.tip}" />
+              <Button Content="{l:T disk.compress.off}" Command="{Binding CompressCommand}" CommandParameter="off" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Space Lens iki sütunlu gövde: solda klasör listesi, sağda baloncuklar / treemap -->
+          <Grid Grid.Row="1" ColumnDefinitions="360,*" ColumnSpacing="14">
+            <Border Grid.Column="0" Classes="group" Padding="14,12">
+              <Grid RowDefinitions="Auto,*">
+                <StackPanel Spacing="2" Margin="2,0,2,10">
+                  <TextBlock Text="{Binding CurrentFolderTitle}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted small" Text="{Binding CurrentFolderMeta}" />
+                </StackPanel>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" Background="Transparent"
+                         DoubleTapped="OnEntryDoubleTapped">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FolderEntry">
+                      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                        <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="icon" Text="{Binding Icon}" VerticalAlignment="Center" Foreground="{DynamicResource MopAccent}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Classes="small" Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="Medium" />
+                        <StackPanel Grid.Column="4" Orientation="Horizontal">
+                          <Button Classes="iconbutton" Padding="4" ToolTip.Tip="{l:T disk.reveal}"
+                                  Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RevealCommand}" CommandParameter="{Binding}">
+                            <TextBlock Classes="icon" Text="&#xE838;" FontSize="13" />
+                          </Button>
+                          <Button Classes="iconbutton" Padding="4" ToolTip.Tip="{l:T disk.move}" IsVisible="{Binding IsDirectory}" Click="OnMoveFolder">
+                            <TextBlock Classes="icon" Text="&#xE8DE;" FontSize="13" />
+                          </Button>
+                          <Button Classes="iconbutton" Padding="4" ToolTip.Tip="{l:T disk.shred}">
+                            <TextBlock Classes="icon" Text="&#xE72E;" FontSize="13" />
+                            <Button.Flyout>
+                              <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Spacing="10" MaxWidth="320">
+                                  <TextBlock Text="{l:T disk.shred.confirm}" TextWrapping="Wrap" />
+                                  <Button Content="{l:T disk.shred}" HorizontalAlignment="Right" Background="{DynamicResource MopDanger}" Foreground="White"
+                                          Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).ShredCommand}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                              </Flyout>
+                            </Button.Flyout>
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" CornerRadius="12" ClipToBounds="True" BorderBrush="{DynamicResource MopHairline}" BorderThickness="1">
+              <Grid>
+                <c:BubbleMapControl x:Name="BubbleMap" Entries="{Binding Entries}" SelectionVersion="{Binding SelectionVersion}" IsVisible="{Binding IsBubbleView}" />
+                <c:TreemapControl x:Name="Treemap" Node="{Binding Current}" IsVisible="{Binding IsTreemapView}" />
+              </Grid>
+            </Border>
+          </Grid>
+
+          <!-- Alt çubuk: hover bilgisi + Space Lens seçim özeti ve kaldır düğmesi -->
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" Margin="2,8,2,0">
+            <TextBlock Classes="muted small" Text="{Binding HoverText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="{Binding SelectedSummary}" VerticalAlignment="Center" FontWeight="SemiBold"
+                       IsVisible="{Binding HasSelectedEntries}" />
+            <Button Grid.Column="2" Classes="accent primary" Content="{l:T disk.lens.remove}" Command="{Binding RecycleSelectedEntriesCommand}"
+                    IsVisible="{Binding HasSelectedEntries}" />
+          </Grid>
         </Grid>
       </TabItem>
 

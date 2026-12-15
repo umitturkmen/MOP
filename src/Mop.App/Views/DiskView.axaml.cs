@@ -23,6 +23,13 @@ public partial class DiskView : UserControl
             if (Vm is { } vm)
                 vm.HoverText = hit is { } h ? $"{h.Path}  ({ByteSize.Format(h.Size)})" : null;
         };
+        BubbleMap.DirectoryOpened += (_, node) => Vm?.Open(node);
+        BubbleMap.EntryToggled += (_, entry) => Vm?.ToggleEntry(entry);
+        BubbleMap.Hovered += (_, hit) =>
+        {
+            if (Vm is { } vm)
+                vm.HoverText = hit is { } h ? $"{h.Path}  ({ByteSize.Format(h.Size)})" : null;
+        };
         foreach (var (key, color) in FileTypes.Colors)
             Legend.Children.Add(LegendRow(Loc.T($"disk.type.{key}"), color));
     }

@@ -848,5 +848,11 @@
   "hardware.sensors.kind.Voltage": "Voltage",
   "hardware.sensors.kind.Power": "Power",
   "hardware.sensors.kind.Clock": "Clock",
-  "hardware.sensors.kind.Load": "Load"
+  "hardware.sensors.kind.Load": "Load",
+  "disk.lens.bubbles": "Bubbles",
+  "disk.lens.treemap": "Treemap",
+  "disk.lens.other": "Other items",
+  "disk.lens.summary": "{0}   •   {1} items",
+  "disk.lens.selected": "{0} items selected   •   {1}",
+  "disk.lens.remove": "Remove selected"
 }
