@@ -39,6 +39,13 @@ public enum BloatRating
     Unsafe,
 }
 
+public enum CertificateStatus
+{
+    NotFound,
+    Verified,
+    Unverified,
+}
+
 public sealed record InstalledApp(
     string Id,
     string Name,
@@ -52,7 +59,17 @@ public sealed record InstalledApp(
     string? QuietUninstallCommand = null,
     bool RequiresAdmin = false,
     BloatRating Bloat = BloatRating.None,
-    string? BloatNote = null);
+    string? BloatNote = null,
+    CertificateStatus Certificate = CertificateStatus.NotFound,
+    string? Architecture = null,
+    bool RunsAtStartup = false,
+    string? AboutUrl = null,
+    bool IsSystemComponent = false,
+    bool IsProtected = false,
+    bool IsUpdate = false,
+    bool IsUnregistered = false,
+    bool HasMissingUninstaller = false,
+    string? RegistryKeyPath = null);
 
 /// <summary>Kurulabilecek bir uygulama (winutil kataloğu).</summary>
 public sealed record CatalogApp(string Key, string Name, string Category, string? Description, string WingetId, bool OpenSource, string? Link);
@@ -71,6 +88,12 @@ public enum LeftoverKind
 
     /// <summary>Programı artık olmayan servis; Name servis adıdır.</summary>
     Service,
+
+    /// <summary>Kaldırılan programa ait yetim zamanlanmış görev; Name görev adıdır.</summary>
+    ScheduledTask,
+
+    /// <summary>Kaldırılan programa işaret eden kırık kısayol (.lnk).</summary>
+    Shortcut,
 }
 
 public sealed record Leftover(string Path, bool IsRegistry, bool RequiresAdmin, LeftoverKind Kind = LeftoverKind.Folder, string? Name = null)

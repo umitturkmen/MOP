@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:c="using:Mop.App.Controls"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.CleanupView"
              x:DataType="vm:CleanupViewModel">
@@ -82,16 +83,17 @@
                         <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding IsExpanded}" Margin="40,0,8,8">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:CleanupOptionViewModel">
-                              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" Margin="0,4">
+                              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10" Margin="0,4">
                                 <CheckBox IsChecked="{Binding IsChecked}">
                                   <StackPanel Spacing="1">
                                     <TextBlock Text="{Binding Label}" />
                                     <TextBlock Classes="muted small" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
                                   </StackPanel>
                                 </CheckBox>
-                                <TextBlock Grid.Column="1" Classes="muted small" Text="{l:T cleanup.admin}" VerticalAlignment="Center"
+                                <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyLevel}" Reason="{Binding SafetyReason}" />
+                                <TextBlock Grid.Column="2" Classes="muted small" Text="{l:T cleanup.admin}" VerticalAlignment="Center"
                                            IsVisible="{Binding RequiresAdmin}" ToolTip.Tip="{l:T cleanup.admin.tip}" />
-                                <TextBlock Grid.Column="2" Classes="size" Text="{Binding SizeText}" MinWidth="70" TextAlignment="Right" />
+                                <TextBlock Grid.Column="3" Classes="size" Text="{Binding SizeText}" MinWidth="70" TextAlignment="Right" />
                               </Grid>
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>

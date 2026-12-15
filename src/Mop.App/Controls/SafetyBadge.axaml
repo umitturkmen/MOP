@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Mop.App.Controls.SafetyBadge">
+  <Button x:Name="PillButton"
+          Padding="7,2"
+          CornerRadius="12"
+          BorderThickness="1"
+          Cursor="Hand"
+          VerticalAlignment="Center"
+          MinHeight="0"
+          MinWidth="0">
+    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+      <Ellipse x:Name="Dot" Width="8" Height="8" VerticalAlignment="Center" />
+      <TextBlock x:Name="LabelText" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </StackPanel>
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedLeft">
+        <StackPanel Spacing="6" MaxWidth="340">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Ellipse x:Name="FlyoutDot" Width="10" Height="10" VerticalAlignment="Center" />
+            <TextBlock x:Name="FlyoutTitle" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock x:Name="FlyoutReason" TextWrapping="Wrap" FontSize="13" LineHeight="19" />
+        </StackPanel>
+      </Flyout>
+    </Button.Flyout>
+  </Button>
+</UserControl>

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:c="using:Mop.App.Controls"
              xmlns:sys="using:Mop.Core.SystemTools"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.FeaturesView"
@@ -26,14 +27,15 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:FeatureItem">
                   <StackPanel>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,10">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,10">
                       <StackPanel Spacing="2">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                         <TextBlock Classes="muted small" Text="{Binding Description}" TextWrapping="Wrap" />
                         <TextBlock Classes="small" Text="{Binding Note}" Foreground="{DynamicResource MopAccent}"
                                    IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </StackPanel>
-                      <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsOn}" IsEnabled="{Binding IsAvailable}"
+                      <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyLevel}" Reason="{Binding SafetyReason}" />
+                      <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsOn}" IsEnabled="{Binding IsAvailable}"
                                     OnContent="" OffContent="" VerticalAlignment="Center" MinWidth="0" />
                     </Grid>
                     <Border Classes="rule" />
@@ -100,12 +102,30 @@
                   <TextBox Grid.Column="1" Text="{Binding UnattendUsername}" PlaceholderText="{l:T unattend.user}" />
                   <TextBox Grid.Column="2" Text="{Binding UnattendComputerName}" PlaceholderText="{l:T unattend.pc}" />
                 </Grid>
-                <CheckBox Content="{l:T unattend.bypass_msa}" IsChecked="{Binding UnattendBypassMsa}" />
-                <CheckBox Content="{l:T unattend.oobe_privacy}" IsChecked="{Binding UnattendSkipOobePrivacy}" />
-                <CheckBox Content="{l:T unattend.telemetry}" IsChecked="{Binding UnattendDisableTelemetry}" />
-                <CheckBox Content="{l:T unattend.bloat}" IsChecked="{Binding UnattendRemoveBloat}" />
-                <CheckBox Content="{l:T unattend.bitlocker}" IsChecked="{Binding UnattendDisableBitLocker}" />
-                <CheckBox Content="{l:T unattend.bypass_req}" IsChecked="{Binding UnattendBypassWin11Req}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <CheckBox Content="{l:T unattend.bypass_msa}" IsChecked="{Binding UnattendBypassMsa}" />
+                  <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyBypassMsa.Level}" Reason="{Binding SafetyBypassMsa.Reason}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <CheckBox Content="{l:T unattend.oobe_privacy}" IsChecked="{Binding UnattendSkipOobePrivacy}" />
+                  <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyOobePrivacy.Level}" Reason="{Binding SafetyOobePrivacy.Reason}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <CheckBox Content="{l:T unattend.telemetry}" IsChecked="{Binding UnattendDisableTelemetry}" />
+                  <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyTelemetry.Level}" Reason="{Binding SafetyTelemetry.Reason}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <CheckBox Content="{l:T unattend.bloat}" IsChecked="{Binding UnattendRemoveBloat}" />
+                  <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyBloat.Level}" Reason="{Binding SafetyBloat.Reason}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <CheckBox Content="{l:T unattend.bitlocker}" IsChecked="{Binding UnattendDisableBitLocker}" />
+                  <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyBitLocker.Level}" Reason="{Binding SafetyBitLocker.Reason}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <CheckBox Content="{l:T unattend.bypass_req}" IsChecked="{Binding UnattendBypassWin11Req}" />
+                  <c:SafetyBadge Grid.Column="1" Level="{Binding SafetyBypassReq.Level}" Reason="{Binding SafetyBypassReq.Reason}" />
+                </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="12">
                   <Button Classes="accent" Content="{l:T unattend.save}" Click="OnSaveAutounattend" />
                   <TextBlock Text="{Binding UnattendStatus}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />

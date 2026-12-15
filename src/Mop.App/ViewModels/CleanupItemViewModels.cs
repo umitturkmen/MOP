@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Cleaning;
 using Mop.Core.Formatting;
 using Mop.Core.Localization;
+using Mop.Core.Safety;
 
 namespace Mop.App.ViewModels;
 
@@ -15,6 +16,7 @@ public sealed partial class CleanupOptionViewModel : ObservableObject
         Label = Loc.TryT($"cleaner.{cleaner.Id}.{option.Id}") ?? Loc.TryT($"option.{option.Id}") ?? option.Label;
         Description = Loc.TryT($"cleaner.{cleaner.Id}.{option.Id}.desc") ?? (Loc.Language == "en" ? option.Description : null);
         IsChecked = option.Risk == CleanerRisk.Safe;
+        Safety = SafetyClassifier.ForCleaner(cleaner, option);
     }
 
     public CleanerDefinition Cleaner { get; }
@@ -23,6 +25,9 @@ public sealed partial class CleanupOptionViewModel : ObservableObject
     public string? Description { get; }
     public bool HasDescription => !string.IsNullOrEmpty(Description);
     public bool RequiresAdmin => Option.RequiresAdmin;
+    public SafetyRating Safety { get; }
+    public SafetyLevel SafetyLevel => Safety.Level;
+    public string SafetyReason => Safety.Reason;
 
     [ObservableProperty]
     public partial bool IsChecked { get; set; }

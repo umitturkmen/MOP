@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Formatting;
 using Mop.Core.Localization;
 using Mop.Core.Logging;
+using Mop.Core.Safety;
 using Mop.Core.Tweaks;
 
 namespace Mop.App.ViewModels;
@@ -15,6 +16,7 @@ public sealed partial class TweakSetting : ObservableObject
     {
         Definition = definition;
         _owner = owner;
+        Safety = SafetyClassifier.ForTweak(definition);
     }
 
     public TweakDefinition Definition { get; }
@@ -24,6 +26,9 @@ public sealed partial class TweakSetting : ObservableObject
     public bool Recommended => Definition.Recommended;
     public bool RequiresAdmin => Definition.RequiresAdmin;
     public bool RequiresReboot => Definition.RequiresReboot;
+    public SafetyRating Safety { get; }
+    public SafetyLevel SafetyLevel => Safety.Level;
+    public string SafetyReason => Safety.Reason;
 
     /// <summary>Şu anki durum (null: okunamadı).</summary>
     [ObservableProperty]

@@ -8,6 +8,7 @@ using Mop.Core.Formatting;
 using Mop.Core.Localization;
 using Mop.Core.Logging;
 using Mop.Core.Repair;
+using Mop.Core.Safety;
 
 namespace Mop.App.ViewModels;
 
@@ -18,6 +19,9 @@ public sealed partial class RepairTaskItem(RepairTask task, RepairViewModel owne
     public string Description { get; } = Loc.T($"repair.task.{task.Id}.desc");
     public bool RequiresAdmin => Task.RequiresAdmin;
     public bool NeedsRestart => Task.NeedsRestart;
+    public SafetyRating Safety { get; } = SafetyClassifier.ForRepair(task);
+    public SafetyLevel SafetyLevel => Safety.Level;
+    public string SafetyReason => Safety.Reason;
     public IRelayCommand RunCommand => owner.RunTaskCommand;
 }
 
@@ -32,6 +36,8 @@ public sealed partial class TweakItem(TweakCheck check) : ObservableObject
     public TweakCheck Check { get; } = check;
     public string Title { get; } = Loc.T($"repair.tweak.{check.Id}");
     public string Description { get; } = Loc.T($"repair.tweak.{check.Id}.desc");
+    public SafetyLevel SafetyLevel => SafetyLevel.Safe;
+    public string SafetyReason => Loc.T("safety.repair.safe", Title);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StateText), nameof(IsChanged))]

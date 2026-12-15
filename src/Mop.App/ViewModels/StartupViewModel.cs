@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Formatting;
 using Mop.Core.Localization;
 using Mop.Core.Logging;
+using Mop.Core.Safety;
 using Mop.Core.Startup;
 
 namespace Mop.App.ViewModels;
@@ -17,6 +18,7 @@ public sealed partial class StartupEntry : ObservableObject
         Item = item;
         _owner = owner;
         _enabled = item.Enabled;
+        Safety = SafetyClassifier.ForStartup(item);
     }
 
     public StartupItem Item { get; private set; }
@@ -26,6 +28,9 @@ public sealed partial class StartupEntry : ObservableObject
     public bool RequiresAdmin => Item.RequiresAdmin;
     public bool CanReveal => Item.FilePath is not null;
     public bool IsTask => Item.Source == StartupSource.ScheduledTask;
+    public SafetyRating Safety { get; }
+    public SafetyLevel SafetyLevel => Safety.Level;
+    public string SafetyReason => Safety.Reason;
 
     private bool _enabled;
 
@@ -66,6 +71,9 @@ public sealed partial class ContextMenuEntry(ContextMenuItem item, Func<ContextM
     public ContextMenuItem Item { get; private set; } = item;
     public string Name => Item.Name;
     public string Details => $"{Loc.T($"startup.menu.scope.{Item.Scope}")}   {Item.Target}";
+    public SafetyRating Safety { get; } = SafetyClassifier.ForContextMenu(item);
+    public SafetyLevel SafetyLevel => Safety.Level;
+    public string SafetyReason => Safety.Reason;
 
     public bool Enabled
     {

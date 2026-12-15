@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Features;
 using Mop.Core.Localization;
 using Mop.Core.Repair;
+using Mop.Core.Safety;
 using Mop.Core.SystemTools;
 
 namespace Mop.App.ViewModels;
@@ -29,6 +30,7 @@ public sealed partial class FeatureItem : ObservableObject
         WasOn = state == FeatureState.Enabled;
         IsOn = WasOn;
         Note = !IsAvailable ? Loc.T("features.unavailable") : feature.RecommendOff ? Loc.T("features.recommend_off") : null;
+        Safety = SafetyClassifier.ForFeature(feature);
     }
 
     public WindowsFeature Feature { get; }
@@ -37,6 +39,9 @@ public sealed partial class FeatureItem : ObservableObject
     public bool IsAvailable { get; }
     public bool WasOn { get; }
     public string? Note { get; }
+    public SafetyRating Safety { get; }
+    public SafetyLevel SafetyLevel => Safety.Level;
+    public string SafetyReason => Safety.Reason;
 
     [ObservableProperty]
     public partial bool IsOn { get; set; }
@@ -276,6 +281,13 @@ public sealed partial class FeaturesViewModel : PageViewModel
 
     [ObservableProperty]
     public partial bool UnattendBypassWin11Req { get; set; }
+
+    public SafetyRating SafetyBypassMsa { get; } = SafetyClassifier.ForAutounattend("bypass_msa");
+    public SafetyRating SafetyOobePrivacy { get; } = SafetyClassifier.ForAutounattend("oobe_privacy");
+    public SafetyRating SafetyTelemetry { get; } = SafetyClassifier.ForAutounattend("telemetry");
+    public SafetyRating SafetyBloat { get; } = SafetyClassifier.ForAutounattend("bloat");
+    public SafetyRating SafetyBitLocker { get; } = SafetyClassifier.ForAutounattend("bitlocker");
+    public SafetyRating SafetyBypassReq { get; } = SafetyClassifier.ForAutounattend("bypass_req");
 
     [ObservableProperty]
     public partial string? UnattendStatus { get; private set; }
