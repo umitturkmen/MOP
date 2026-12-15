@@ -115,6 +115,31 @@ public sealed partial class WindowsRepairPlatform : IRepairPlatform
             Cmd("del", "/f", "/s", "/q", @"%WinDir%\System32\spool\PRINTERS\*"),
             .. StartServices("spooler"),
         ]),
+        new("windows_disk_cleanup", RepairCategory.Space,
+        [
+            // Windows Disk Temizleme'nin yönetici kategorileri; sıfırlama için gereken ESD dosyalarına dokunulmaz.
+            Ps("$k='HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches'; " +
+               "foreach($n in @(" + string.Join(",", DiskCleanupHandlers.Select(h => $"'{h}'")) + ")) { " +
+               "if (Test-Path \"$k\\$n\") { Set-ItemProperty -Path \"$k\\$n\" -Name StateFlags4242 -Value 2 -Type DWord } }"),
+            Step("cleanmgr.exe", "/sagerun:4242"),
+        ]),
+        new("hibernate_off", RepairCategory.Space,
+        [
+            Step("powercfg.exe", "/hibernate", "off"),
+        ]),
+        new("reserved_storage_off", RepairCategory.Space,
+        [
+            Step("DISM.exe", "/Online", "/Set-ReservedStorageState", "/State:Disabled"),
+        ]),
+        new("compact_os", RepairCategory.Space,
+        [
+            Step("compact.exe", "/compactos:always"),
+        ]),
+        new("dotnet_ngen", RepairCategory.System,
+        [
+            Step(@"%WinDir%\Microsoft.NET\Framework64\v4.0.30319\ngen.exe", "executeQueuedItems") with { ContinueOnError = true },
+            Step(@"%WinDir%\Microsoft.NET\Framework\v4.0.30319\ngen.exe", "executeQueuedItems") with { ContinueOnError = true },
+        ]),
         new("defender_scan", RepairCategory.Security,
         [
             Step(@"%ProgramFiles%\Windows Defender\MpCmdRun.exe", "-SignatureUpdate") with { ContinueOnError = true },
@@ -207,6 +232,14 @@ public sealed partial class WindowsRepairPlatform : IRepairPlatform
             Dword(Registry.LocalMachine, $@"{Current}\Control\Session Manager\kernel", "GlobalTimerResolutionRequests") is null
                 ? TweakState.Default : TweakState.Changed,
             [RegDelete($@"HKLM\{Current}\Control\Session Manager\kernel", "GlobalTimerResolutionRequests")]),
+    ];
+
+    // Windows Disk Temizleme kategorileri (VolumeCaches anahtar adları).
+    private static readonly string[] DiskCleanupHandlers =
+    [
+        "Previous Installations", "Update Cleanup", "Temporary Setup Files", "Windows Upgrade Log Files",
+        "Upgrade Discarded Files", "Device Driver Packages", "Old ChkDsk Files", "Setup Log Files",
+        "Windows Reset Log Files", "Delivery Optimization Files", "Downloaded Program Files",
     ];
 
     // Windows varsayılanında 0 olan Memory Management değerleri (RepairBadTweaks).

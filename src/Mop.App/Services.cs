@@ -30,6 +30,8 @@ internal static class Services
 
     public static IHardwareInfo Hardware { get; } = new WindowsHardwareInfo(Elevation);
 
+    public static Mop.Core.Diagnostics.ICrashHistory Crashes { get; } = new Mop.Platform.Windows.Diagnostics.WindowsCrashHistory();
+
     /// <summary>Dosyayı ya da adresi varsayılan uygulamasıyla açar (ör. pil raporu tarayıcıda).</summary>
     public static void OpenWithShell(string path) =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });

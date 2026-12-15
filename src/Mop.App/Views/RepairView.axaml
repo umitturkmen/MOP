@@ -35,6 +35,45 @@
         </Grid.ColumnDefinitions>
         <StackPanel Spacing="8">
 
+          <!-- Çökme geçmişi: bir şey bozulduğunda ilk sorulan soru -->
+          <StackPanel Spacing="10" Margin="0,20,0,0">
+            <TextBlock Classes="section" Text="{l:T crash.title}" />
+            <TextBlock Classes="muted" Text="{l:T crash.lead}" MaxWidth="600" HorizontalAlignment="Left" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Button Content="{l:T crash.analyze}" Command="{Binding AnalyzeCrashesCommand}" />
+              <TextBlock Text="{Binding CrashStatus}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Crashes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CrashRow">
+                  <StackPanel>
+                    <Grid ColumnDefinitions="150,*" ColumnSpacing="16" Margin="0,10">
+                      <TextBlock Classes="muted small" Text="{Binding When}" Margin="0,2,0,0" />
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Classes="muted" Text="{Binding Explanation}" />
+                      </StackPanel>
+                    </Grid>
+                    <Border Classes="rule" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding AppCrashes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AppCrashRow">
+                  <StackPanel>
+                    <StackPanel Spacing="2" Margin="0,8">
+                      <TextBlock Text="{Binding App}" FontWeight="SemiBold" />
+                      <TextBlock Classes="muted small" Text="{Binding Details}" />
+                    </StackPanel>
+                    <Border Classes="rule" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
           <!-- Onarım görevleri, kategoriye göre -->
           <ItemsControl ItemsSource="{Binding Groups}">
             <ItemsControl.ItemTemplate>

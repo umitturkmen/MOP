@@ -68,15 +68,15 @@ Kaynak kısaltmaları:
 | JSON/INI içinden kayıt silme | BB | ✅ v0.1.1 |
 | Winapp2.ini desteği (4.000+ uygulama, isteğe bağlı indirme) | W2, BB, WC | 📅 v0.2 |
 | Bileşen deposu temizliği (`DISM /StartComponentCleanup`) | CTT, TRON, SOP | ✅ v0.1.2 |
-| Windows.old ve eski kurulum dosyaları | ODK, SOP | 🔜 v0.1.2 |
+| Windows.old ve eski kurulum dosyaları | ODK, SOP | ✅ v0.4 (Onarım → Alan kazan → Windows Disk Temizleme) |
 | Hariç tutma listesi (bu klasöre dokunma) | BB | 📅 v0.2 |
 | Güvenli silme (shred) ve boş alanı silme | BB | 📅 v0.3 |
 | Zamanlanmış otomatik temizlik | SOP, WC, OPT | 📅 v0.3 |
-| Sürücü deposu (DriverStore) eski paket temizliği | DriverStoreExplorer fikri | 📅 v0.4 |
-| Hazırda bekletme dosyası, Reserved Storage, CompactOS | CTT, ODK | 📅 v0.4 |
+| Sürücü deposu (DriverStore) eski paket temizliği | DriverStoreExplorer fikri | ✅ v0.4 (Windows'un "Device Driver Packages" temizleyicisiyle) |
+| Hazırda bekletme dosyası, Reserved Storage, CompactOS | CTT, ODK | ✅ v0.4 |
 | Programı başka diske taşıma (junction) | WC (fikir) | 📅 v0.4 |
 | DNS önbelleği temizliği | BB, OPT | ✅ v0.1.2 |
-| Pano temizliği | BB | 📅 v0.2 |
+| Pano temizliği | BB | ✅ v0.4 |
 
 ## Onarım
 | Özellik | Kaynak | Durum |
@@ -92,9 +92,9 @@ Kaynak kısaltmaları:
 | Bozuk tweak onarımı (bcdedit, HPET, timer, Spectre, SvcHostSplit, Win32PrioritySeparation, SysMain, WER, MMCSS…) | RBT | ✅ v0.1.2 |
 | Defender hızlı tarama ve imza güncelleme | TRON | ✅ v0.1.2 |
 | Sayfa dosyası ve güç planını varsayılana döndürme, saat eşitleme | TRON | ✅ v0.1.2 |
-| .NET önbelleğini yeniden derleme (ngen) | TRON | 📅 v0.4 |
+| .NET önbelleğini yeniden derleme (ngen) | TRON | ✅ v0.4 |
 | Dosya ilişkilendirme onarımı (.exe, .lnk, .bat) | TRON | 📅 v0.4 |
-| "Neden çöktü?" mavi ekran/olay günlüğü analizi | (ek fikir) | 📅 v0.4 |
+| "Neden çöktü?" mavi ekran/olay günlüğü analizi | (ek fikir) | ✅ v0.4 (mavi ekran kodu + sade açıklama, beklenmedik kapanma, program çökmeleri) |
 | Sorun çözme sihirbazları (internet yok, ses yok…) | (ek fikir) | 📅 v0.4 |
 | Destek paketi (sistem özeti + loglar zip) | TRON | ✅ v0.3 (sistem raporu metin olarak; log zip'i 📅 v0.4) |
 

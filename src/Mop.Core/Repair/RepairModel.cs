@@ -7,6 +7,7 @@ public enum RepairCategory
     Updates,
     Apps,
     Caches,
+    Space,
     Security,
 }
 

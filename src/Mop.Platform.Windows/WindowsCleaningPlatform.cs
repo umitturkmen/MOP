@@ -9,6 +9,7 @@ namespace Mop.Platform.Windows;
 public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
 {
     private const string RecycleBinCommand = "mop.recyclebin";
+    private const string ClipboardCommand = "mop.clipboard";
 
     private readonly string _profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     private readonly string _windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -78,6 +79,8 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
 
     public (long Bytes, long Items)? ScanSpecial(string command)
     {
+        if (command == ClipboardCommand)
+            return (0, CountClipboardFormats() > 0 ? 1 : 0);
         if (command != RecycleBinCommand)
             return null;
         var info = new ShQueryRbInfo { Size = Marshal.SizeOf<ShQueryRbInfo>() };
@@ -86,6 +89,19 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
 
     public bool RunSpecial(string command)
     {
+        if (command == ClipboardCommand)
+        {
+            if (!OpenClipboard(IntPtr.Zero))
+                return false;
+            try
+            {
+                return EmptyClipboard();
+            }
+            finally
+            {
+                CloseClipboard();
+            }
+        }
         if (command != RecycleBinCommand)
             return false;
         const uint NoConfirmation = 0x1, NoProgressUi = 0x2, NoSound = 0x4;
@@ -209,6 +225,21 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
 
     [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int SHQueryRecycleBinW(string? rootPath, ref ShQueryRbInfo info);
+
+    [LibraryImport("user32.dll")]
+    private static partial int CountClipboardFormats();
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool OpenClipboard(IntPtr owner);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool EmptyClipboard();
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CloseClipboard();
 
     [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int SHEmptyRecycleBinW(IntPtr hwnd, string? rootPath, uint flags);

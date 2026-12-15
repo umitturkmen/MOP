@@ -12,7 +12,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         PageViewModel[] modules =
         [
             cleanup,
-            new RepairViewModel(Services.Repair),
+            new RepairViewModel(Services.Repair, Services.Crashes),
             new DiskViewModel(Services.Files),
             new ProgramsViewModel(Services.Apps),
             new StartupViewModel(Services.Startup),

@@ -10,7 +10,7 @@ public static class CleanerMlReader
 {
     /// <summary>Motorun çalıştırabildiği komutlar.</summary>
     public static readonly IReadOnlySet<string> SupportedCommands =
-        new HashSet<string>(StringComparer.Ordinal) { "delete", "winreg", "json", "ini", "mop.recyclebin" };
+        new HashSet<string>(StringComparer.Ordinal) { "delete", "winreg", "json", "ini", "mop.recyclebin", "mop.clipboard" };
 
     /// <summary>Atlanması veri kaybına ya da yanıltıcı sonuca yol açmayan komutlar (sadece optimizasyon).</summary>
     public static readonly IReadOnlySet<string> IgnorableCommands =

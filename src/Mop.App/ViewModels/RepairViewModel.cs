@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Mop.Core.Diagnostics;
 using Mop.Core.Formatting;
 using Mop.Core.Localization;
 using Mop.Core.Logging;
@@ -43,14 +44,21 @@ public sealed partial class TweakItem(TweakCheck check) : ObservableObject
     public string StateText => State is { } state ? Loc.T($"repair.state.{state}") : "";
 }
 
+public sealed record CrashRow(string When, string Title, string Explanation);
+
+public sealed record AppCrashRow(string App, string Details);
+
 public sealed partial class RepairViewModel : PageViewModel
 {
     private const int MaxOutputLines = 400;
+    private const int CrashDays = 90;
     private readonly RepairService _service;
+    private readonly ICrashHistory _crashes;
 
-    public RepairViewModel(RepairService service) : base("repair", "\uE90F")
+    public RepairViewModel(RepairService service, ICrashHistory crashes) : base("repair", "\uE90F")
     {
         _service = service;
+        _crashes = crashes;
         Groups = service.Platform.Tasks
             .GroupBy(t => t.Category)
             .OrderBy(g => g.Key)
@@ -64,7 +72,7 @@ public sealed partial class RepairViewModel : PageViewModel
     public ObservableCollection<string> Output { get; } = [];
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RunTaskCommand), nameof(CheckTweaksCommand), nameof(FixTweaksCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RunTaskCommand), nameof(CheckTweaksCommand), nameof(FixTweaksCommand), nameof(AnalyzeCrashesCommand))]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
     public partial bool IsBusy { get; private set; }
 
@@ -82,6 +90,47 @@ public sealed partial class RepairViewModel : PageViewModel
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(FixTweaksCommand))]
     public partial bool TweaksChecked { get; private set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<CrashRow> Crashes { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<AppCrashRow> AppCrashes { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? CrashStatus { get; private set; }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task AnalyzeCrashesAsync()
+    {
+        IsBusy = true;
+        CrashStatus = Loc.T("crash.reading");
+        try
+        {
+            var history = await _crashes.ReadAsync(CrashDays);
+            if (history is null)
+            {
+                CrashStatus = Loc.T("crash.failed");
+                return;
+            }
+            Crashes = history.SystemCrashes.Take(30).Select(c => new CrashRow(
+                c.Time.ToString("g", ByteSize.Culture),
+                c.Kind == CrashKind.BlueScreen ? Loc.T("crash.bluescreen", c.Code ?? "?") : Loc.T("crash.shutdown"),
+                c.Kind == CrashKind.BlueScreen ? Loc.T(BugCheck.ExplanationKey(c.Code)) : Loc.T("crash.shutdown.desc"))).ToList();
+            AppCrashes = history.AppCrashes.Take(15).Select(a => new AppCrashRow(a.App,
+                Loc.T("crash.app.details", ByteSize.Count(a.Count), a.Last.ToString("g", ByteSize.Culture))
+                + (a.Module is null || a.Module.Equals(a.App, StringComparison.OrdinalIgnoreCase) ? "" : "   " + Loc.T("crash.app.module", a.Module)))).ToList();
+            var blue = history.SystemCrashes.Count(c => c.Kind == CrashKind.BlueScreen);
+            var shutdowns = history.SystemCrashes.Count - blue;
+            CrashStatus = history.SystemCrashes.Count == 0 && history.AppCrashes.Count == 0
+                ? Loc.T("crash.none", CrashDays)
+                : Loc.T("crash.summary", CrashDays, ByteSize.Count(blue), ByteSize.Count(shutdowns), ByteSize.Count(history.AppCrashes.Sum(a => a.Count)));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task RunTaskAsync(RepairTaskItem item)

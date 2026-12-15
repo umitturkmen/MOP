@@ -95,6 +95,12 @@
     <action command="delete" search="walk.all" path="%LocalAppData%\Intel\ShaderCache"/>
   </option>
 
+  <option id="clipboard" risk="caution">
+    <label>Clipboard</label>
+    <description>The text or picture you copied last</description>
+    <action command="mop.clipboard"/>
+  </option>
+
   <option id="recycle_bin" risk="caution">
     <label>Recycle Bin</label>
     <description>Files you deleted earlier; they cannot be restored afterwards</description>
