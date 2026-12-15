@@ -812,5 +812,16 @@
   "disk.mft.button": "Fast MFT scan ({0})",
   "disk.mft.tip": "Reads the NTFS Master File Table directly (read-only) for much faster scanning (requires admin approval).",
   "disk.mft.scanning": "Scanning {0} via MFT…",
-  "disk.mft.failed": "MFT scan did not complete (admin approval declined or drive is not NTFS)."
+  "disk.mft.failed": "MFT scan did not complete (admin approval declined or drive is not NTFS).",
+  "disk.tab.recovery": "Deleted files",
+  "disk.recovery.lead": "Scans deleted file records in the NTFS MFT read-only (requires admin approval). Recovered files must be saved to a different drive to avoid overwriting data.",
+  "disk.recovery.scan": "Scan deleted files",
+  "disk.recovery.scanning": "Scanning deleted records…",
+  "disk.recovery.none": "No recoverable deleted file records found.",
+  "disk.recovery.found": "{0} deleted file records found.",
+  "disk.recovery.failed": "Could not read deleted records (admin approval declined or drive is not NTFS).",
+  "disk.recovery.recover": "Recover to another drive",
+  "disk.recovery.samedrive": "Cannot save recovered file to the same drive ({0}:); choose another drive.",
+  "disk.recovery.ok": "Recovered {0}.",
+  "disk.recovery.err": "Could not recover {0} (clusters may have been overwritten)."
 }

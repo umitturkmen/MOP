@@ -412,6 +412,30 @@
           <Button Grid.Row="2" Content="{l:T disk.empty.recycle}" Command="{Binding RecycleSimilarMediaCommand}" HorizontalAlignment="Left" />
         </Grid>
       </TabItem>
+
+      <TabItem Header="{l:T disk.tab.recovery}">
+        <Grid RowDefinitions="Auto,*" Margin="0,10,0,0">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="muted" Text="{l:T disk.recovery.lead}" TextWrapping="Wrap" MaxWidth="660" HorizontalAlignment="Left" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Button Classes="accent" Content="{l:T disk.recovery.scan}" Command="{Binding ScanDeletedFilesCommand}" />
+              <TextBlock Text="{Binding RecoveryStatus}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+          <ListBox Grid.Row="1" ItemsSource="{Binding DeletedFiles}" Background="Transparent" Margin="0,10,0,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:DeletedFileRow">
+                <Grid ColumnDefinitions="*,100,90,Auto" ColumnSpacing="10">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding RecordText}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="Medium" />
+                  <Button Grid.Column="3" Content="{l:T disk.recovery.recover}" Click="OnRecoverDeletedFile" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
     </TabControl>
   </Grid>
 </UserControl>

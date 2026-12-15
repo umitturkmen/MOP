@@ -113,7 +113,7 @@ Kaynak kısaltmaları:
 | NTFS sıkıştırma | WDS | ✅ v0.5 (açık klasörü sıkıştır / aç, compact.exe) |
 | Benzer resim/video, aynı müzik | CZ | ✅ v0.5 (Disk analizi → Benzer medya: yerleşik 64-bit dHash ile benzer resimler, ID3v1/ad ile aynı müzikler; video ve müzik için czkawka_cli yan süreç desteği) |
 | Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme | CZ | ✅ v0.5 (Disk analizi → Dosya sağlığı sekmesi: başlık baytlarına göre uzantı, bozuk resim/ZIP/PDF, uzun/sorunlu adlar, kayıpsız JPEG EXIF/GPS temizleme) |
-| Silinmiş dosya kurtarma | WDS | 📅 v0.5 |
+| Silinmiş dosya kurtarma | WDS | ✅ v0.5 (Disk analizi → Silinmiş dosyalar sekmesi: MFT'den salt okunur tarama, yalnızca başka sürücüye kurtarma) |
 | Bulut depolama analizi, izin raporu | WDS | ⛔ ev kullanıcısı için gereksiz |
 
 ## Programlar

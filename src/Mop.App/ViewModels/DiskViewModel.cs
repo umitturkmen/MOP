@@ -64,17 +64,26 @@ public sealed class SimilarMediaGroupItem(SimilarMediaGroup group)
     public IReadOnlyList<SelectablePath> Paths { get; } = group.Paths.Select((p, i) => new SelectablePath(p, i > 0)).ToList();
 }
 
+public sealed record DeletedFileRow(DeletedFileEntry Entry, char DriveLetter)
+{
+    public string Name => Entry.Name;
+    public string SizeText { get; } = ByteSize.Format(Entry.Size);
+    public string RecordText { get; } = $"#{Entry.RecordNumber}";
+}
+
 public sealed partial class DiskViewModel : PageViewModel
 {
     private const long DuplicateMinimum = 1024 * 1024;
     private readonly IFileActions _files;
     private readonly IMftScanner? _mft;
+    private readonly IDeletedFileRecovery? _recovery;
     private CancellationTokenSource? _scan;
 
-    public DiskViewModel(IFileActions files, IMftScanner? mft = null) : base("disk", "\uEDA2")
+    public DiskViewModel(IFileActions files, IMftScanner? mft = null, IDeletedFileRecovery? recovery = null) : base("disk", "\uEDA2")
     {
         _files = files;
         _mft = mft;
+        _recovery = recovery;
         Drives = DriveInfo.GetDrives()
             .Where(d => d.IsReady && d.DriveType is DriveType.Fixed or DriveType.Removable)
             .Select(d => new DriveItem(d))
@@ -765,6 +774,66 @@ public sealed partial class DiskViewModel : PageViewModel
         catch
         {
             return null;
+        }
+    }
+
+    // --- Silinmiş dosya kurtarma (MFT salt okunur) ---
+
+    public ObservableCollection<DeletedFileRow> DeletedFiles { get; } = [];
+
+    [ObservableProperty]
+    public partial string? RecoveryStatus { get; private set; }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task ScanDeletedFilesAsync()
+    {
+        if (_recovery is null)
+            return;
+        var drivePath = Root?.FullPath ?? DefaultNtfsDrive;
+        if (string.IsNullOrEmpty(drivePath))
+            return;
+        var driveLetter = char.ToUpperInvariant(drivePath[0]);
+        IsBusy = true;
+        DeletedFiles.Clear();
+        RecoveryStatus = Loc.T("disk.recovery.scanning");
+        try
+        {
+            var found = await _recovery.ScanDeletedAsync(driveLetter);
+            if (found is null)
+            {
+                RecoveryStatus = Loc.T("disk.recovery.failed");
+                return;
+            }
+            foreach (var entry in found)
+                DeletedFiles.Add(new DeletedFileRow(entry, driveLetter));
+            RecoveryStatus = found.Count == 0
+                ? Loc.T("disk.recovery.none")
+                : Loc.T("disk.recovery.found", ByteSize.Count(found.Count));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public async Task RecoverDeletedFileAsync(DeletedFileRow row, string destinationPath)
+    {
+        if (_recovery is null)
+            return;
+        if (!DeletedFileRecovery.IsValidDestination(row.DriveLetter, destinationPath))
+        {
+            RecoveryStatus = Loc.T("disk.recovery.samedrive", row.DriveLetter);
+            return;
+        }
+        IsBusy = true;
+        try
+        {
+            var ok = await _recovery.RecoverAsync(row.DriveLetter, row.Entry.RecordNumber, destinationPath);
+            RecoveryStatus = ok ? Loc.T("disk.recovery.ok", row.Name) : Loc.T("disk.recovery.err", row.Name);
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 }

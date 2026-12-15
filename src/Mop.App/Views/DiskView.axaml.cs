@@ -120,4 +120,20 @@ public partial class DiskView : UserControl
         if (Vm is { SelectedEntry: { } entry } vm)
             vm.OpenEntryCommand.Execute(entry);
     }
+
+    private async void OnRecoverDeletedFile(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage
+            || Vm is not { } vm
+            || sender is not Control { DataContext: DeletedFileRow row })
+        {
+            return;
+        }
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = row.Name,
+        });
+        if (file?.TryGetLocalPath() is { } path)
+            await vm.RecoverDeletedFileAsync(row, path);
+    }
 }

@@ -15,7 +15,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         [
             cleanup,
             repair,
-            new DiskViewModel(Services.Files, Services.MftScanner),
+            new DiskViewModel(Services.Files, Services.MftScanner, Services.DeletedRecovery),
             new ProgramsViewModel(Services.Apps),
             new InstallViewModel(Services.Apps, Mop.Platform.Windows.Programs.AppCatalog.Load()),
             new FeaturesViewModel(Services.Features, Services.Repair, new EdgeTools(

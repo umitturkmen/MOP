@@ -28,6 +28,8 @@ internal static class Services
 
     public static Mop.Core.DiskAnalysis.IMftScanner MftScanner { get; } = new Mop.Platform.Windows.DiskAnalysis.WindowsMftReader(Elevation);
 
+    public static Mop.Core.DiskAnalysis.IDeletedFileRecovery DeletedRecovery { get; } = new Mop.Platform.Windows.DiskAnalysis.WindowsDeletedRecovery(Elevation);
+
     public static IAppInventory Apps { get; } = new WindowsAppInventory(Elevation, Files);
 
     public static IStartupManager Startup { get; } = new WindowsStartupManager(Elevation);

@@ -812,5 +812,16 @@
   "disk.mft.button": "Hızlı MFT tarama ({0})",
   "disk.mft.tip": "NTFS Master File Table'ı doğrudan salt okunur okuyarak çok daha hızlı tarar (yönetici onayı ister).",
   "disk.mft.scanning": "{0} MFT ile taranıyor…",
-  "disk.mft.failed": "MFT taraması yapılamadı (yönetici onayı verilmedi ya da sürücü NTFS değil)."
+  "disk.mft.failed": "MFT taraması yapılamadı (yönetici onayı verilmedi ya da sürücü NTFS değil).",
+  "disk.tab.recovery": "Silinmiş dosyalar",
+  "disk.recovery.lead": "NTFS MFT içindeki silinmiş dosya kayıtlarını salt okunur tarar (yönetici onayı gerekir). Kurtarılan dosya üzerine yazma riskini önlemek için başka bir sürücüye kaydedilir.",
+  "disk.recovery.scan": "Silinmiş dosyaları tara",
+  "disk.recovery.scanning": "Silinmiş kayıtlar taranıyor…",
+  "disk.recovery.none": "Kurtarılabilir silinmiş dosya kaydı bulunamadı.",
+  "disk.recovery.found": "{0} silinmiş dosya kaydı bulundu.",
+  "disk.recovery.failed": "Silinmiş kayıtlar okunamadı (yönetici onayı verilmedi ya da sürücü NTFS değil).",
+  "disk.recovery.recover": "Başka sürücüye kurtar",
+  "disk.recovery.samedrive": "Kurtarılan dosya aynı sürücüye ({0}:) kaydedilemez; başka bir sürücü seç.",
+  "disk.recovery.ok": "{0} kurtarıldı.",
+  "disk.recovery.err": "{0} kurtarılamadı (kümeler üzerine yazılmış olabilir)."
 }

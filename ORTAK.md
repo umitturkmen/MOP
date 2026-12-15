@@ -31,7 +31,7 @@ CrystalDiskInfo, LibreHardwareMonitor gibi beğenilen projelerin en iyi özellik
 - **Yönetici yetkisi**: arayüz asla yönetici olarak çalışmaz. Yetki gereken iş aynı EXE'nin `--elevated <komut> <istek.json>` moduyla
   (UAC onayı) yapılır. İstek dosyasında **sadece kimlik/anahtar** gider; yetkili süreç işi kendi kataloğundan yeniden bulur ve
   doğrular (komut ya da yol kabul edilmez). Komutlar `ElevatedHost.cs` içinde: clean, repair, leftovers, startup, tweaks, smart, dns,
-  hosts, path, mft-scan, edge-remove, contextmenu.
+  hosts, path, mft-scan, mft-deleted, mft-recover, edge-remove, contextmenu.
 - **Yerelleştirme**: `src/Mop.Core/Localization/Strings/tr.json` ve `en.json`. İki dosyada anahtar kümesi birebir aynı olmalı (test var).
   XAML'de `{l:T anahtar}`, kodda `Loc.T("anahtar", args)`.
 - **Tasarım**: kendi tema sözlükleri (`App.axaml`), yazı tipi Schibsted Grotesk (gömülü). Renk paleti "atölye ve temiz su"
@@ -95,7 +95,8 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
   (Geri Dönüşüm Kutusu ya da hardlink), boş klasör/dosyalar, kırık kısayollar, arama (joker, regex, boyut, tür), taramayı
   kaydet/aç (.mopscan), NTFS sıkıştırma, güvenli silme, klasörü başka diske taşıma (junction, geri taşınabilir),
   "Kim kullanıyor?" (Restart Manager), dosya sağlığı (bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, kayıpsız JPEG EXIF/GPS temizleme),
-  benzer medya (yerleşik dHash ile benzer resimler, aynı müzikler, czkawka_cli ile benzer videolar).
+  benzer medya (yerleşik dHash ile benzer resimler, aynı müzikler, czkawka_cli ile benzer videolar),
+  silinmiş dosya kurtarma (MFT'den salt okunur tarama, yalnızca başka sürücüye yazma).
 - **Programlar**: Win32 + Store + Steam + Scoop/Chocolatey/pip/npm tek listede, toplu kaldırma, artık tarama (klasör, HKCU, yetim başlangıç kayıtları ve servisler),
   winget ve paket yöneticisi güncellemeleri, Win11Debloat'ın şişkin uygulama önerileri.
 - **Uygulama yükle**: winutil kataloğundan toplu sessiz kurulum (winget).
@@ -124,7 +125,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 9. ~~**Kullanıcı klasörlerinin yerini değiştirme ve varsayılan uygulama atama**~~ ✅ (Windows özellikleri sayfasında: SHSetKnownFolderPath ile klasör taşıma/geri alma + varsayılan uygulamalar)
 10. ~~**autounattend.xml oluşturucu**~~ ✅ (Windows özellikleri sayfasında: yerel hesap, BypassNRO, gizlilik, bloat kaldırma, BitLocker, Win11 kontrol atlama)
 11. ~~**NTFS MFT ile hızlı tarama**~~ ✅ (Disk analizi araç çubuğunda; salt okunur MFT okuma + yetkili `mft-scan` komutu)
-12. **Silinmiş dosya kurtarma**: MFT'deki silinmiş kayıtlardan dosya kurtarma (salt okunur, kurtarılan dosya başka sürücüye yazılır).
+12. ~~**Silinmiş dosya kurtarma**~~ ✅ (Disk analizi → Silinmiş dosyalar sekmesi; MFT'den salt okunur tarama, yalnızca farklı sürücüye kurtarma)
 13. **Otomatik güncelleme kontrolü**: GitHub Releases'tan yeni sürüm kontrolü (depo şu an özel; herkese açık olunca ya da kullanıcı
     karar verince).
 

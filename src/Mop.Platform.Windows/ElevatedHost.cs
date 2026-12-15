@@ -28,6 +28,8 @@ public static class ElevatedHost
                 Network.WindowsHostsEditor.ElevatedCommandName when args.Count == 2 => Network.WindowsHostsEditor.ApplyElevated(args[1]),
                 SystemTools.WindowsPathManager.ElevatedCommandName when args.Count == 2 => SystemTools.WindowsPathManager.ApplyElevated(args[1]),
                 DiskAnalysis.WindowsMftReader.ElevatedCommandName when args.Count == 3 => DiskAnalysis.WindowsMftReader.ScanElevated(args[1], args[2]),
+                DiskAnalysis.WindowsDeletedRecovery.ScanCommandName when args.Count == 3 => DiskAnalysis.WindowsDeletedRecovery.ScanDeletedElevated(args[1], args[2]),
+                DiskAnalysis.WindowsDeletedRecovery.RecoverCommandName when args.Count == 4 => DiskAnalysis.WindowsDeletedRecovery.RecoverElevated(args[1], args[2], args[3]),
                 Programs.EdgeRemover.ElevatedCommandName when args.Count == 1 => Programs.EdgeRemover.RemoveElevated(),
                 Startup.WindowsContextMenu.ElevatedCommandName when args.Count == 2 => new Startup.WindowsContextMenu(elevation: null).ApplyElevated(args[1]),
                 _ => ElevatedCommand.UnknownCommand,
