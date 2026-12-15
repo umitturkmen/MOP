@@ -28,6 +28,9 @@ public sealed class AppSettings
     public List<string> KeepCookies { get; set; } =
         ["google.com", "youtube.com", "github.com", "microsoft.com", "live.com", "outlook.com"];
 
+    /// <summary>Açılışta GitHub Releases üzerinden yeni sürüm kontrolü (isteğe bağlı).</summary>
+    public bool CheckUpdatesOnStartup { get; set; }
+
     public static AppSettings Load(string path)
     {
         try

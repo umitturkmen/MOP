@@ -154,6 +154,21 @@
                 <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Version}" VerticalAlignment="Center" />
               </Grid>
               <Border Classes="rule" />
+              <Grid Classes="setting" ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                <StackPanel Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Text="{l:T settings.updates}" />
+                  <CheckBox Content="{l:T settings.updates.startup}" IsChecked="{Binding CheckUpdatesOnStartup}" />
+                  <StackPanel Orientation="Horizontal" Spacing="10"
+                              IsVisible="{Binding UpdateStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding UpdateStatus}" FontWeight="Medium" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Button Content="{l:T settings.updates.open}" Command="{Binding OpenReleaseUrlCommand}"
+                            IsVisible="{Binding ReleaseUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Content="{l:T settings.updates.check}" Command="{Binding CheckUpdatesCommand}"
+                        IsEnabled="{Binding !IsCheckingUpdates}" VerticalAlignment="Center" />
+              </Grid>
+              <Border Classes="rule" />
               <Grid Classes="setting" ColumnDefinitions="*,Auto">
                 <TextBlock Text="{l:T settings.license}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Classes="muted" Text="{l:T settings.license.value}" VerticalAlignment="Center" />

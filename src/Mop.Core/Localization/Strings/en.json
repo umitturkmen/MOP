@@ -823,5 +823,13 @@
   "disk.recovery.recover": "Recover to another drive",
   "disk.recovery.samedrive": "Cannot save recovered file to the same drive ({0}:); choose another drive.",
   "disk.recovery.ok": "Recovered {0}.",
-  "disk.recovery.err": "Could not recover {0} (clusters may have been overwritten)."
+  "disk.recovery.err": "Could not recover {0} (clusters may have been overwritten).",
+  "settings.updates": "Updates",
+  "settings.updates.startup": "Check for new releases on startup (GitHub Releases)",
+  "settings.updates.check": "Check for updates",
+  "settings.updates.checking": "Checking GitHub Releases…",
+  "settings.updates.uptodate": "MOP is up to date ({0}).",
+  "settings.updates.available": "New version available: {0}",
+  "settings.updates.open": "Open release page",
+  "settings.updates.failed": "Could not check for updates (offline or repository is not public yet)."
 }

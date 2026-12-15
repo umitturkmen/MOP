@@ -27,7 +27,10 @@ public sealed partial class SettingsViewModel : PageViewModel
         _privacy = privacy;
         SelectedLanguage = Languages.First(l => l.Value == Loc.Language);
         SelectedTheme = Themes.First(t => t.Value == Services.Settings.Theme);
+        CheckUpdatesOnStartup = Services.Settings.CheckUpdatesOnStartup;
         _ = LoadAutoCleanAsync();
+        if (CheckUpdatesOnStartup)
+            _ = CheckUpdatesAsync();
     }
 
     // --- Winapp2 ---
@@ -306,5 +309,66 @@ public sealed partial class SettingsViewModel : PageViewModel
         var tweakCount = _privacy is null ? 0 : await _privacy.ApplyTweakSelectionAsync(profile.PrivacyTweaks);
         _lastRepairTasks = profile.RepairTasks.ToList();
         ProfileStatus = Loc.T("settings.profiles.applied", label, cleanCount, tweakCount);
+    }
+
+    // --- Güncelleme kontrolü (GitHub Releases) ---
+
+    [ObservableProperty]
+    public partial bool CheckUpdatesOnStartup { get; set; }
+
+    partial void OnCheckUpdatesOnStartupChanged(bool value)
+    {
+        if (Services.Settings.CheckUpdatesOnStartup == value)
+            return;
+        Services.Settings.CheckUpdatesOnStartup = value;
+        Services.SaveSettings();
+    }
+
+    [ObservableProperty]
+    public partial string? UpdateStatus { get; private set; }
+
+    [ObservableProperty]
+    public partial string? ReleaseUrl { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsCheckingUpdates { get; private set; }
+
+    [RelayCommand]
+    private async Task CheckUpdatesAsync()
+    {
+        if (IsCheckingUpdates)
+            return;
+        IsCheckingUpdates = true;
+        ReleaseUrl = null;
+        UpdateStatus = Loc.T("settings.updates.checking");
+        try
+        {
+            var current = typeof(SettingsViewModel).Assembly.GetName().Version ?? new Version(0, 6, 0);
+            var result = await Mop.Core.Updates.UpdateChecker.CheckAsync(current);
+            if (result.Failed)
+            {
+                UpdateStatus = Loc.T("settings.updates.failed");
+            }
+            else if (result.IsAvailable && result.Latest is { } latest)
+            {
+                UpdateStatus = Loc.T("settings.updates.available", latest.TagName);
+                ReleaseUrl = latest.Url;
+            }
+            else
+            {
+                UpdateStatus = Loc.T("settings.updates.uptodate", Version);
+            }
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenReleaseUrl()
+    {
+        if (!string.IsNullOrWhiteSpace(ReleaseUrl))
+            Services.OpenWithShell(ReleaseUrl);
     }
 }

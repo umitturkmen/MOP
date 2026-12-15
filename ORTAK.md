@@ -126,8 +126,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 10. ~~**autounattend.xml oluşturucu**~~ ✅ (Windows özellikleri sayfasında: yerel hesap, BypassNRO, gizlilik, bloat kaldırma, BitLocker, Win11 kontrol atlama)
 11. ~~**NTFS MFT ile hızlı tarama**~~ ✅ (Disk analizi araç çubuğunda; salt okunur MFT okuma + yetkili `mft-scan` komutu)
 12. ~~**Silinmiş dosya kurtarma**~~ ✅ (Disk analizi → Silinmiş dosyalar sekmesi; MFT'den salt okunur tarama, yalnızca farklı sürücüye kurtarma)
-13. **Otomatik güncelleme kontrolü**: GitHub Releases'tan yeni sürüm kontrolü (depo şu an özel; herkese açık olunca ya da kullanıcı
-    karar verince).
+13. ~~**Otomatik güncelleme kontrolü**~~ ✅ (Ayarlar → Hakkında → GitHub Releases denetleyici, isteğe bağlı açılış kontrolü)
 
 **Kullanıcının kararını bekleyenler (sormadan yapma):**
 - **hosts ile telemetri engelleme**: liste dışarıdan indirilmeli ve bazı Microsoft hizmetlerini bozabilir.

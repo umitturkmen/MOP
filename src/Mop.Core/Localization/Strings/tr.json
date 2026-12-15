@@ -823,5 +823,13 @@
   "disk.recovery.recover": "Başka sürücüye kurtar",
   "disk.recovery.samedrive": "Kurtarılan dosya aynı sürücüye ({0}:) kaydedilemez; başka bir sürücü seç.",
   "disk.recovery.ok": "{0} kurtarıldı.",
-  "disk.recovery.err": "{0} kurtarılamadı (kümeler üzerine yazılmış olabilir)."
+  "disk.recovery.err": "{0} kurtarılamadı (kümeler üzerine yazılmış olabilir).",
+  "settings.updates": "Güncellemeler",
+  "settings.updates.startup": "Açılışta yeni sürüm kontrol et (GitHub Releases)",
+  "settings.updates.check": "Güncellemeleri denetle",
+  "settings.updates.checking": "GitHub Releases kontrol ediliyor…",
+  "settings.updates.uptodate": "MOP güncel ({0}).",
+  "settings.updates.available": "Yeni sürüm var: {0}",
+  "settings.updates.open": "İndirme sayfasını aç",
+  "settings.updates.failed": "Güncelleme bilgisi alınamadı (internet bağlantısı yok ya da depo henüz herkese açık değil)."
 }
