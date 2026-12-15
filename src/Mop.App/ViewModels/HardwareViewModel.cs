@@ -13,6 +13,8 @@ namespace Mop.App.ViewModels;
 
 public sealed record PathRow(string Value, bool Exists, bool IsDuplicate);
 
+public sealed record DiskActivityRow(string Name, string PidText, string ReadRate, string WriteRate);
+
 public sealed record InfoRow(string Label, string Value);
 
 public sealed record DiskRow(string Name, string Details, string Health, bool IsHealthy);
@@ -25,13 +27,16 @@ public sealed partial class HardwareViewModel : PageViewModel
 {
     private readonly IHardwareInfo _hardware;
     private readonly IPathManager _pathManager;
+    private readonly IDiskActivityMonitor _diskActivity;
+    private CancellationTokenSource? _ioCts;
     private HardwareSummary? _summary;
     private IReadOnlyList<DiskHealth>? _health;
 
-    public HardwareViewModel(IHardwareInfo hardware, IPathManager pathManager) : base("hardware", "\uE7F8")
+    public HardwareViewModel(IHardwareInfo hardware, IPathManager pathManager, IDiskActivityMonitor diskActivity) : base("hardware", "\uE7F8")
     {
         _hardware = hardware;
         _pathManager = pathManager;
+        _diskActivity = diskActivity;
         SelectedPathScope = PathScopes[0];
         ReloadPath();
         _ = LoadAsync();
@@ -306,5 +311,68 @@ public sealed partial class HardwareViewModel : PageViewModel
         PathStatus = ok ? Loc.T("path.saved") : Loc.T("path.failed");
         if (ok)
             RefreshPathRows(_pathManager.Load(SelectedPathScope.Value).Select(e => e.Value));
+    }
+
+    // --- Canlı disk etkinliği ---
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IoToggleText))]
+    public partial bool IsMonitoringIo { get; private set; }
+
+    public string IoToggleText => IsMonitoringIo ? Loc.T("hardware.io.stop") : Loc.T("hardware.io.start");
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DiskActivityRow> DiskActivities { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? IoStatus { get; private set; }
+
+    [RelayCommand]
+    private void ToggleDiskActivity()
+    {
+        if (IsMonitoringIo)
+        {
+            _ioCts?.Cancel();
+            _ioCts?.Dispose();
+            _ioCts = null;
+            IsMonitoringIo = false;
+            return;
+        }
+
+        _ioCts = new CancellationTokenSource();
+        IsMonitoringIo = true;
+        IoStatus = null;
+        _ = MonitorDiskActivityAsync(_ioCts.Token);
+    }
+
+    private async Task MonitorDiskActivityAsync(CancellationToken ct)
+    {
+        try
+        {
+            var prev = await Task.Run(_diskActivity.CaptureSnapshot, ct);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (!ct.IsCancellationRequested)
+            {
+                await Task.Delay(1000, ct);
+                var elapsed = sw.Elapsed.TotalSeconds;
+                sw.Restart();
+                var curr = await Task.Run(_diskActivity.CaptureSnapshot, ct);
+                var rates = DiskActivityTracker.ComputeRates(prev, curr, elapsed, topCount: 15);
+                prev = curr;
+                DiskActivities = rates.Select(r => new DiskActivityRow(
+                    r.Name,
+                    $"PID {r.Pid}",
+                    Loc.T("hardware.io.read", ByteSize.Format((long)r.ReadBytesPerSec)),
+                    Loc.T("hardware.io.write", ByteSize.Format((long)r.WriteBytesPerSec)))).ToList();
+                IoStatus = DiskActivities.Count == 0 ? Loc.T("hardware.io.idle") : null;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            IsMonitoringIo = false;
+        }
     }
 }

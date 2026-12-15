@@ -105,7 +105,7 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
 - **Gizlilik**: Win11Debloat'ın ~86 ayarı + MOP ayarları (Office/NVIDIA telemetrisi, Edge sadeleştirme, HAGS, MPO, UAC her zaman bildir,
   9 servis profili); önerilenleri seç; yedekli ve birebir geri alınabilir.
 - **Ağ**: DNS seçici (Cloudflare, Google, Quad9, AdGuard, OpenDNS) + Windows 11 DNS-over-HTTPS ve gecikme ölçümü, ping, hosts dosyası düzenleyici (yedekli).
-- **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu, kullanıcı/sistem PATH düzenleyici (eksik ve yineleyen işaretleme, yedekli).
+- **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu, canlı disk etkinliği izleme, kullanıcı/sistem PATH düzenleyici (eksik ve yineleyen işaretleme, yedekli).
 - **Ayarlar**: dil (TR/EN), tema, profiller ve ön ayarlar (Minimal/Standart/Gelişmiş + JSON dışa/içe aktar), otomatik temizlik zamanlaması, hariç tutmalar, çerezleri korunan siteler, Winapp2, günlükler, destek paketi (zip).
 
 ## 6. Kalan işler (sırayla yapılması istenenler)
@@ -117,7 +117,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 3. ~~**Profil / ön ayar dosyası**~~ ✅ (Ayarlar'da Minimal / Standart / Gelişmiş hazır profilleri ve JSON dışa/içe aktarma)
 4. ~~**DNS-over-HTTPS**~~ ✅ (Ağ sayfasında Windows 11 DoH şablonu desteği, Otomatik'e dönünce geri alınır)
 5. ~~**Scoop / Chocolatey / pip / npm global paketleri**~~ ✅ (Programlar'da ek kaynak olarak listeleme, güncelleme ve kaldırma)
-6. **Disk etkinliği izleme**: hangi sürecin diske ne kadar yazdığını/okuduğunu canlı gösteren basit liste (ETW ya da performans sayaçları).
+6. ~~**Disk etkinliği izleme**~~ ✅ (Donanım sayfasında GetProcessIoCounters ile canlı süreç bazlı okuma/yazma izleme)
 7. **Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme** (czkawka fikri): başlık baytlarına göre tür tespiti,
    açılamayan resim/arşivler, uzun ya da geçersiz adlar, fotoğraflardan konum/EXIF temizleme.
 8. **Benzer resim/video ve aynı müzik**: algısal hash (pHash/dHash) ile benzer resimler; videolar ve müzik için czkawka CLI'yi yan

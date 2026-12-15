@@ -742,5 +742,12 @@
   "programs.source.Chocolatey": "Chocolatey",
   "programs.source.Pip": "pip",
   "programs.source.Npm": "npm",
-  "programs.filter.Packages": "Package managers"
+  "programs.filter.Packages": "Package managers",
+  "hardware.io.title": "Live disk activity",
+  "hardware.io.desc": "Shows which running programs are reading from or writing to disk right now.",
+  "hardware.io.start": "Start monitoring",
+  "hardware.io.stop": "Stop",
+  "hardware.io.idle": "No noticeable disk activity right now.",
+  "hardware.io.read": "Read: {0}/s",
+  "hardware.io.write": "Write: {0}/s"
 }

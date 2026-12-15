@@ -742,5 +742,12 @@
   "programs.source.Chocolatey": "Chocolatey",
   "programs.source.Pip": "pip",
   "programs.source.Npm": "npm",
-  "programs.filter.Packages": "Paket yöneticileri"
+  "programs.filter.Packages": "Paket yöneticileri",
+  "hardware.io.title": "Canlı disk etkinliği",
+  "hardware.io.desc": "Hangi programın diske saniyede ne kadar okuyup yazdığını canlı gösterir.",
+  "hardware.io.start": "İzlemeyi başlat",
+  "hardware.io.stop": "Durdur",
+  "hardware.io.idle": "Şu an belirgin disk etkinliği yok.",
+  "hardware.io.read": "Okuma: {0}/sn",
+  "hardware.io.write": "Yazma: {0}/sn"
 }

@@ -85,6 +85,32 @@
         </ItemsControl>
 
         <StackPanel Spacing="8" Margin="0,24,0,0">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock Classes="section" Text="{l:T hardware.io.title}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{Binding IoToggleText}" Command="{Binding ToggleDiskActivityCommand}" />
+          </Grid>
+          <TextBlock Classes="muted small" Text="{l:T hardware.io.desc}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding IoStatus}"
+                     IsVisible="{Binding IoStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes="rule" />
+          <ItemsControl ItemsSource="{Binding DiskActivities}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DiskActivityRow">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,90,140,140" ColumnSpacing="10" Margin="0,5">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding PidText}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="small" Text="{Binding ReadRate}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Classes="small" Text="{Binding WriteRate}" VerticalAlignment="Center" Foreground="{DynamicResource MopAccent}" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,24,0,0">
           <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
             <TextBlock Classes="section" Text="{l:T path.title}" VerticalAlignment="Center" />
             <ComboBox Grid.Column="1" Width="210" ItemsSource="{Binding PathScopes}" SelectedItem="{Binding SelectedPathScope}" />

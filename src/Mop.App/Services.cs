@@ -32,6 +32,8 @@ internal static class Services
 
     public static IHardwareInfo Hardware { get; } = new WindowsHardwareInfo(Elevation);
 
+    public static IDiskActivityMonitor DiskActivity { get; } = new WindowsDiskActivityMonitor();
+
     public static Mop.Core.Diagnostics.ICrashHistory Crashes { get; } = new Mop.Platform.Windows.Diagnostics.WindowsCrashHistory();
 
     public static Mop.Core.Network.INetworkTools Network { get; } = new Mop.Platform.Windows.Network.WindowsNetworkTools(Elevation);
