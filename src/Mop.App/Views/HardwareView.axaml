@@ -83,6 +83,51 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <StackPanel Spacing="8" Margin="0,24,0,0">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Classes="section" Text="{l:T path.title}" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" Width="210" ItemsSource="{Binding PathScopes}" SelectedItem="{Binding SelectedPathScope}" />
+            <Button Grid.Column="2" Content="{l:T path.reload}" Command="{Binding ReloadPathCommand}" />
+            <Button Grid.Column="3" Classes="accent primary" Content="{l:T path.save}" Command="{Binding SavePathCommand}" />
+          </Grid>
+          <TextBlock Classes="muted small" Text="{l:T path.desc}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="{l:T path.clean.missing}" Command="{Binding RemoveMissingPathsCommand}" />
+            <Button Content="{l:T path.clean.duplicates}" Command="{Binding RemoveDuplicatePathsCommand}" />
+          </StackPanel>
+          <TextBlock Text="{Binding PathStatus}" FontWeight="Medium" TextWrapping="Wrap"
+                     IsVisible="{Binding PathStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes="rule" />
+          <ItemsControl ItemsSource="{Binding PathEntries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PathRow">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6" Margin="0,5">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Value}" TextTrimming="PathSegmentEllipsis" />
+                      <TextBlock Classes="small" Text="{l:T path.missing}" IsVisible="{Binding !Exists}"
+                                 Foreground="{DynamicResource MopDanger}" VerticalAlignment="Center" />
+                      <TextBlock Classes="small" Text="{l:T path.duplicate}" IsVisible="{Binding IsDuplicate}"
+                                 Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="↑" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:HardwareViewModel)DataContext).MovePathUpCommand}" />
+                    <Button Grid.Column="2" Content="↓" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:HardwareViewModel)DataContext).MovePathDownCommand}" />
+                    <Button Grid.Column="3" Content="{l:T path.remove}" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:HardwareViewModel)DataContext).RemovePathEntryCommand}" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+            <TextBox Text="{Binding NewPathEntry}" PlaceholderText="{l:T path.add.placeholder}" />
+            <Button Grid.Column="1" Content="{l:T path.add}" Command="{Binding AddPathEntryCommand}" />
+          </Grid>
+        </StackPanel>
       </StackPanel>
     </Grid>
   </ScrollViewer>

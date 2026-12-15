@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -6,8 +7,11 @@ using Mop.Core.Formatting;
 using Mop.Core.Hardware;
 using Mop.Core.Localization;
 using Mop.Core.Logging;
+using Mop.Core.SystemTools;
 
 namespace Mop.App.ViewModels;
+
+public sealed record PathRow(string Value, bool Exists, bool IsDuplicate);
 
 public sealed record InfoRow(string Label, string Value);
 
@@ -20,12 +24,16 @@ public sealed record CompatibilityRow(string Label, string Value, bool IsPass);
 public sealed partial class HardwareViewModel : PageViewModel
 {
     private readonly IHardwareInfo _hardware;
+    private readonly IPathManager _pathManager;
     private HardwareSummary? _summary;
     private IReadOnlyList<DiskHealth>? _health;
 
-    public HardwareViewModel(IHardwareInfo hardware) : base("hardware", "\uE7F8")
+    public HardwareViewModel(IHardwareInfo hardware, IPathManager pathManager) : base("hardware", "\uE7F8")
     {
         _hardware = hardware;
+        _pathManager = pathManager;
+        SelectedPathScope = PathScopes[0];
+        ReloadPath();
         _ = LoadAsync();
     }
 
@@ -197,5 +205,106 @@ public sealed partial class HardwareViewModel : PageViewModel
                 text.AppendLine($"  {row.Label}: {row.Value}");
         }
         return text.ToString();
+    }
+
+    // --- PATH düzenleyici ---
+
+    public IReadOnlyList<Choice<PathScope>> PathScopes { get; } =
+    [
+        new(PathScope.User, Loc.T("path.scope.user")),
+        new(PathScope.System, Loc.T("path.scope.system")),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<PathScope> SelectedPathScope { get; set; }
+
+    public ObservableCollection<PathRow> PathEntries { get; } = [];
+
+    [ObservableProperty]
+    public partial string NewPathEntry { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string? PathStatus { get; private set; }
+
+    partial void OnSelectedPathScopeChanged(Choice<PathScope> value) => ReloadPath();
+
+    [RelayCommand]
+    private void ReloadPath()
+    {
+        RefreshPathRows(_pathManager.Load(SelectedPathScope.Value).Select(e => e.Value));
+        PathStatus = null;
+    }
+
+    private void RefreshPathRows(IEnumerable<string> rawEntries)
+    {
+        var parsed = PathEditor.Parse(PathEditor.Format(rawEntries));
+        PathEntries.Clear();
+        foreach (var entry in parsed)
+            PathEntries.Add(new PathRow(entry.Value, entry.Exists, entry.IsDuplicate));
+    }
+
+    [RelayCommand]
+    private void AddPathEntry()
+    {
+        var value = NewPathEntry.Trim();
+        if (!PathEditor.IsValidEntry(value))
+        {
+            PathStatus = Loc.T("path.invalid");
+            return;
+        }
+        var list = PathEntries.Select(e => e.Value).Append(value).ToList();
+        RefreshPathRows(list);
+        NewPathEntry = "";
+        PathStatus = null;
+    }
+
+    [RelayCommand]
+    private void MovePathUp(PathRow row)
+    {
+        var idx = PathEntries.IndexOf(row);
+        if (idx <= 0)
+            return;
+        RefreshPathRows(PathEditor.Move(PathEntries.Select(e => e.Value).ToList(), idx, -1));
+    }
+
+    [RelayCommand]
+    private void MovePathDown(PathRow row)
+    {
+        var idx = PathEntries.IndexOf(row);
+        if (idx < 0 || idx >= PathEntries.Count - 1)
+            return;
+        RefreshPathRows(PathEditor.Move(PathEntries.Select(e => e.Value).ToList(), idx, 1));
+    }
+
+    [RelayCommand]
+    private void RemovePathEntry(PathRow row)
+    {
+        var list = PathEntries.ToList();
+        list.Remove(row);
+        RefreshPathRows(list.Select(e => e.Value));
+    }
+
+    [RelayCommand]
+    private void RemoveMissingPaths()
+    {
+        var parsed = PathEditor.Parse(PathEditor.Format(PathEntries.Select(e => e.Value)));
+        RefreshPathRows(PathEditor.RemoveMissing(parsed));
+    }
+
+    [RelayCommand]
+    private void RemoveDuplicatePaths()
+    {
+        var parsed = PathEditor.Parse(PathEditor.Format(PathEntries.Select(e => e.Value)));
+        RefreshPathRows(PathEditor.RemoveDuplicates(parsed));
+    }
+
+    [RelayCommand]
+    private async Task SavePathAsync()
+    {
+        PathStatus = null;
+        var ok = await _pathManager.SaveAsync(SelectedPathScope.Value, PathEntries.Select(e => e.Value).ToList());
+        PathStatus = ok ? Loc.T("path.saved") : Loc.T("path.failed");
+        if (ok)
+            RefreshPathRows(_pathManager.Load(SelectedPathScope.Value).Select(e => e.Value));
     }
 }

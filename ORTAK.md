@@ -31,7 +31,7 @@ CrystalDiskInfo, LibreHardwareMonitor gibi beğenilen projelerin en iyi özellik
 - **Yönetici yetkisi**: arayüz asla yönetici olarak çalışmaz. Yetki gereken iş aynı EXE'nin `--elevated <komut> <istek.json>` moduyla
   (UAC onayı) yapılır. İstek dosyasında **sadece kimlik/anahtar** gider; yetkili süreç işi kendi kataloğundan yeniden bulur ve
   doğrular (komut ya da yol kabul edilmez). Komutlar `ElevatedHost.cs` içinde: clean, repair, leftovers, startup, tweaks, smart, dns,
-  edge-remove, contextmenu.
+  hosts, path, edge-remove, contextmenu.
 - **Yerelleştirme**: `src/Mop.Core/Localization/Strings/tr.json` ve `en.json`. İki dosyada anahtar kümesi birebir aynı olmalı (test var).
   XAML'de `{l:T anahtar}`, kodda `Loc.T("anahtar", args)`.
 - **Tasarım**: kendi tema sözlükleri (`App.axaml`), yazı tipi Schibsted Grotesk (gömülü). Renk paleti "atölye ve temiz su"
@@ -104,8 +104,8 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
   sağ tık menüsü yöneticisi (üçüncü parti öğeler, silmeden kapatma), Win+R komutları ve masaüstü sağ tık kısayolları.
 - **Gizlilik**: Win11Debloat'ın ~86 ayarı + MOP ayarları (Office/NVIDIA telemetrisi, Edge sadeleştirme, HAGS, MPO, UAC her zaman bildir,
   9 servis profili); önerilenleri seç; yedekli ve birebir geri alınabilir.
-- **Ağ**: DNS seçici (Cloudflare, Google, Quad9, AdGuard, OpenDNS) ve gecikme ölçümü, ping.
-- **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu.
+- **Ağ**: DNS seçici (Cloudflare, Google, Quad9, AdGuard, OpenDNS) ve gecikme ölçümü, ping, hosts dosyası düzenleyici (yedekli).
+- **Donanım**: sistem özeti, disk SMART sağlığı (CrystalDiskInfo değerleri), pil raporu, Windows 11 uyumluluk kontrolü, sistem raporu, kullanıcı/sistem PATH düzenleyici (eksik ve yineleyen işaretleme, yedekli).
 - **Ayarlar**: dil (TR/EN), tema, otomatik temizlik zamanlaması, hariç tutmalar, çerezleri korunan siteler, Winapp2, günlükler, destek paketi (zip).
 
 ## 6. Kalan işler (sırayla yapılması istenenler)
@@ -113,9 +113,7 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
 Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 
 1. ~~**Destek paketi (zip)**~~ ✅ (Ayarlar → Hakkında → Destek paketi oluştur; günlükler, `settings.json` ve sistem raporu tek zip'te, kullanıcı yolları maskelenir)
-2. **hosts dosyası düzenleyici ve PATH düzenleyici**: hosts satırlarını listele, ekle/kapat (yorum)/sil, kaydetmeden önce yedek
-   (yönetici gerekir → yeni yetkili komut). PATH: kullanıcı ve sistem PATH girdilerini listele, var olmayan klasörleri işaretle,
-   sırala/sil; değişiklik öncesi yedek.
+2. ~~**hosts dosyası düzenleyici ve PATH düzenleyici**~~ ✅ (Ağ sayfasında hosts düzenleyici, Donanım sayfasında Kullanıcı/Sistem PATH düzenleyici; yedekli ve yetkili komutlarla)
 3. **Profil / ön ayar dosyası**: Temizlik seçimleri + Gizlilik ayarları + Onarım seçimlerini JSON olarak dışa/içe aktar; hazır
    "Minimal / Standart / Gelişmiş" profilleri.
 4. **DNS-over-HTTPS**: Ağ sayfasında seçilen sağlayıcı için Windows 11 DoH şablonunu ayarla (`netsh dns add encryption` /

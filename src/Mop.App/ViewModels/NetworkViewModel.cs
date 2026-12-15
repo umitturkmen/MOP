@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Formatting;
@@ -5,6 +6,26 @@ using Mop.Core.Localization;
 using Mop.Core.Network;
 
 namespace Mop.App.ViewModels;
+
+public sealed partial class HostsRow : ObservableObject
+{
+    public HostsRow(HostsEntry entry)
+    {
+        Ip = entry.Ip;
+        Hostname = entry.Hostname;
+        Comment = entry.Comment;
+        IsEnabled = entry.IsEnabled;
+    }
+
+    public string Ip { get; }
+    public string Hostname { get; }
+    public string? Comment { get; }
+
+    [ObservableProperty]
+    public partial bool IsEnabled { get; set; }
+
+    public HostsEntry ToEntry() => new(Ip, Hostname, Comment, IsEnabled);
+}
 
 public sealed partial class DnsChoice(DnsProvider provider) : ObservableObject
 {
@@ -26,11 +47,14 @@ public sealed partial class DnsChoice(DnsProvider provider) : ObservableObject
 public sealed partial class NetworkViewModel : PageViewModel
 {
     private readonly INetworkTools _tools;
+    private readonly IHostsEditor _hosts;
 
-    public NetworkViewModel(INetworkTools tools) : base("network", "\uE968")
+    public NetworkViewModel(INetworkTools tools, IHostsEditor hosts) : base("network", "\uE968")
     {
         _tools = tools;
+        _hosts = hosts;
         Providers = DnsProviders.All.Select(p => new DnsChoice(p)).ToList();
+        ReloadHosts();
         _ = RefreshAsync();
     }
 
@@ -41,7 +65,7 @@ public sealed partial class NetworkViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    [NotifyCanExecuteChangedFor(nameof(UseCommand), nameof(UseAutomaticCommand), nameof(MeasureCommand), nameof(PingCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UseCommand), nameof(UseAutomaticCommand), nameof(MeasureCommand), nameof(PingCommand), nameof(SaveHostsCommand))]
     public partial bool IsBusy { get; private set; }
 
     public bool IsIdle => !IsBusy;
@@ -124,6 +148,75 @@ public sealed partial class NetworkViewModel : PageViewModel
         catch (Exception ex) when (ex is ArgumentException or System.Net.NetworkInformation.PingException)
         {
             PingResult = Loc.T("network.noanswer");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // --- hosts dosyası düzenleyici ---
+
+    public ObservableCollection<HostsRow> HostsEntries { get; } = [];
+
+    [ObservableProperty]
+    public partial string NewHostIp { get; set; } = "127.0.0.1";
+
+    [ObservableProperty]
+    public partial string NewHostName { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string NewHostComment { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string? HostsStatus { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasNoHostsEntries { get; private set; }
+
+    [RelayCommand]
+    private void ReloadHosts()
+    {
+        HostsEntries.Clear();
+        foreach (var entry in _hosts.Load())
+            HostsEntries.Add(new HostsRow(entry));
+        HasNoHostsEntries = HostsEntries.Count == 0;
+        HostsStatus = null;
+    }
+
+    [RelayCommand]
+    private void AddHostEntry()
+    {
+        if (!HostsFile.IsValid(NewHostIp, NewHostName))
+        {
+            HostsStatus = Loc.T("network.hosts.invalid");
+            return;
+        }
+        var comment = string.IsNullOrWhiteSpace(NewHostComment) ? null : NewHostComment.Trim();
+        HostsEntries.Add(new HostsRow(new HostsEntry(NewHostIp.Trim(), NewHostName.Trim(), comment, IsEnabled: true)));
+        HasNoHostsEntries = false;
+        NewHostName = "";
+        NewHostComment = "";
+        HostsStatus = null;
+    }
+
+    [RelayCommand]
+    private void RemoveHostEntry(HostsRow row)
+    {
+        HostsEntries.Remove(row);
+        HasNoHostsEntries = HostsEntries.Count == 0;
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SaveHostsAsync()
+    {
+        IsBusy = true;
+        HostsStatus = null;
+        try
+        {
+            var entries = HostsEntries.Select(r => r.ToEntry()).ToList();
+            var ok = await _hosts.SaveAsync(entries);
+            HostsStatus = ok ? Loc.T("network.hosts.saved") : Loc.T("network.hosts.failed");
         }
         finally
         {

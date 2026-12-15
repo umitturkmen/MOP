@@ -25,6 +25,8 @@ public static class ElevatedHost
                 Mop.Core.Tweaks.TweakService.ElevatedCommandName when args.Count == 2 => Tweaks(args[1]),
                 Hardware.WindowsHardwareInfo.SmartCommand when args.Count == 2 => Hardware.WindowsHardwareInfo.WriteHealthElevated(args[1]),
                 Network.WindowsNetworkTools.ElevatedCommandName when args.Count == 2 => Network.WindowsNetworkTools.ApplyElevated(args[1]),
+                Network.WindowsHostsEditor.ElevatedCommandName when args.Count == 2 => Network.WindowsHostsEditor.ApplyElevated(args[1]),
+                SystemTools.WindowsPathManager.ElevatedCommandName when args.Count == 2 => SystemTools.WindowsPathManager.ApplyElevated(args[1]),
                 Programs.EdgeRemover.ElevatedCommandName when args.Count == 1 => Programs.EdgeRemover.RemoveElevated(),
                 Startup.WindowsContextMenu.ElevatedCommandName when args.Count == 2 => new Startup.WindowsContextMenu(elevation: null).ApplyElevated(args[1]),
                 _ => ElevatedCommand.UnknownCommand,

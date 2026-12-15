@@ -22,8 +22,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 output => Services.Apps.InstallAsync("Microsoft.Edge", output))),
             new StartupViewModel(Services.Startup, new Mop.Platform.Windows.Startup.WindowsContextMenu(Services.Elevation), new Mop.Platform.Windows.Startup.WindowsUserShortcuts()),
             new PrivacyViewModel(() => Services.Tweaks, () => Services.TweakCategories),
-            new NetworkViewModel(Services.Network),
-            new HardwareViewModel(Services.Hardware),
+            new NetworkViewModel(Services.Network, Services.Hosts),
+            new HardwareViewModel(Services.Hardware, Services.PathManager),
         ];
         home.Modules = modules;
 

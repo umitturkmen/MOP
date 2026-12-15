@@ -72,6 +72,44 @@
             <TextBlock Text="{Binding PingResult}" VerticalAlignment="Center" FontWeight="Medium" />
           </StackPanel>
         </StackPanel>
+
+        <StackPanel Spacing="8" Margin="0,22,0,0">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <TextBlock Classes="section" Text="{l:T network.hosts}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{l:T network.hosts.reload}" Command="{Binding ReloadHostsCommand}" />
+            <Button Grid.Column="2" Classes="accent primary" Content="{l:T network.hosts.save}" Command="{Binding SaveHostsCommand}" />
+          </Grid>
+          <TextBlock Classes="muted small" Text="{l:T network.hosts.desc}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding HostsStatus}" FontWeight="Medium" TextWrapping="Wrap"
+                     IsVisible="{Binding HostsStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Border Classes="rule" />
+          <TextBlock Classes="muted" Text="{l:T network.hosts.empty}" IsVisible="{Binding HasNoHostsEntries}" Margin="0,6" />
+          <ItemsControl ItemsSource="{Binding HostsEntries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HostsRow">
+                <StackPanel>
+                  <Grid ColumnDefinitions="Auto,130,*,Auto" ColumnSpacing="10" Margin="0,6">
+                    <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Ip}" VerticalAlignment="Center" FontWeight="Medium" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Hostname}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted small" Text="{Binding Comment}" IsVisible="{Binding Comment, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <Button Grid.Column="3" Content="{l:T network.hosts.remove}" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:NetworkViewModel)DataContext).RemoveHostEntryCommand}" />
+                  </Grid>
+                  <Border Classes="rule" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="130,*,160,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+            <TextBox Text="{Binding NewHostIp}" PlaceholderText="{l:T network.hosts.ip}" />
+            <TextBox Grid.Column="1" Text="{Binding NewHostName}" PlaceholderText="{l:T network.hosts.host}" />
+            <TextBox Grid.Column="2" Text="{Binding NewHostComment}" PlaceholderText="{l:T network.hosts.comment}" />
+            <Button Grid.Column="3" Content="{l:T network.hosts.add}" Command="{Binding AddHostEntryCommand}" />
+          </Grid>
+        </StackPanel>
       </StackPanel>
     </Grid>
   </ScrollViewer>
