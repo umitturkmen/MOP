@@ -1,0 +1,180 @@
+using System.Globalization;
+using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Mop.Core.Formatting;
+using Mop.Core.Hardware;
+using Mop.Core.Localization;
+using Mop.Core.Logging;
+
+namespace Mop.App.ViewModels;
+
+public sealed record InfoRow(string Label, string Value);
+
+public sealed record DiskRow(string Name, string Details, string Health, bool IsHealthy);
+
+public sealed record DiskHealthRow(string Name, IReadOnlyList<InfoRow> Rows);
+
+public sealed partial class HardwareViewModel : PageViewModel
+{
+    private readonly IHardwareInfo _hardware;
+    private HardwareSummary? _summary;
+    private IReadOnlyList<DiskHealth>? _health;
+
+    public HardwareViewModel(IHardwareInfo hardware) : base("hardware", "\uE7F8")
+    {
+        _hardware = hardware;
+        _ = LoadAsync();
+    }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<InfoRow> SystemRows { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DiskRow> Disks { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DiskHealthRow> Health { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial bool HasBattery { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(ReadHealthCommand), nameof(BatteryReportCommand))]
+    public partial bool IsBusy { get; private set; }
+
+    public bool IsIdle => !IsBusy;
+
+    [ObservableProperty]
+    public partial string? Status { get; private set; }
+
+    private async Task LoadAsync()
+    {
+        IsBusy = true;
+        Status = Loc.T("hardware.loading");
+        try
+        {
+            _summary = await _hardware.GetSummaryAsync();
+            if (_summary is not { } s)
+            {
+                Status = Loc.T("hardware.failed");
+                return;
+            }
+            var rows = new List<InfoRow>
+            {
+                new(Loc.T("hardware.cpu"), $"{s.Cpu}"),
+                new(Loc.T("hardware.cores"), Loc.T("hardware.cores.value", s.Cores, s.Threads, (s.MaxClockMhz / 1000.0).ToString("N1", ByteSize.Culture))),
+                new(Loc.T("hardware.ram"), Loc.T("hardware.ram.value", ByteSize.Format(s.RamBytes), ByteSize.Format(s.FreeRamBytes))),
+            };
+            rows.AddRange(s.Gpus.Select(g => new InfoRow(Loc.T("hardware.gpu"), g.DriverVersion is null ? g.Name : Loc.T("hardware.gpu.value", g.Name, g.DriverVersion))));
+            if (s.Board is not null)
+                rows.Add(new(Loc.T("hardware.board"), s.Board));
+            if (s.Bios is not null)
+                rows.Add(new(Loc.T("hardware.bios"), s.Bios));
+            if (s.BootTime is { } boot)
+                rows.Add(new(Loc.T("hardware.uptime"), Uptime(DateTime.Now - boot.ToLocalTime())));
+            rows.AddRange(s.Batteries.Select(b => new InfoRow(Loc.T("hardware.battery"), b.ChargePercent is { } p ? $"%{p}" : b.Name)));
+            SystemRows = rows;
+            HasBattery = s.Batteries.Count > 0;
+
+            Disks = s.Disks.Select(d => new DiskRow(
+                d.Name,
+                string.Join("   ", new[] { d.MediaType is "SSD" or "HDD" ? d.MediaType : null, d.BusType, ByteSize.Format(d.SizeBytes) }.Where(x => !string.IsNullOrEmpty(x))),
+                Loc.TryT($"hardware.health.{d.Health}") ?? d.Health ?? "?",
+                d.Health == "Healthy")).ToList();
+            Status = null;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Reading hardware failed.", ex);
+            Status = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static string Uptime(TimeSpan span) =>
+        span.TotalDays >= 1 ? Loc.T("hardware.uptime.days", (int)span.TotalDays, span.Hours) : Loc.T("hardware.uptime.hours", span.Hours, span.Minutes);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task ReadHealthAsync()
+    {
+        IsBusy = true;
+        Status = Loc.T("hardware.health.reading");
+        try
+        {
+            _health = await _hardware.GetDiskHealthAsync();
+            if (_health is null)
+            {
+                Status = Loc.T("hardware.health.failed");
+                return;
+            }
+            Health = _health.Select(h => new DiskHealthRow(h.Name, HealthRows(h))).ToList();
+            Status = null;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static IReadOnlyList<InfoRow> HealthRows(DiskHealth h)
+    {
+        var rows = new List<InfoRow>();
+        if (h.Temperature is > 0 and var t)
+            rows.Add(new(Loc.T("hardware.smart.temp"), h.TemperatureMax is > 0 and var max ? Loc.T("hardware.smart.temp.value", t, max) : $"{t} °C"));
+        if (h.WearPercent is { } wear)
+            rows.Add(new(Loc.T("hardware.smart.life"), $"%{100 - wear}"));
+        if (h.PowerOnHours is { } hours)
+            rows.Add(new(Loc.T("hardware.smart.hours"), Loc.T("hardware.smart.hours.value", ByteSize.Count(hours), ByteSize.Count(hours / 24))));
+        if (h.ReadErrors is not null || h.WriteErrors is not null)
+            rows.Add(new(Loc.T("hardware.smart.errors"), Loc.T("hardware.smart.errors.value", ByteSize.Count(h.ReadErrors ?? 0), ByteSize.Count(h.WriteErrors ?? 0))));
+        if (h.StartStopCycles is { } cycles)
+            rows.Add(new(Loc.T("hardware.smart.cycles"), ByteSize.Count(cycles)));
+        if (rows.Count == 0)
+            rows.Add(new(Loc.T("hardware.smart.none"), ""));
+        return rows;
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task BatteryReportAsync()
+    {
+        IsBusy = true;
+        try
+        {
+            var path = await _hardware.CreateBatteryReportAsync();
+            if (path is null)
+                Status = Loc.T("hardware.battery.failed");
+            else
+                Services.OpenWithShell(path);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Destek isterken paylaşılabilecek düz metin rapor.</summary>
+    public string BuildReport()
+    {
+        var text = new StringBuilder();
+        text.AppendLine($"MOP: {Loc.T("hardware.report.title")} ({DateTime.Now.ToString("g", CultureInfo.CurrentCulture)})");
+        text.AppendLine();
+        foreach (var row in SystemRows)
+            text.AppendLine($"{row.Label}: {row.Value}");
+        text.AppendLine();
+        foreach (var disk in Disks)
+            text.AppendLine($"{disk.Name}: {disk.Details}, {disk.Health}");
+        foreach (var disk in Health)
+        {
+            text.AppendLine();
+            text.AppendLine(disk.Name);
+            foreach (var row in disk.Rows)
+                text.AppendLine($"  {row.Label}: {row.Value}");
+        }
+        return text.ToString();
+    }
+}

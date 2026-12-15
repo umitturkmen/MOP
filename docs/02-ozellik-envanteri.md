@@ -96,7 +96,7 @@ Kaynak kısaltmaları:
 | Dosya ilişkilendirme onarımı (.exe, .lnk, .bat) | TRON | 📅 v0.4 |
 | "Neden çöktü?" mavi ekran/olay günlüğü analizi | (ek fikir) | 📅 v0.4 |
 | Sorun çözme sihirbazları (internet yok, ses yok…) | (ek fikir) | 📅 v0.4 |
-| Destek paketi (sistem özeti + loglar zip) | TRON | 📅 v0.4 |
+| Destek paketi (sistem özeti + loglar zip) | TRON | ✅ v0.3 (sistem raporu metin olarak; log zip'i 📅 v0.4) |
 
 ## Disk analizi
 | Özellik | Kaynak | Durum |
@@ -163,10 +163,10 @@ Win11Debloat'ın 92 registry ayarı (Windows sürümüne göre süzülür, TR/EN
 ## Donanım ve sağlık
 | Özellik | Kaynak | Durum |
 |---|---|---|
-| Sistem özeti (CPU, RAM, GPU, anakart, diskler, OS) | ODK, OPT | 📅 v0.3 |
-| Sıcaklık, fan, voltaj (canlı) | LHM | 📅 v0.3 |
-| Disk SMART sağlık puanı, SSD ömrü | CDI, LHM | 📅 v0.3 |
-| Batarya raporu (kapasite kaybı) | (genel) | 📅 v0.3 |
+| Sistem özeti (CPU, RAM, GPU, anakart, diskler, OS) | ODK, OPT | ✅ v0.3 |
+| Sıcaklık, fan, voltaj (canlı) | LHM | 📅 v0.4 (CPU sensörleri ayrı bir çekirdek sürücüsü (PawnIO) ister; disk sıcaklığı ✅ v0.3) |
+| Disk SMART sağlık puanı, SSD ömrü | CDI, LHM | ✅ v0.3 (Windows depolama sayaçları: sıcaklık, kalan ömür, saat, hatalar) |
+| Batarya raporu (kapasite kaybı) | (genel) | ✅ v0.3 (Windows pil raporu) |
 | Disk etkinliği izleme, dosya kilidini bulma ("kim kullanıyor") | OPT | 📅 v0.4 |
 | Ping/gecikme ölçümü | OPT | 📅 v0.4 |
 | hosts dosyası düzenleyici, sistem PATH düzenleyici | OPT | 📅 v0.4 |

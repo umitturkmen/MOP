@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:l="using:Mop.App.MarkupExtensions"
+             x:Class="Mop.App.Views.HardwareView"
+             x:DataType="vm:HardwareViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:InfoRow">
+      <Grid ColumnDefinitions="200,*" Margin="0,5">
+        <TextBlock Classes="muted" Text="{Binding Label}" />
+        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <ScrollViewer>
+    <Grid Classes="page">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="760" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="14">
+        <TextBlock Classes="title" Text="{Binding Title}" />
+        <TextBlock Classes="lead" Text="{l:T hardware.lead}" MaxWidth="600" HorizontalAlignment="Left" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Classes="accent primary" Content="{l:T hardware.health.read}" Command="{Binding ReadHealthCommand}" />
+          <Button Classes="primary" Content="{l:T hardware.battery.report}" Command="{Binding BatteryReportCommand}" IsVisible="{Binding HasBattery}" />
+          <Button Content="{l:T hardware.report.save}" Click="OnSaveReport" />
+        </StackPanel>
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        <TextBlock Text="{Binding Status}" FontWeight="Medium" TextWrapping="Wrap"
+                   IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+        <StackPanel Spacing="6" Margin="0,18,0,0">
+          <TextBlock Classes="section" Text="{l:T hardware.system}" />
+          <Border Classes="rule" Margin="0,4,0,4" />
+          <ItemsControl ItemsSource="{Binding SystemRows}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6" Margin="0,18,0,0">
+          <TextBlock Classes="section" Text="{l:T hardware.disks}" />
+          <Border Classes="rule" Margin="0,4,0,4" />
+          <ItemsControl ItemsSource="{Binding Disks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DiskRow">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Classes="muted small" Text="{Binding Details}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Health}" FontWeight="Medium" VerticalAlignment="Center"
+                             Foreground="{DynamicResource MopAccent}" Classes.muted="{Binding !IsHealthy}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Health}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DiskHealthRow">
+              <StackPanel Spacing="4" Margin="0,18,0,0">
+                <TextBlock Classes="section" Text="{Binding Name}" />
+                <Border Classes="rule" Margin="0,4,0,4" />
+                <ItemsControl ItemsSource="{Binding Rows}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

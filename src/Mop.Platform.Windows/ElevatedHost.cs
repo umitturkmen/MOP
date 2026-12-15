@@ -23,6 +23,7 @@ public static class ElevatedHost
                 Programs.WindowsAppInventory.LeftoversCommand when args.Count == 2 => Programs.WindowsAppInventory.RemoveElevated(args[1], new WindowsFileActions()),
                 Startup.WindowsStartupManager.ElevatedCommandName when args.Count == 2 => new Startup.WindowsStartupManager(elevation: null).ApplyElevated(args[1]),
                 Mop.Core.Tweaks.TweakService.ElevatedCommandName when args.Count == 2 => Tweaks(args[1]),
+                Hardware.WindowsHardwareInfo.SmartCommand when args.Count == 2 => Hardware.WindowsHardwareInfo.WriteHealthElevated(args[1]),
                 _ => ElevatedCommand.UnknownCommand,
             };
         }

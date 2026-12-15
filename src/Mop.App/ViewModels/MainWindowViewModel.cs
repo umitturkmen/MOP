@@ -17,7 +17,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new ProgramsViewModel(Services.Apps),
             new StartupViewModel(Services.Startup),
             new PrivacyViewModel(() => Services.Tweaks, () => Services.TweakCategories),
-            new ModulePlaceholderViewModel("hardware", "\uE7F8", "v0.3"),
+            new HardwareViewModel(Services.Hardware),
         ];
         home.Modules = modules;
 

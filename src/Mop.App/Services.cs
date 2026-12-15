@@ -1,7 +1,9 @@
 using Mop.Core;
 using Mop.Core.Abstractions;
 using Mop.Core.Cleaning;
+using Mop.Core.Hardware;
 using Mop.Core.Programs;
+using Mop.Platform.Windows.Hardware;
 using Mop.Core.Repair;
 using Mop.Core.Startup;
 using Mop.Platform.Windows.Programs;
@@ -25,6 +27,12 @@ internal static class Services
     public static IAppInventory Apps { get; } = new WindowsAppInventory(Elevation, Files);
 
     public static IStartupManager Startup { get; } = new WindowsStartupManager(Elevation);
+
+    public static IHardwareInfo Hardware { get; } = new WindowsHardwareInfo(Elevation);
+
+    /// <summary>Dosyayı ya da adresi varsayılan uygulamasıyla açar (ör. pil raporu tarayıcıda).</summary>
+    public static void OpenWithShell(string path) =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
 
     private static readonly Lazy<TweakService> LazyTweaks = new(() => WindowsTweaks.CreateService(Elevation));
 
