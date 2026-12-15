@@ -77,6 +77,18 @@
         </ItemsControl>
       </StackPanel>
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+      <ItemsControl ItemsSource="{Binding MovedFolders}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2">
+              <TextBlock Classes="muted small" Text="{l:T disk.move.moved}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding}" VerticalAlignment="Center" FontWeight="Medium" />
+              <Button Content="{l:T disk.move.backbutton}" CommandParameter="{Binding}"
+                      Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).MoveBackCommand}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     </StackPanel>
 
     <!-- Sonuçlar -->
@@ -113,6 +125,21 @@
                     <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.recycle}"
                             Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RecycleCommand}" CommandParameter="{Binding}">
                       <TextBlock Classes="icon" Text="&#xE74D;" />
+                    </Button>
+                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.move}" IsVisible="{Binding IsDirectory}" Click="OnMoveFolder">
+                      <TextBlock Classes="icon" Text="&#xE8DE;" />
+                    </Button>
+                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.shred}">
+                      <TextBlock Classes="icon" Text="&#xE72E;" />
+                      <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                          <StackPanel Spacing="10" MaxWidth="320">
+                            <TextBlock Text="{l:T disk.shred.confirm}" TextWrapping="Wrap" />
+                            <Button Content="{l:T disk.shred}" HorizontalAlignment="Right" Background="{DynamicResource MopDanger}" Foreground="White"
+                                    Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).ShredCommand}" CommandParameter="{Binding}" />
+                          </StackPanel>
+                        </Flyout>
+                      </Button.Flyout>
                     </Button>
                   </StackPanel>
                 </Grid>
@@ -179,6 +206,18 @@
                     <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.recycle}"
                             Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).RecycleCommand}" CommandParameter="{Binding}">
                       <TextBlock Classes="icon" Text="&#xE74D;" />
+                    </Button>
+                    <Button Classes="iconbutton" ToolTip.Tip="{l:T disk.shred}">
+                      <TextBlock Classes="icon" Text="&#xE72E;" />
+                      <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                          <StackPanel Spacing="10" MaxWidth="320">
+                            <TextBlock Text="{l:T disk.shred.confirm}" TextWrapping="Wrap" />
+                            <Button Content="{l:T disk.shred}" HorizontalAlignment="Right" Background="{DynamicResource MopDanger}" Foreground="White"
+                                    Command="{Binding $parent[UserControl].((vm:DiskViewModel)DataContext).ShredCommand}" CommandParameter="{Binding}" />
+                          </StackPanel>
+                        </Flyout>
+                      </Button.Flyout>
                     </Button>
                   </StackPanel>
                 </Grid>

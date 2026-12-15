@@ -45,6 +45,8 @@ public sealed partial class WindowsFileActions : IFileActions
 
     public bool EndProcess(LockingProcess process) => FileLocks.End(process);
 
+    public int Shred(IReadOnlyList<string> paths) => Mop.Core.Cleaning.Shredder.Shred(paths, new WindowsCleaningPlatform().Guard);
+
     public bool ReplaceWithHardLink(string keep, string duplicate)
     {
         var temp = duplicate + ".mop-old";

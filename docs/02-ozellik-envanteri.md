@@ -70,11 +70,11 @@ Kaynak kısaltmaları:
 | Bileşen deposu temizliği (`DISM /StartComponentCleanup`) | CTT, TRON, SOP | ✅ v0.1.2 |
 | Windows.old ve eski kurulum dosyaları | ODK, SOP | ✅ v0.4 (Onarım → Alan kazan → Windows Disk Temizleme) |
 | Hariç tutma listesi (bu klasöre dokunma) | BB | ✅ v0.4 (yetkili temizlikte de geçerli) |
-| Güvenli silme (shred) ve boş alanı silme | BB | 📅 v0.3 |
+| Güvenli silme (shred) ve boş alanı silme | BB | ✅ v0.5 (Disk analizinde "Güvenli sil"; boş alan silme Onarım > Güvenlik'te, cipher /w) |
 | Zamanlanmış otomatik temizlik | SOP, WC, OPT | ✅ v0.4 (Ayarlar ya da `MOP.exe schedule weekly`) |
 | Sürücü deposu (DriverStore) eski paket temizliği | DriverStoreExplorer fikri | ✅ v0.4 (Windows'un "Device Driver Packages" temizleyicisiyle) |
 | Hazırda bekletme dosyası, Reserved Storage, CompactOS | CTT, ODK | ✅ v0.4 |
-| Programı başka diske taşıma (junction) | WC (fikir) | 📅 v0.4 |
+| Programı başka diske taşıma (junction) | WC (fikir) | ✅ v0.5 (Disk analizinde klasör → başka sürücü, yerine junction; geri taşınabilir) |
 | DNS önbelleği temizliği | BB, OPT | ✅ v0.1.2 |
 | Pano temizliği | BB | ✅ v0.4 |
 

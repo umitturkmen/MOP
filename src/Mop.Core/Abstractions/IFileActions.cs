@@ -24,6 +24,9 @@ public interface IFileActions
     /// </summary>
     bool ReplaceWithHardLink(string keep, string duplicate);
 
+    /// <summary>Güvenli silme: içerik rastgele veriyle ezilir, sonra silinir. Silinen dosya sayısı.</summary>
+    int Shred(IReadOnlyList<string> paths);
+
     /// <summary>Klasörü NTFS ile sıkıştırır ya da sıkıştırmayı açar (compact.exe); çıktı satır satır bildirilir.</summary>
     Task<bool> CompressFolderAsync(string folder, bool compress, Action<string> output, CancellationToken cancellationToken = default);
 }

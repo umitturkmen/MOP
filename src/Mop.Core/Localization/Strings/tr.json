@@ -654,5 +654,21 @@
   "settings.winapp2.installed": "Yüklü ({0} tarihli).",
   "settings.winapp2.downloading": "İndiriliyor…",
   "settings.winapp2.failed": "İndirilemedi. İnternet bağlantını kontrol et.",
-  "settings.winapp2.download": "İndir ya da güncelle"
+  "settings.winapp2.download": "İndir ya da güncelle",
+  "repair.task.wipe_free_space": "Boş alandaki silinmiş dosya izlerini temizle",
+  "repair.task.wipe_free_space.desc": "cipher /w ile sistem sürücüsünün boş alanını üç kez ezer; silinmiş dosyalar kurtarılamaz olur. Saatler sürebilir; SSD'lerde etkisi sınırlıdır.",
+  "disk.shred": "Güvenli sil",
+  "disk.shred.confirm": "Bu öğe Geri Dönüşüm Kutusu'na gitmez: içeriği rastgele veriyle ezilir ve kalıcı olarak silinir. Geri alınamaz. SSD'lerde tam güvence vermez.",
+  "disk.shred.done": "{0} dosya güvenli silindi ({1}).",
+  "disk.move": "Başka diske taşı",
+  "disk.move.pick": "Klasörün taşınacağı yeri seç (başka bir sürücü)",
+  "disk.move.running": "{0} taşınıyor…",
+  "disk.move.Moved": "{0} taşındı; eski yerine bir bağlantı bırakıldı, program aynı yolu kullanmaya devam eder.",
+  "disk.move.InUse": "{0} kullanımda; programı kapatıp yeniden dene.",
+  "disk.move.NotAllowed": "{0} taşınamaz: sistem klasörü, zaten bağlantı ya da hedef aynı sürücüde.",
+  "disk.move.NoSpace": "Hedef sürücüde yeterli boş alan yok.",
+  "disk.move.Failed": "{0} taşınamadı; her şey eski haline getirildi.",
+  "disk.move.moved": "Taşındı:",
+  "disk.move.backbutton": "Geri taşı",
+  "disk.move.back": "{0} eski yerine taşındı."
 }

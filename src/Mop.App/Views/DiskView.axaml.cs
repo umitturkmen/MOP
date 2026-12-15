@@ -58,6 +58,15 @@ public partial class DiskView : UserControl
             await vm.FindLockersAsync(path);
     }
 
+    private async void OnMoveFolder(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm || (sender as Control)?.DataContext is not FolderEntry entry)
+            return;
+        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = Mop.Core.Localization.Loc.T("disk.move.pick") });
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } target)
+            await vm.MoveFolderAsync(entry, target);
+    }
+
     private async void OnSaveSnapshot(object? sender, RoutedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || Vm is not { } vm)

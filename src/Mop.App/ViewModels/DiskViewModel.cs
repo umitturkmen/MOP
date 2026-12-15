@@ -330,6 +330,65 @@ public sealed partial class DiskViewModel : PageViewModel
         BrokenLinks = BrokenLinks.Where(p => !p.IsChecked).ToList();
     }
 
+    // --- Güvenli silme ve taşıma ---
+
+    [RelayCommand]
+    private async Task ShredAsync(FolderEntry? entry)
+    {
+        if (entry is null)
+            return;
+        var count = await Task.Run(() => _files.Shred([entry.Path]));
+        Status = Loc.T("disk.shred.done", ByteSize.Count(count), ByteSize.Format(entry.Size));
+        Entries = Entries.Where(e => e != entry).ToList();
+        LargestFiles = LargestFiles.Where(e => e.Path != entry.Path).ToList();
+        SearchResults = SearchResults.Where(e => e.Path != entry.Path).ToList();
+    }
+
+    public System.Collections.ObjectModel.ObservableCollection<string> MovedFolders { get; } = new(Services.Settings.MovedFolders);
+
+    public async Task MoveFolderAsync(FolderEntry entry, string targetParent)
+    {
+        IsBusy = true;
+        Status = Loc.T("disk.move.running", entry.Name);
+        try
+        {
+            var guard = new Mop.Platform.Windows.WindowsCleaningPlatform(Services.Settings).Guard;
+            var result = await Task.Run(() => Mop.Platform.Windows.FolderMover.Move(entry.Path, targetParent, guard));
+            Status = Loc.T($"disk.move.{result}", entry.Name);
+            if (result == Mop.Platform.Windows.MoveResult.Moved)
+            {
+                MovedFolders.Add(entry.Path);
+                Services.Settings.MovedFolders = [.. MovedFolders];
+                Services.SaveSettings();
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task MoveBackAsync(string folder)
+    {
+        IsBusy = true;
+        try
+        {
+            var result = await Task.Run(() => Mop.Platform.Windows.FolderMover.MoveBack(folder));
+            Status = Loc.T(result == Mop.Platform.Windows.MoveResult.Moved ? "disk.move.back" : $"disk.move.{result}", folder);
+            if (result is Mop.Platform.Windows.MoveResult.Moved || Mop.Platform.Windows.FolderMover.JunctionTarget(folder) is null)
+            {
+                MovedFolders.Remove(folder);
+                Services.Settings.MovedFolders = [.. MovedFolders];
+                Services.SaveSettings();
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     // --- Hardlink ve sıkıştırma ---
 
     /// <summary>İşaretli kopyalar silinmez; her grubun işaretsiz ilk dosyasına hardlink olur.</summary>

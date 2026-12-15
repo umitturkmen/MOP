@@ -139,6 +139,11 @@ public sealed partial class WindowsRepairPlatform : IRepairPlatform
                "if (Test-Path \"$k\\$n\") { Set-ItemProperty -Path \"$k\\$n\" -Name StateFlags4242 -Value 2 -Type DWord } }"),
             Step("cleanmgr.exe", "/sagerun:4242"),
         ]),
+        // Silinmiş dosyaların izlerini boş alandan siler (3 geçiş). SSD'de anlamı azdır ve uzun sürer.
+        new("wipe_free_space", RepairCategory.Security,
+        [
+            Step("cipher.exe", "/w:%SystemDrive%\\"),
+        ], Disruptive: true),
         new("hibernate_off", RepairCategory.Space,
         [
             Step("powercfg.exe", "/hibernate", "off"),

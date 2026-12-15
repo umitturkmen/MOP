@@ -654,5 +654,21 @@
   "settings.winapp2.installed": "Installed (dated {0}).",
   "settings.winapp2.downloading": "Downloading…",
   "settings.winapp2.failed": "Could not download. Check your internet connection.",
-  "settings.winapp2.download": "Download or update"
+  "settings.winapp2.download": "Download or update",
+  "repair.task.wipe_free_space": "Wipe traces of deleted files from free space",
+  "repair.task.wipe_free_space.desc": "Overwrites the system drive's free space three times with cipher /w, so deleted files cannot be recovered. Can take hours; of limited effect on SSDs.",
+  "disk.shred": "Shred",
+  "disk.shred.confirm": "This does not go to the Recycle Bin: its content is overwritten with random data and deleted for good. It cannot be undone. Not a full guarantee on SSDs.",
+  "disk.shred.done": "Shredded {0} files ({1}).",
+  "disk.move": "Move to another drive",
+  "disk.move.pick": "Choose where to move the folder (another drive)",
+  "disk.move.running": "Moving {0}…",
+  "disk.move.Moved": "{0} was moved; a link was left in its place, so programs keep using the same path.",
+  "disk.move.InUse": "{0} is in use; close the program and try again.",
+  "disk.move.NotAllowed": "{0} cannot be moved: a system folder, already a link, or the target is on the same drive.",
+  "disk.move.NoSpace": "Not enough free space on the target drive.",
+  "disk.move.Failed": "{0} could not be moved; everything was put back.",
+  "disk.move.moved": "Moved:",
+  "disk.move.backbutton": "Move back",
+  "disk.move.back": "{0} was moved back."
 }
