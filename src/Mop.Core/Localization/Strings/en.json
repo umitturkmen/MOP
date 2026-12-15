@@ -1087,6 +1087,8 @@
   "scan.hw.win11_warn": "Windows 11 compatibility warning",
   "scan.disk.drive_usage": "Drive {0} is {1}% full ({2} free / {3} total)",
   "scan.disk.broken_lnk": "Broken shortcut: {0}",
+  "scan.disk.large_file": "Large file: {0}",
+  "scan.disk.large_file.reason": "{0} ({1}): a large file taking up space on your drive. If selected, it will be moved to the Recycle Bin.",
   "scan.crash.found": "{0} system crashes / unexpected shutdowns in the last 90 days",
   "scan.home.done": "Found {0} items and {1} cleanable space."
 }

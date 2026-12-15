@@ -280,8 +280,8 @@ public sealed partial class HomeViewModel : PageViewModel
         {
         }
 
-        // Önerilen güvenli temel onarım görevleri (isteğe bağlı seçilebilir)
-        foreach (var task in Services.Repair.Platform.Tasks.Where(t => !t.Hidden && t.Id is "sfc" or "dism_health" or "dns_flush" or "icon_cache"))
+        // Tüm görünür sistem bakım ve onarım görevleri (varsayılan seçili değil; kullanıcı seçebilir)
+        foreach (var task in Services.Repair.Platform.Tasks.Where(t => !t.Hidden && t.Category != RepairCategory.Troubleshoot))
         {
             var safety = SafetyClassifier.ForRepair(task);
             list.Add(new ScanFindingItem(
@@ -298,7 +298,8 @@ public sealed partial class HomeViewModel : PageViewModel
     private static Task<IReadOnlyList<ScanFindingItem>> ScanDiskAsync(CancellationToken ct) => Task.Run<IReadOnlyList<ScanFindingItem>>(() =>
     {
         var list = new List<ScanFindingItem>();
-        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed))
+        var drives = DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed).ToList();
+        foreach (var drive in drives)
         {
             ct.ThrowIfCancellationRequested();
             var usedPct = drive.TotalSize == 0 ? 0 : (int)Math.Round((1.0 - (double)drive.AvailableFreeSpace / drive.TotalSize) * 100);
@@ -333,8 +334,92 @@ public sealed partial class HomeViewModel : PageViewModel
                 isChecked: true,
                 payload: b.Path));
         }
+
+        // Tüm sabit disklerdeki en büyük dosyalar (>= 500 MB, hiçbiri varsayılan seçili değil)
+        foreach (var (path, size) in FindLargeFilesAcrossDrives(drives, minBytes: 500L * 1024 * 1024, maxCount: 40, ct))
+        {
+            var fileName = Path.GetFileName(path);
+            list.Add(new ScanFindingItem(
+                ScanFindingKind.LargeFile,
+                Loc.T("scan.disk.large_file", fileName),
+                path,
+                new SafetyRating(SafetyLevel.Preference, Loc.T("scan.disk.large_file.reason", fileName, ByteSize.Format(size))),
+                isChecked: false,
+                bytes: size,
+                payload: path));
+        }
         return list;
     }, ct);
+
+    private static List<(string Path, long Size)> FindLargeFilesAcrossDrives(IReadOnlyList<DriveInfo> drives, long minBytes, int maxCount, CancellationToken ct)
+    {
+        var skipDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Windows", "$Recycle.Bin", "System Volume Information", "Recovery", "PerfLogs",
+            "ProgramData", "Config.Msi", "MSOCache", "WindowsApps", "WinSxS",
+        };
+        var skipFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "pagefile.sys", "hiberfil.sys", "swapfile.sys", "DumpStack.log.tmp",
+        };
+
+        var bag = new System.Collections.Concurrent.ConcurrentBag<(string Path, long Size)>();
+        var deadline = DateTime.UtcNow.AddSeconds(12);
+
+        Parallel.ForEach(drives, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Min(4, Math.Max(1, drives.Count)) }, drive =>
+        {
+            var stack = new Stack<(string Dir, int Depth)>();
+            stack.Push((drive.RootDirectory.FullName, 0));
+            while (stack.Count > 0 && !ct.IsCancellationRequested && DateTime.UtcNow < deadline)
+            {
+                var (dir, depth) = stack.Pop();
+                if (depth > 8)
+                    continue;
+                try
+                {
+                    foreach (var file in Directory.EnumerateFiles(dir))
+                    {
+                        if (ct.IsCancellationRequested || DateTime.UtcNow >= deadline)
+                            break;
+                        var name = Path.GetFileName(file);
+                        if (skipFiles.Contains(name))
+                            continue;
+                        try
+                        {
+                            var info = new FileInfo(file);
+                            if (info.Length >= minBytes && !info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                                bag.Add((file, info.Length));
+                        }
+                        catch (Exception)
+                        {
+                        }
+                    }
+
+                    foreach (var sub in Directory.EnumerateDirectories(dir))
+                    {
+                        var subName = Path.GetFileName(sub);
+                        if (string.IsNullOrEmpty(subName) || skipDirs.Contains(subName) || subName.StartsWith('$'))
+                            continue;
+                        try
+                        {
+                            var attr = File.GetAttributes(sub);
+                            if (attr.HasFlag(FileAttributes.ReparsePoint))
+                                continue;
+                            stack.Push((sub, depth + 1));
+                        }
+                        catch (Exception)
+                        {
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                }
+            }
+        });
+
+        return bag.OrderByDescending(x => x.Size).Take(maxCount).ToList();
+    }
 
     private static async Task<IReadOnlyList<ScanFindingItem>> ScanProgramsAsync(CancellationToken ct)
     {

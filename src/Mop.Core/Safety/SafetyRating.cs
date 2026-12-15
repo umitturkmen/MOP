@@ -237,10 +237,10 @@ public static class SafetyClassifier
     public static SafetyRating ForRepair(RepairTask task)
     {
         var id = task.Id.ToLowerInvariant();
-        if (task.Disruptive || id.Contains("wipe_free_space") || id.Contains("file_associations") || id.Contains("chkdsk"))
+        if (id.Contains("wipe_free_space") || id.Contains("file_associations") || id.Contains("chkdsk") || id == "disk_check")
             return new(SafetyLevel.Risky, Loc.T("safety.repair.risky", Loc.TryT($"repair.task.{task.Id}") ?? task.Id));
 
-        if (task.NeedsRestart || id.Contains("network") || id.Contains("update") || id.Contains("store") || id.Contains("hibernate") || id.Contains("compact") || id.Contains("power"))
+        if (task.Disruptive || task.NeedsRestart || id.Contains("icon_cache") || id.Contains("fix_icons") || id.Contains("network") || id.Contains("update") || id.Contains("store") || id.Contains("hibernate") || id.Contains("compact") || id.Contains("power"))
             return new(SafetyLevel.Preference, Loc.T("safety.repair.preference", Loc.TryT($"repair.task.{task.Id}") ?? task.Id));
 
         return new(SafetyLevel.Safe, Loc.T("safety.repair.safe", Loc.TryT($"repair.task.{task.Id}") ?? task.Id));

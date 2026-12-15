@@ -21,6 +21,7 @@ public enum ScanFindingKind
     RepairBadTweak,
     RepairTask,
     BrokenShortcut,
+    LargeFile,
     ProgramUninstall,
     StartupDisable,
     PrivacyTweak,
@@ -253,21 +254,21 @@ public sealed partial class ScanResultsViewModel : PageViewModel
                 }
             }
 
-            // 3. Kırık kısayollar
-            var broken = chosen.Where(i => i.Kind == ScanFindingKind.BrokenShortcut).ToList();
-            if (broken.Count > 0)
+            // 3. Kırık kısayollar ve seçilen büyük dosyalar (Geri Dönüşüm Kutusu'na)
+            var diskFiles = chosen.Where(i => i.Kind is ScanFindingKind.BrokenShortcut or ScanFindingKind.LargeFile).ToList();
+            if (diskFiles.Count > 0)
             {
                 Status = Loc.T("scan.applying", applied + 1, chosen.Count, Loc.T("scan.scope.disk"));
-                var paths = broken.Select(i => i.Payload).OfType<string>().ToList();
+                var paths = diskFiles.Select(i => i.Payload).OfType<string>().ToList();
                 if (Services.Files.MoveToRecycleBin(paths))
                 {
-                    applied += broken.Count;
-                    foreach (var b in broken)
+                    applied += diskFiles.Count;
+                    foreach (var b in diskFiles)
                         b.IsChecked = false;
                 }
                 else
                 {
-                    skipped += broken.Count;
+                    skipped += diskFiles.Count;
                 }
             }
 

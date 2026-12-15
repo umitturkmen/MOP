@@ -1087,6 +1087,8 @@
   "scan.hw.win11_warn": "Windows 11 uyumluluk uyarısı",
   "scan.disk.drive_usage": "{0} sürücüsü %{1} dolu ({2} boş / {3} toplam)",
   "scan.disk.broken_lnk": "Kırık kısayol: {0}",
+  "scan.disk.large_file": "Büyük dosya: {0}",
+  "scan.disk.large_file.reason": "{0} ({1}): diskinizde büyük yer kaplayan bir dosyadır. Seçerseniz Geri Dönüşüm Kutusu'na taşınır; artık gerekmiyorsa yer açabilirsiniz.",
   "scan.crash.found": "Son 90 günde {0} sistem çökmesi / beklenmedik kapanma kaydı",
   "scan.home.done": "{0} bulgu ve {1} temizlenebilir alan tespit edildi."
 }
