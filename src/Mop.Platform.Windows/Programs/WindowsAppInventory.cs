@@ -14,9 +14,15 @@ namespace Mop.Platform.Windows.Programs;
 public sealed class LeftoverRequest
 {
     public List<string> Paths { get; set; } = [];
+
+    /// <summary>Kaldırılan programın klasörleri; kayıtlar sadece buraları gösteriyorsa silinir.</summary>
+    public List<string> AppFolders { get; set; } = [];
+
+    public List<Leftover> Entries { get; set; } = [];
 }
 
 [JsonSerializable(typeof(LeftoverRequest))]
+[JsonSerializable(typeof(Leftover))]
 public sealed partial class ProgramsJsonContext : JsonSerializerContext;
 
 public sealed class WindowsAppInventory(IElevation elevation, IFileActions files) : IAppInventory
@@ -184,6 +190,8 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
         };
 
         var found = new List<Leftover>();
+        var appFolders = AppFolders(app).ToList();
+        found.AddRange(OrphanEntries.Find(appFolders));
         if (app.InstallLocation is { Length: > 3 } location && Directory.Exists(location) && IsSafeFolder(location))
             found.Add(new Leftover(location, false, !location.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), StringComparison.OrdinalIgnoreCase)));
 
@@ -212,6 +220,18 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
         }
 
         return found.DistinctBy(l => l.Path, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Programın kurulu olduğu ya da olabileceği klasörler (artık var olmasalar da).</summary>
+    internal static IEnumerable<string> AppFolders(InstalledApp app)
+    {
+        if (app.InstallLocation is { Length: > 3 } location && IsSafeFolder(location))
+            yield return Path.GetFullPath(location);
+        foreach (var root in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.LocalApplicationData })
+        {
+            foreach (var name in CandidateNames(app.Name))
+                yield return Path.Combine(Environment.GetFolderPath(root), name);
+        }
     }
 
     /// <summary>"7-Zip 23.01 (x64)" → "7-Zip 23.01 (x64)", "7-Zip 23.01" ve "7-Zip". Çok kısa ya da genel adlar elenir.</summary>
@@ -256,9 +276,14 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
             && !full.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase);
     }
 
-    public async Task<bool> RemoveLeftoversAsync(IReadOnlyList<Leftover> leftovers, CancellationToken cancellationToken = default)
+    public async Task<bool> RemoveLeftoversAsync(InstalledApp app, IReadOnlyList<Leftover> leftovers, CancellationToken cancellationToken = default)
     {
         var ok = true;
+        var appFolders = AppFolders(app).ToList();
+        foreach (var entry in leftovers.Where(l => l.Kind != LeftoverKind.Folder && !l.RequiresAdmin))
+            ok &= OrphanEntries.Remove(entry, appFolders);
+        var adminEntries = leftovers.Where(l => l.Kind != LeftoverKind.Folder && l.RequiresAdmin).ToList();
+        leftovers = leftovers.Where(l => l.Kind == LeftoverKind.Folder).ToList();
         var userFolders = leftovers.Where(l => !l.IsRegistry && !l.RequiresAdmin).Select(l => l.Path).ToList();
         if (userFolders.Count > 0)
             ok &= files.MoveToRecycleBin(userFolders);
@@ -266,12 +291,12 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
             ok &= DeleteUserKey(key.Path);
 
         var admin = leftovers.Where(l => !l.IsRegistry && l.RequiresAdmin).Select(l => l.Path).ToList();
-        if (admin.Count == 0)
+        if (admin.Count == 0 && adminEntries.Count == 0)
             return ok;
 
         var requestPath = Path.Combine(Path.GetTempPath(), "MOP", $"leftovers-{Guid.NewGuid():N}.json");
         Directory.CreateDirectory(Path.GetDirectoryName(requestPath)!);
-        await File.WriteAllTextAsync(requestPath, JsonSerializer.Serialize(new LeftoverRequest { Paths = admin }, ProgramsJsonContext.Default.LeftoverRequest), cancellationToken);
+        await File.WriteAllTextAsync(requestPath, JsonSerializer.Serialize(new LeftoverRequest { Paths = admin, AppFolders = appFolders, Entries = adminEntries }, ProgramsJsonContext.Default.LeftoverRequest), cancellationToken);
         try
         {
             return ok && await elevation.RunElevatedAsync(LeftoversCommand, [requestPath], cancellationToken) == ElevatedCommand.Ok;
@@ -292,7 +317,10 @@ public sealed class WindowsAppInventory(IElevation elevation, IFileActions files
         var request = JsonSerializer.Deserialize(File.ReadAllText(requestPath), ProgramsJsonContext.Default.LeftoverRequest);
         var safe = request?.Paths.Where(p => Directory.Exists(p) && IsSafeFolder(p)).ToList() ?? [];
         Log.Info($"Removing {safe.Count} leftover folders (requested {request?.Paths.Count ?? 0}).");
-        return safe.Count == 0 || files.MoveToRecycleBin(safe) ? ElevatedCommand.Ok : ElevatedCommand.Failed;
+        // Klasörler güvenli program klasörü olmalı; kayıtlar yeniden doğrulanır (hedef yok ve bu klasörlerde).
+        var folders = request?.AppFolders.Where(f => IsSafeFolder(f) || !Directory.Exists(f)).Where(f => Path.IsPathFullyQualified(f) && f.Length > 3).ToList() ?? [];
+        var entriesOk = (request?.Entries ?? []).Aggregate(true, (ok, e) => OrphanEntries.Remove(e, folders) && ok);
+        return (safe.Count == 0 || files.MoveToRecycleBin(safe)) && entriesOk ? ElevatedCommand.Ok : ElevatedCommand.Failed;
     }
 
     private static bool DeleteUserKey(string path)

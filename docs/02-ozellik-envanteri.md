@@ -119,9 +119,9 @@ Kaynak kısaltmaları:
 ## Programlar
 | Özellik | Kaynak | Durum |
 |---|---|---|
-| Win32, Store (AppX), winget, Steam programlarını tek listede gösterme | BCU, UGU | ✅ v0.1.4 (Steam ayrı kaynak olarak 📅 v0.3) |
+| Win32, Store (AppX), winget, Steam programlarını tek listede gösterme | BCU, UGU | ✅ v0.5 (Steam oyunları kütüphane kaydından, gerçek boyutlarıyla) |
 | Toplu ve sessiz kaldırma | BCU | ✅ v0.1.4 (MSI, Inno, NSIS sessiz; diğerleri kendi penceresiyle) |
-| Kaldırma sonrası artık tarama (klasör, registry, başlangıç, servis) | BCU | ✅ v0.1.4 (klasör + HKCU; servis/başlangıç artığı 📅 v0.3) |
+| Kaldırma sonrası artık tarama (klasör, registry, başlangıç, servis) | BCU | ✅ v0.5 (hedefi kalmamış başlangıç kayıtları ve servisler; silmeden önce yeniden doğrulanır) |
 | "Muhtemel bloatware" etiketi | BCU, TRON | ✅ v0.1.4 (Win11Debloat önerileri, TR/EN) |
 | winget ile güncellemeler, "hepsini güncelle" | UGU, CTT | ✅ v0.1.4 |
 | Önceden yüklü uygulamaları (AppX) kaldırma | W11D, CTT, SOP, BN | ✅ v0.1.4 (Programlar → Önceden yüklü filtresi) |

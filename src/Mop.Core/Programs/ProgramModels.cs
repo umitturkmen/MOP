@@ -49,7 +49,23 @@ public sealed record CatalogApp(string Key, string Name, string Category, string
 public sealed record AppUpdate(string Name, string Id, string Version, string Available);
 
 /// <summary>Kaldırmadan sonra kalan klasör ya da registry anahtarı.</summary>
-public sealed record Leftover(string Path, bool IsRegistry, bool RequiresAdmin);
+public enum LeftoverKind
+{
+    /// <summary>Klasör ya da (IsRegistry ise) HKCU anahtarı.</summary>
+    Folder,
+
+    /// <summary>Artık var olmayan bir programı başlatan Run kaydı; Name değer adıdır.</summary>
+    Startup,
+
+    /// <summary>Programı artık olmayan servis; Name servis adıdır.</summary>
+    Service,
+}
+
+public sealed record Leftover(string Path, bool IsRegistry, bool RequiresAdmin, LeftoverKind Kind = LeftoverKind.Folder, string? Name = null)
+{
+    /// <summary>Listede görünen metin.</summary>
+    public string Display => Kind == LeftoverKind.Folder ? Path : $"{Name}   ({Path})";
+}
 
 public interface IAppInventory
 {
@@ -62,7 +78,7 @@ public interface IAppInventory
     IReadOnlyList<Leftover> FindLeftovers(InstalledApp app);
 
     /// <summary>Klasörler Geri Dönüşüm Kutusu'na gider, registry anahtarları silinir.</summary>
-    Task<bool> RemoveLeftoversAsync(IReadOnlyList<Leftover> leftovers, CancellationToken cancellationToken = default);
+    Task<bool> RemoveLeftoversAsync(InstalledApp app, IReadOnlyList<Leftover> leftovers, CancellationToken cancellationToken = default);
 
     /// <summary>Güncellenebilir paketler; winget yoksa ya da çalışmadıysa null (boş liste "hepsi güncel" demektir).</summary>
     Task<IReadOnlyList<AppUpdate>?> ListUpdatesAsync(CancellationToken cancellationToken = default);

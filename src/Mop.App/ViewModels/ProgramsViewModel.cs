@@ -85,6 +85,9 @@ public sealed partial class ProgramsViewModel : PageViewModel
 
     public ObservableCollection<UpdateItem> Updates { get; } = [];
     public ObservableCollection<SelectablePath> Leftovers { get; } = [];
+
+    /// <summary>Listedeki her satırın hangi programa ait hangi artık olduğu.</summary>
+    private readonly Dictionary<SelectablePath, (InstalledApp App, Leftover Leftover)> _leftovers = [];
     public ObservableCollection<string> Output { get; } = [];
 
     [ObservableProperty]
@@ -163,6 +166,7 @@ public sealed partial class ProgramsViewModel : PageViewModel
         IsConfirming = false;
         IsBusy = true;
         Leftovers.Clear();
+        _leftovers.Clear();
         var selected = _all.Where(i => i.IsChecked).ToList();
         var removed = 0;
         try
@@ -175,7 +179,13 @@ public sealed partial class ProgramsViewModel : PageViewModel
                     continue;
                 removed++;
                 foreach (var leftover in await Task.Run(() => _inventory.FindLeftovers(app)))
-                    Leftovers.Add(new SelectablePath(leftover.Path, isChecked: leftover.Path.Equals(app.InstallLocation, StringComparison.OrdinalIgnoreCase)));
+                {
+                    // Programın kendi klasörü ve hedefi kalmamış kayıtlar seçili gelir.
+                    var row = new SelectablePath(leftover.Display,
+                        isChecked: leftover.Kind != LeftoverKind.Folder || leftover.Path.Equals(app.InstallLocation, StringComparison.OrdinalIgnoreCase));
+                    _leftovers[row] = (app, leftover);
+                    Leftovers.Add(row);
+                }
             }
             HasLeftovers = Leftovers.Count > 0;
             Status = Loc.T("programs.uninstalled", ByteSize.Count(removed), ByteSize.Count(selected.Count));
@@ -192,17 +202,18 @@ public sealed partial class ProgramsViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task RemoveLeftoversAsync()
     {
-        var chosen = Leftovers.Where(l => l.IsChecked).Select(l => l.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var chosen = Leftovers.Where(l => l.IsChecked).Select(l => _leftovers[l]).ToList();
         if (chosen.Count == 0)
             return;
         IsBusy = true;
         try
         {
-            var items = chosen.Select(p => new Leftover(p, p.StartsWith("HK", StringComparison.Ordinal),
-                !p.StartsWith("HK", StringComparison.Ordinal) && !p.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), StringComparison.OrdinalIgnoreCase))).ToList();
-            var ok = await _inventory.RemoveLeftoversAsync(items);
-            Status = ok ? Loc.T("programs.leftovers.removed", ByteSize.Count(items.Count)) : Loc.T("programs.leftovers.failed");
+            var ok = true;
+            foreach (var group in chosen.GroupBy(c => c.App))
+                ok &= await _inventory.RemoveLeftoversAsync(group.Key, group.Select(c => c.Leftover).ToList());
+            Status = ok ? Loc.T("programs.leftovers.removed", ByteSize.Count(chosen.Count)) : Loc.T("programs.leftovers.failed");
             Leftovers.Clear();
+            _leftovers.Clear();
             HasLeftovers = false;
         }
         finally
