@@ -42,6 +42,52 @@
             </ItemsControl>
           </StackPanel>
 
+          <!-- Kullanıcı klasörleri -->
+          <StackPanel Spacing="8" Margin="0,24,0,0">
+            <TextBlock Classes="section" Text="{l:T folders.title}" />
+            <TextBlock Classes="muted small" Text="{l:T folders.desc}" TextWrapping="Wrap" />
+            <CheckBox Content="{l:T folders.copyfiles}" IsChecked="{Binding CopyFilesWhenMoving}" />
+            <TextBlock Text="{Binding FolderStatus}" FontWeight="Medium" TextWrapping="Wrap"
+                       IsVisible="{Binding FolderStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Border Classes="rule" />
+            <ItemsControl ItemsSource="{Binding UserFolders}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:UserFolderRow">
+                  <StackPanel>
+                    <Grid ColumnDefinitions="130,*,Auto,Auto" ColumnSpacing="8" Margin="0,7">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding CurrentPath}" TextTrimming="PathSegmentEllipsis" VerticalAlignment="Center" />
+                      <Button Grid.Column="2" Content="{l:T folders.move}" Click="OnMoveUserFolder" />
+                      <Button Grid.Column="3" Content="{l:T folders.restore}" IsVisible="{Binding IsRelocated}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:FeaturesViewModel)DataContext).RestoreUserFolderCommand}" />
+                    </Grid>
+                    <Border Classes="rule" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Varsayılan uygulamalar -->
+          <StackPanel Spacing="8" Margin="0,24,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBlock Classes="section" Text="{l:T defaults.title}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="{l:T defaults.open}" Command="{Binding OpenDefaultAppsCommand}" />
+            </Grid>
+            <TextBlock Classes="muted small" Text="{l:T defaults.desc}" TextWrapping="Wrap" />
+            <Border Classes="rule" />
+            <ItemsControl ItemsSource="{Binding DefaultApps}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="sys:DefaultAppInfo" xmlns:sys="using:Mop.Core.SystemTools">
+                  <Grid ColumnDefinitions="130,*" Margin="0,4">
+                    <TextBlock Text="{Binding ExtensionOrProtocol}" FontWeight="Medium" />
+                    <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding ProgId}" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
           <!-- Tehlikeli bölge: Edge kaldırma -->
           <StackPanel Spacing="10" Margin="0,30,0,0">
             <TextBlock Classes="section" Text="{l:T features.edge.title}" Foreground="{DynamicResource MopDanger}" />

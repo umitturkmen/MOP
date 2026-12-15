@@ -99,7 +99,7 @@ Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellik
 - **Programlar**: Win32 + Store + Steam + Scoop/Chocolatey/pip/npm tek listede, toplu kaldırma, artık tarama (klasör, HKCU, yetim başlangıç kayıtları ve servisler),
   winget ve paket yöneticisi güncellemeleri, Win11Debloat'ın şişkin uygulama önerileri.
 - **Uygulama yükle**: winutil kataloğundan toplu sessiz kurulum (winget).
-- **Windows özellikleri**: WSL, Sandbox, Hyper-V, .NET 3.5 ve diğer 14 bileşen (DISM); **tehlikeli bölge**: Edge kaldırma
+- **Windows özellikleri**: WSL, Sandbox, Hyper-V, .NET 3.5 ve diğer 14 bileşen (DISM); kullanıcı klasörlerini başka sürücüye taşıma (Known Folders) ve varsayılan uygulamalar; **tehlikeli bölge**: Edge kaldırma
   (Win11Debloat yöntemi, risk listesi + onay kutusu, winget ile geri yükleme).
 - **Başlangıç**: açılış programları (Görev Yöneticisi yöntemi), zamanlanmış görevler (aç/kapat, çalıştır, sil — önce XML yedeği),
   sağ tık menüsü yöneticisi (üçüncü parti öğeler, silmeden kapatma), Win+R komutları ve masaüstü sağ tık kısayolları.
@@ -121,7 +121,7 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 6. ~~**Disk etkinliği izleme**~~ ✅ (Donanım sayfasında GetProcessIoCounters ile canlı süreç bazlı okuma/yazma izleme)
 7. ~~**Bozuk dosyalar, yanlış uzantılar, sorunlu dosya adları, EXIF silme**~~ ✅ (Disk analizi → Dosya sağlığı sekmesi; kayıpsız JPEG EXIF/GPS temizleyici dahil)
 8. ~~**Benzer resim/video ve aynı müzik**~~ ✅ (Disk analizi → Benzer medya sekmesi; yerleşik dHash + aynı müzik + czkawka_cli yan süreç)
-9. **Kullanıcı klasörlerinin yerini değiştirme** (Belgeler, İndirilenler… başka sürücüye; Shell Folders) ve varsayılan uygulama atama.
+9. ~~**Kullanıcı klasörlerinin yerini değiştirme ve varsayılan uygulama atama**~~ ✅ (Windows özellikleri sayfasında: SHSetKnownFolderPath ile klasör taşıma/geri alma + varsayılan uygulamalar)
 10. **autounattend.xml oluşturucu**: temiz kurulum için yerel hesap, gizlilik, şişkin uygulamaları kaldırma seçenekleriyle dosya üretir.
 11. **NTFS MFT ile hızlı tarama**: MFT'yi doğrudan okuyarak çok daha hızlı disk taraması (yönetici gerekir; WinDirStat/WizTree yöntemi).
 12. **Silinmiş dosya kurtarma**: MFT'deki silinmiş kayıtlardan dosya kurtarma (salt okunur, kurtarılan dosya başka sürücüye yazılır).

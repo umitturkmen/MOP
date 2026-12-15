@@ -5,8 +5,17 @@ using CommunityToolkit.Mvvm.Input;
 using Mop.Core.Features;
 using Mop.Core.Localization;
 using Mop.Core.Repair;
+using Mop.Core.SystemTools;
 
 namespace Mop.App.ViewModels;
+
+public sealed record UserFolderRow(UserFolderInfo Info)
+{
+    public UserFolderKind Kind => Info.Kind;
+    public string Name { get; } = Loc.T($"folders.kind.{Info.Kind}");
+    public string CurrentPath => Info.CurrentPath;
+    public bool IsRelocated => Info.IsRelocated;
+}
 
 /// <summary>Edge kaldırma ve geri yükleme; App katmanı platform sınıflarını buradan çağırır.</summary>
 public sealed record EdgeTools(Func<bool> IsInstalled, Func<Task<string>> Remove, Func<Action<string>, Task<bool>> Reinstall);
@@ -40,13 +49,16 @@ public sealed partial class FeaturesViewModel : PageViewModel
 {
     private readonly IFeatureInventory _inventory;
     private readonly RepairService _repair;
+    private readonly IUserFoldersManager _folders;
 
-    public FeaturesViewModel(IFeatureInventory inventory, RepairService repair, EdgeTools edge) : base("features", "\uEA86")
+    public FeaturesViewModel(IFeatureInventory inventory, RepairService repair, EdgeTools edge, IUserFoldersManager folders) : base("features", "\uEA86")
     {
         _inventory = inventory;
         _repair = repair;
         _edge = edge;
+        _folders = folders;
         EdgeInstalled = edge.IsInstalled();
+        RefreshUserFolders();
         _ = LoadAsync();
     }
 
@@ -178,4 +190,59 @@ public sealed partial class FeaturesViewModel : PageViewModel
             _ => Loc.T("features.failed"),
         };
     }
+
+    // --- Kullanıcı klasörleri ve varsayılan uygulamalar ---
+
+    [ObservableProperty]
+    public partial IReadOnlyList<UserFolderRow> UserFolders { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DefaultAppInfo> DefaultApps { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial bool CopyFilesWhenMoving { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string? FolderStatus { get; private set; }
+
+    private void RefreshUserFolders()
+    {
+        UserFolders = _folders.ListFolders().Select(f => new UserFolderRow(f)).ToList();
+        DefaultApps = _folders.ListDefaultApps();
+    }
+
+    public async Task MoveUserFolderAsync(UserFolderKind kind, string targetPath)
+    {
+        IsBusy = true;
+        FolderStatus = null;
+        try
+        {
+            var (ok, errorKey) = await _folders.MoveFolderAsync(kind, targetPath, CopyFilesWhenMoving);
+            FolderStatus = ok ? Loc.T("folders.moved", Loc.T($"folders.kind.{kind}")) : Loc.T(errorKey ?? "folders.err.failed");
+            RefreshUserFolders();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RestoreUserFolderAsync(UserFolderRow row)
+    {
+        IsBusy = true;
+        try
+        {
+            var ok = await _folders.RestoreDefaultAsync(row.Kind);
+            FolderStatus = ok ? Loc.T("folders.restored", row.Name) : Loc.T("folders.err.failed");
+            RefreshUserFolders();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenDefaultApps() => _folders.OpenDefaultAppsSettings();
 }
