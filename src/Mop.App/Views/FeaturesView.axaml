@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:sys="using:Mop.Core.SystemTools"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.FeaturesView"
              x:DataType="vm:FeaturesViewModel">
@@ -78,7 +79,7 @@
             <Border Classes="rule" />
             <ItemsControl ItemsSource="{Binding DefaultApps}">
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="sys:DefaultAppInfo" xmlns:sys="using:Mop.Core.SystemTools">
+                <DataTemplate x:DataType="sys:DefaultAppInfo">
                   <Grid ColumnDefinitions="130,*" Margin="0,4">
                     <TextBlock Text="{Binding ExtensionOrProtocol}" FontWeight="Medium" />
                     <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding ProgId}" TextTrimming="CharacterEllipsis" />

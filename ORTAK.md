@@ -72,7 +72,7 @@ dotnet test --solution Mop.slnx
 
 ## 5. Yapılanlar (baştan sona)
 
-Sürüm: **0.5.0** (`Directory.Build.props`). 36 commit. Envanterde 100 özellikten ~83'ü tamam.
+Sürüm: **0.6.0** (`Directory.Build.props`). 266 test (265 başarılı, 1 açık filtreli atlandı). Envanterdeki **tüm Windows özellikleri (%100)** tamamlandı.
 
 **Başlangıç ve kararlar**
 - 19 açık kaynak proje araştırıldı, `research/` altına indirildi; özellik envanteri ve lisans analizi çıkarıldı.
@@ -133,9 +133,9 @@ Her biri için envanterdeki satırı ✅ yap. Kolaydan zora:
 - ~~**Canlı CPU sıcaklığı/fan/voltaj**~~ ✅ (Donanım sayfasında: sürücü kurmadan Windows termal bölgeler, CPU yük/saat/voltaj, NVIDIA GPU ve varsa LibreHardwareMonitor WMI köprüsü)
 
 **Ayrıca:**
-- Son eklenen Disk sekmesindeki "Güvenli sil" ve "Başka diske taşı" düğmeleri ve Onarım'daki "Belirtiye göre onar" grubu
-  ekranda henüz görsel olarak kontrol edilmedi; aç ve bak.
-- Tüm işler bitince: sürümü 0.6.0 yap, README ve ekran görüntülerini güncelle, sonra Linux/macOS portunu planla.
+- ~~Son eklenen ekranlar görsel olarak kontrol edilmedi~~ ✅ (tüm ana sayfaların ekran görüntüleri `docs/screenshots/` altına çekilip doğrulandı)
+- ~~Sürümü 0.6.0 yap, README ve ekran görüntülerini güncelle~~ ✅
+- **Sıradaki aşama:** Linux ve macOS portunu planla (`Mop.Platform.Linux`, `Mop.Platform.MacOS`).
 
 ## 7. Bu dosyayı okuyan ajana görev
 

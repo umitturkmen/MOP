@@ -21,7 +21,19 @@ public partial class App : Application
         ApplyTheme(Services.Settings.Theme);
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = CreateMainWindow(startPage: null);
+        {
+            string? startPage = null;
+            var args = desktop.Args;
+            if (args is not null)
+            {
+                for (var i = 0; i < args.Length - 1; i++)
+                {
+                    if (args[i] == "--page")
+                        startPage = args[i + 1];
+                }
+            }
+            desktop.MainWindow = CreateMainWindow(startPage);
+        }
 
         base.OnFrameworkInitializationCompleted();
     }
