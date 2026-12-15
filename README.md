@@ -240,6 +240,16 @@ Mop.slnx
 
 ---
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Committers, Reviewers, and Approvers**: [Ümit Türkmen (@umitturkmen)](https://github.com/umitturkmen) — repository owner and maintainer.
+- **Privacy Policy**: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+- **Build & Verification**: Official release binaries are built reproducibly from this public repository via [GitHub Actions](.github/workflows/release.yml) and verified with `SHA256SUMS.txt`.
+
+---
+
 ## License & Credits
 
 MOP is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).

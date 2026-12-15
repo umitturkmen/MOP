@@ -239,6 +239,16 @@ Mop.slnx
 
 ---
 
+## Code signing policy (Kod İmzalama Politikası)
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Geliştirici, İnceleyici ve Onaylayıcı (Committers, Reviewers, Approvers)**: [Ümit Türkmen (@umitturkmen)](https://github.com/umitturkmen) — depo sahibi ve geliştiricisi.
+- **Gizlilik Politikası**: Bu program, kullanıcı veya programı kuran/çalıştıran kişi tarafından açıkça talep edilmedikçe diğer ağ sistemlerine herhangi bir bilgi aktarmaz (*This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it*).
+- **Derleme ve Doğrulama**: Resmi sürüm dosyaları bu açık kaynak depodan [GitHub Actions](.github/workflows/release.yml) ile derlenir ve `SHA256SUMS.txt` ile doğrulanır.
+
+---
+
 ## Lisans ve Referans Alınan Projeler (Credits)
 
 MOP, **GNU General Public License v3.0** ([LICENSE](LICENSE)) ile lisanslanmıştır.
