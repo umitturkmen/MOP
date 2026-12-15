@@ -234,3 +234,22 @@ public class WindowsTweakTests
         }
     }
 }
+
+public class ServiceTweakTests
+{
+    [Fact]
+    public void Service_tweaks_only_touch_services_that_exist()
+    {
+        var registry = new Mop.Platform.Windows.Tweaks.WindowsTweakRegistry();
+        var (categories, tweaks) = Mop.Platform.Windows.Tweaks.WindowsTweakCatalog.Load("tr", Environment.OSVersion.Version.Build);
+        var services = tweaks.Where(t => t.Category == "Services").ToList();
+        Assert.Contains(categories, c => c.Id == "Services");
+        Assert.NotEmpty(services);
+        Assert.All(services.SelectMany(t => t.Apply), o =>
+        {
+            Assert.StartsWith(@"HKLM\SYSTEM\CurrentControlSet\Services\", o.Key);
+            Assert.True(registry.KeyExists(o.Key), o.Key);
+            Assert.Equal("Start", o.Name);
+        });
+    }
+}

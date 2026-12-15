@@ -135,7 +135,7 @@ Kaynak kısaltmaları:
 |---|---|---|
 | Başlangıç programları (Run, Startup klasörü) aç/kapat, konumu aç | OPT, ODK | ✅ v0.1.4 (Görev Yöneticisi yöntemi, silmeden) |
 | Zamanlanmış görevler: çalıştır, durdur, aç/kapat, sil | ODK | ✅ v0.5 (Microsoft dışı görevler; silmeden önce XML yedeği) |
-| Servisler: hazır güvenli profiller, geri alınabilir | CTT, OPT | 📅 v0.2 |
+| Servisler: hazır güvenli profiller, geri alınabilir | CTT, OPT | ✅ v0.5 (9 servis grubu Gizlilik sayfasında "Servisler" kategorisinde; önce yedek, birebir geri alma; olmayan servise dokunulmaz) |
 | Sağ tık menüsü yöneticisi | ContextMenuManager fikri, OPT | 📅 v0.4 |
 | Çalıştır komutlarına özel komut ekleme, masaüstü menüsüne öğe ekleme | OPT | 📅 v0.4 |
 

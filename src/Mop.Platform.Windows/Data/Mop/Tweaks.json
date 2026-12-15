@@ -5,6 +5,12 @@
    "tr": "Uygulama telemetrisi",
    "en": "App telemetry",
    "After": "PrivacySuggestedContent"
+  },
+  {
+   "Id": "Services",
+   "tr": "Servisler",
+   "en": "Services",
+   "After": "System"
   }
  ],
  "Tweaks": [
@@ -103,6 +109,159 @@
    ],
    "Apply": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System]\n\"ConsentPromptBehaviorAdmin\"=dword:00000002\n\"PromptOnSecureDesktop\"=dword:00000001",
    "Undo": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System]\n\"ConsentPromptBehaviorAdmin\"=dword:00000005\n\"PromptOnSecureDesktop\"=dword:00000001"
+  },
+  {
+   "Id": "MopSvcTelemetry",
+   "Category": "Services",
+   "Recommended": true,
+   "RequiresReboot": true,
+   "tr": [
+    "Telemetri servislerini kapat",
+    "Bağlı Kullanıcı Deneyimleri ve Telemetri (DiagTrack), WAP anında ileti yönlendirme ve tanılama toplayıcı servisleri devre dışı kalır."
+   ],
+   "en": [
+    "Turn off telemetry services",
+    "Disables Connected User Experiences and Telemetry (DiagTrack), WAP push message routing and the diagnostics collector."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack]\n\"Start\"=dword:00000004\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\dmwappushservice]\n\"Start\"=dword:00000004\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service]\n\"Start\"=dword:00000004",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack]\n\"Start\"=dword:00000002\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\dmwappushservice]\n\"Start\"=dword:00000003\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service]\n\"Start\"=dword:00000003",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcMaps",
+   "Category": "Services",
+   "Recommended": true,
+   "RequiresReboot": true,
+   "tr": [
+    "İndirilen Haritalar Yöneticisi: elle",
+    "Haritalar uygulaması açılınca başlar; açılışta boşuna çalışmaz."
+   ],
+   "en": [
+    "Downloaded Maps Manager: manual",
+    "Starts when the Maps app needs it instead of at every boot."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\MapsBroker]\n\"Start\"=dword:00000003",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\MapsBroker]\n\"Start\"=dword:00000002",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcStorage",
+   "Category": "Services",
+   "Recommended": false,
+   "RequiresReboot": true,
+   "tr": [
+    "Depolama Hizmeti: elle",
+    "Depolama ayarları ve uygulama taşıma gerektiğinde başlar (winutil'in önerisi)."
+   ],
+   "en": [
+    "Storage Service: manual",
+    "Starts when storage settings or app moves need it (winutil's choice)."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\StorSvc]\n\"Start\"=dword:00000003",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\StorSvc]\n\"Start\"=dword:00000002",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcOfflineFiles",
+   "Category": "Services",
+   "Recommended": true,
+   "RequiresReboot": true,
+   "tr": [
+    "Çevrimdışı Dosyalar servisini kapat",
+    "Şirket ağındaki paylaşılan klasörleri çevrimdışı kullanmıyorsan gereksizdir."
+   ],
+   "en": [
+    "Turn off Offline Files",
+    "Not needed unless you use network folders offline on a company network."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\CscService]\n\"Start\"=dword:00000004",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\CscService]\n\"Start\"=dword:00000003",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcFax",
+   "Category": "Services",
+   "Recommended": true,
+   "RequiresReboot": true,
+   "tr": [
+    "Faks servisini kapat",
+    "Bilgisayardan faks göndermiyorsan gereksizdir."
+   ],
+   "en": [
+    "Turn off the Fax service",
+    "Not needed unless you send faxes from this computer."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Fax]\n\"Start\"=dword:00000004",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Fax]\n\"Start\"=dword:00000003",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcPrintSpooler",
+   "Category": "Services",
+   "Recommended": false,
+   "RequiresReboot": true,
+   "tr": [
+    "Yazdırma biriktiricisi: elle",
+    "Yazıcın yoksa açılışta çalışmasına gerek yok. Yazıcı kullanıyorsan dokunma."
+   ],
+   "en": [
+    "Print Spooler: manual",
+    "No need to run at startup if you have no printer. Leave it alone if you print."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Spooler]\n\"Start\"=dword:00000003",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Spooler]\n\"Start\"=dword:00000002",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcSysMain",
+   "Category": "Services",
+   "Recommended": false,
+   "RequiresReboot": true,
+   "tr": [
+    "SysMain'i (Superfetch) kapat",
+    "Sık kullanılan programları önceden belleğe alır. SSD'li bilgisayarlarda faydası azdır; yüksek disk kullanımına yol açıyorsa kapat."
+   ],
+   "en": [
+    "Turn off SysMain (Superfetch)",
+    "Preloads frequently used programs into memory. Of little use on SSDs; turn it off if it causes high disk usage."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SysMain]\n\"Start\"=dword:00000004",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SysMain]\n\"Start\"=dword:00000002",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcInternetSharing",
+   "Category": "Services",
+   "Recommended": false,
+   "RequiresReboot": true,
+   "tr": [
+    "İnternet Bağlantısı Paylaşımı'nı kapat",
+    "Dikkat: Mobil etkin nokta (hotspot) bu servise dayanır; kullanıyorsan kapatma."
+   ],
+   "en": [
+    "Turn off Internet Connection Sharing",
+    "Careful: Mobile hotspot depends on this service; leave it on if you use it."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess]\n\"Start\"=dword:00000004",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess]\n\"Start\"=dword:00000003",
+   "OnlyExistingKeys": true
+  },
+  {
+   "Id": "MopSvcXbox",
+   "Category": "Services",
+   "Recommended": false,
+   "RequiresReboot": true,
+   "tr": [
+    "Xbox servislerini kapat",
+    "Xbox uygulaması, Game Pass oyunlarının bulut kayıtları ve Xbox kumandası aksesuarları çalışmaz. Xbox kullanıyorsan kapatma."
+   ],
+   "en": [
+    "Turn off Xbox services",
+    "The Xbox app, Game Pass cloud saves and Xbox controller accessories stop working. Leave them on if you use Xbox."
+   ],
+   "Apply": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblAuthManager]\n\"Start\"=dword:00000004\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblGameSave]\n\"Start\"=dword:00000004\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxNetApiSvc]\n\"Start\"=dword:00000004\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxGipSvc]\n\"Start\"=dword:00000004",
+   "Undo": "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblAuthManager]\n\"Start\"=dword:00000003\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblGameSave]\n\"Start\"=dword:00000003\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxNetApiSvc]\n\"Start\"=dword:00000003\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxGipSvc]\n\"Start\"=dword:00000003",
+   "OnlyExistingKeys": true
   }
  ]
 }

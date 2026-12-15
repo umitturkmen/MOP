@@ -85,17 +85,28 @@ public static class WindowsTweakCatalog
             var after = categories.FindIndex(c => c.Id == Str(category, "After"));
             categories.Insert(after + 1, new Category(Str(category, "Id")!, Str(category, lang)!));
         }
+        var registry = new WindowsTweakRegistry();
         foreach (var tweak in json.RootElement.GetProperty("Tweaks").EnumerateArray())
         {
             var text = tweak.GetProperty(lang);
+            var apply = RegFile.Parse(Str(tweak, "Apply")!);
+            var undo = RegFile.Parse(Str(tweak, "Undo")!);
+            // Servis ayarları bu bilgisayarda olmayan servis için anahtar oluşturmaz.
+            if (tweak.TryGetProperty("OnlyExistingKeys", out var only) && only.GetBoolean())
+            {
+                apply = apply.Where(o => registry.KeyExists(o.Key)).ToList();
+                undo = undo.Where(o => registry.KeyExists(o.Key)).ToList();
+                if (apply.Count == 0)
+                    continue;
+            }
             tweaks.Add(new TweakDefinition
             {
                 Id = Str(tweak, "Id")!,
                 Category = Str(tweak, "Category")!,
                 Label = text[0].GetString()!,
                 Description = text[1].GetString(),
-                Apply = RegFile.Parse(Str(tweak, "Apply")!),
-                Undo = RegFile.Parse(Str(tweak, "Undo")!),
+                Apply = apply,
+                Undo = undo,
                 RequiresReboot = tweak.GetProperty("RequiresReboot").GetBoolean(),
                 Recommended = tweak.GetProperty("Recommended").GetBoolean(),
                 Priority = int.MaxValue,
