@@ -1,98 +1,329 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mop.App.ViewModels"
+             xmlns:c="using:Mop.App.Controls"
              xmlns:l="using:Mop.App.MarkupExtensions"
              x:Class="Mop.App.Views.ProgramsView"
              x:DataType="vm:ProgramsViewModel">
-  <Grid RowDefinitions="Auto,*,Auto">
+  <UserControl.Styles>
+    <Style Selector="Button.bcu-tool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="9,6" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.bcu-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MopHover}" />
+    </Style>
+    <Style Selector="Button.col-header">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MopHairline}" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource MopMuted}" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="CheckBox.bcu-opt">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="6,0,0,0" />
+    </Style>
+    <Style Selector="ListBox.bcu-list ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
+  </UserControl.Styles>
 
-    <StackPanel Grid.Row="0" Margin="56,44,56,0" Spacing="14">
-      <TextBlock Classes="title" Text="{Binding Title}" />
-      <TextBlock Classes="lead" Text="{l:T programs.lead}" MaxWidth="600" HorizontalAlignment="Left" />
-      <Grid ColumnDefinitions="340,220,200" ColumnSpacing="10" HorizontalAlignment="Left">
-        <TextBox Text="{Binding Search}" PlaceholderText="{l:T programs.search}" />
-        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" />
-        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Sorts}" SelectedItem="{Binding SelectedSort}" />
-      </Grid>
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <Button Classes="accent primary" Content="{l:T programs.uninstall}" Command="{Binding UninstallCommand}" />
-        <Button Classes="primary" Content="{l:T programs.updates.check}" Command="{Binding CheckUpdatesCommand}" />
-        <Button Content="{l:T programs.refresh}" Command="{Binding RefreshCommand}" />
-      </StackPanel>
-      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-      <TextBlock Text="{Binding Status}" FontWeight="Medium" TextWrapping="Wrap" />
+  <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
 
-      <Border Classes="group" IsVisible="{Binding IsConfirming}" Background="{DynamicResource MopAccentSoft}" Padding="20,14" MaxWidth="760" HorizontalAlignment="Left">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="Medium" />
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-            <Button Content="{l:T cleanup.confirm.no}" Command="{Binding CancelUninstallCommand}" />
-            <Button Classes="accent" Content="{l:T programs.uninstall.yes}" Command="{Binding ConfirmUninstallCommand}" />
+    <!-- Üst Araç Çubuğu (BCU tarzı) -->
+    <Border Grid.Row="0" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,0,1" Padding="14,8">
+      <StackPanel Spacing="8">
+        <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4">
+          <Button Classes="bcu-tool" Command="{Binding RefreshCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE72C;" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T programs.bcu.reload}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Background="{DynamicResource MopHairline}" Margin="4,4" />
+          <Button Classes="bcu-tool" Command="{Binding SelectAllCommand}" ToolTip.Tip="{l:T programs.bcu.select_all}">
+            <TextBlock Classes="icon" Text="&#xE73A;" />
+          </Button>
+          <Button Classes="bcu-tool" Command="{Binding SelectNoneCommand}" ToolTip.Tip="{l:T programs.bcu.select_none}">
+            <TextBlock Classes="icon" Text="&#xE739;" />
+          </Button>
+          <Button Classes="bcu-tool" Command="{Binding InvertSelectionCommand}" ToolTip.Tip="{l:T programs.bcu.invert_sel}">
+            <TextBlock Classes="icon" Text="&#xE8AB;" />
+          </Button>
+          <Border Width="1" Background="{DynamicResource MopHairline}" Margin="4,4" />
+          <Button Classes="accent" Padding="12,6" Command="{Binding UninstallCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE74D;" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T programs.bcu.uninstall}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="bcu-tool" Command="{Binding UninstallQuietCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE756;" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T programs.bcu.uninstall_quiet}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="bcu-tool" Command="{Binding ScanLeftoversCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE721;" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T programs.bcu.scan_leftovers}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="bcu-tool" Command="{Binding TogglePropertiesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE946;" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T programs.bcu.properties}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Border Width="1" Background="{DynamicResource MopHairline}" Margin="4,4" />
+          <Button Classes="bcu-tool" Command="{Binding CheckUpdatesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE895;" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T programs.updates.check}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock Text="{Binding Status}" Classes="muted small" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" />
+        </WrapPanel>
+
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="3" />
+
+        <!-- Kaldırma onayı -->
+        <Border Classes="group" IsVisible="{Binding IsConfirming}" Background="{DynamicResource MopAccentSoft}" Padding="16,10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="Medium" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Content="{l:T cleanup.confirm.no}" Command="{Binding CancelUninstallCommand}" />
+              <Button Classes="accent" Content="{l:T programs.uninstall.yes}" Command="{Binding ConfirmUninstallCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Güncellemeler (varsa) -->
+        <Border Classes="group" IsVisible="{Binding HasUpdates}" Padding="14,10">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="section" Text="{l:T programs.updates.title}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="accent" Content="{l:T programs.updates.all}" Command="{Binding UpdateAllCommand}" />
+            </Grid>
+            <ScrollViewer MaxHeight="110">
+              <ItemsControl ItemsSource="{Binding Updates}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:UpdateItem">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                      <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13" />
+                      <Button Grid.Column="1" Padding="10,4" Content="{l:T programs.update}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((vm:ProgramsViewModel)DataContext).UpdateOneCommand}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
           </StackPanel>
-        </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- Ana BCU İki Sütunlu Gövde: Sol Filtre Paneli + Sağ Çok Sütunlu Liste (+ Özellikler) -->
+    <Grid Grid.Row="1" ColumnDefinitions="245,*,Auto">
+
+      <!-- Sol Filtre & Ayar Paneli -->
+      <Border Grid.Column="0" Background="{DynamicResource MopSidebar}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0">
+        <ScrollViewer>
+          <StackPanel Margin="12,12,12,16" Spacing="14">
+
+            <!-- Ara -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="{l:T programs.bcu.search_section}" FontWeight="SemiBold" FontSize="13" />
+              <TextBox Text="{Binding Search}" PlaceholderText="{l:T programs.search}" FontSize="13" />
+              <TextBlock Classes="muted small" Text="{l:T programs.bcu.match_mode}" Margin="0,2,0,0" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding MatchModes}" SelectedItem="{Binding SelectedMatchMode}" FontSize="12.5" />
+              <TextBlock Classes="muted small" Text="{l:T programs.bcu.target_prop}" Margin="0,2,0,0" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TargetProperties}" SelectedItem="{Binding SelectedTargetProperty}" FontSize="12.5" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding InvertResults}" Content="{l:T programs.bcu.invert_results}" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <Border Classes="rule" />
+
+            <!-- Süz (Filtreler) -->
+            <StackPanel Spacing="3">
+              <TextBlock Text="{l:T programs.bcu.filter_section}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding HideMicrosoft}" Content="{l:T programs.bcu.hide_ms}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowUnregistered}" Content="{l:T programs.bcu.show_unreg}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowSystemComponents}" Content="{l:T programs.bcu.show_system}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowProtected}" Content="{l:T programs.bcu.show_protected}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowUpdates}" Content="{l:T programs.bcu.show_updates}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowStoreApps}" Content="{l:T programs.bcu.show_store}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowSteamGames}" Content="{l:T programs.bcu.show_steam}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowPackageManagers}" Content="{l:T programs.bcu.show_packages}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding OnlyBloatware}" Content="{l:T programs.bcu.only_bloat}" />
+            </StackPanel>
+
+            <Border Classes="rule" />
+
+            <!-- Liste görünümü ayarları -->
+            <StackPanel Spacing="3">
+              <TextBlock Text="{l:T programs.bcu.view_section}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,4" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding UseCheckboxes}" Content="{l:T programs.bcu.use_checkboxes}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding ShowInGroups}" Content="{l:T programs.bcu.show_groups}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding HighlightCertified}" Content="{l:T programs.bcu.hl_certified}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding HighlightMissing}" Content="{l:T programs.bcu.hl_missing}" />
+              <CheckBox Classes="bcu-opt" IsChecked="{Binding HighlightSpecial}" Content="{l:T programs.bcu.hl_special}" />
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
       </Border>
 
-      <!-- winget güncellemeleri -->
-      <StackPanel Spacing="8" IsVisible="{Binding HasUpdates}" MaxWidth="760" HorizontalAlignment="Left">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Classes="section" Text="{l:T programs.updates.title}" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="accent" Content="{l:T programs.updates.all}" Command="{Binding UpdateAllCommand}" />
+      <!-- Sağ Çok Sütunlu BCU Tablosu -->
+      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <Grid RowDefinitions="Auto,*" MinWidth="1280">
+          <!-- Sütun Başlıkları -->
+          <Border Grid.Row="0" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="260,34,150,95,90,92,85,68,58,210,160">
+              <Button Grid.Column="0" Classes="col-header" Content="{l:T programs.bcu.col.name}" Command="{Binding SortByCommand}" CommandParameter="Name" />
+              <Border Grid.Column="1" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,1,0" />
+              <Button Grid.Column="2" Classes="col-header" Content="{l:T programs.bcu.col.publisher}" Command="{Binding SortByCommand}" CommandParameter="Publisher" />
+              <Button Grid.Column="3" Classes="col-header" Content="{l:T programs.bcu.col.cert}" Command="{Binding SortByCommand}" CommandParameter="Certificate" />
+              <Button Grid.Column="4" Classes="col-header" Content="{l:T programs.bcu.col.version}" Command="{Binding SortByCommand}" CommandParameter="Version" />
+              <Button Grid.Column="5" Classes="col-header" Content="{l:T programs.bcu.col.date}" Command="{Binding SortByCommand}" CommandParameter="InstallDate" />
+              <Button Grid.Column="6" Classes="col-header" Content="{l:T programs.bcu.col.size}" Command="{Binding SortByCommand}" CommandParameter="Size" />
+              <Button Grid.Column="7" Classes="col-header" Content="{l:T programs.bcu.col.startup}" Command="{Binding SortByCommand}" CommandParameter="Startup" />
+              <Button Grid.Column="8" Classes="col-header" Content="{l:T programs.bcu.col.arch}" Command="{Binding SortByCommand}" CommandParameter="Architecture" />
+              <TextBlock Grid.Column="9" Text="{l:T programs.bcu.col.command}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource MopMuted}" Padding="8,6" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="10" Text="{l:T programs.bcu.col.url}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource MopMuted}" Padding="8,6" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <!-- Satırlar (Grup Başlıkları + Programlar) -->
+          <ListBox Grid.Row="1" Classes="bcu-list" ItemsSource="{Binding DisplayRows}" SelectedItem="{Binding SelectedRow}"
+                   Background="Transparent" IsEnabled="{Binding IsIdle}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProgramListRow">
+                <Panel>
+                  <!-- Grup Başlığı (Gigabaytlar, Megabaytlar...) -->
+                  <Border IsVisible="{Binding IsGroupHeader}" Padding="10,8,10,4" BorderBrush="{DynamicResource MopAccent}" BorderThickness="0,0,0,1">
+                    <TextBlock Text="{Binding GroupTitle}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource MopAccent}" />
+                  </Border>
+
+                  <!-- Program Satırı -->
+                  <Border IsVisible="{Binding !IsGroupHeader}" Background="{Binding Item.RowBackground}"
+                          BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,0,0,0.5"
+                          RightTapped="OnAppRowRightTapped">
+                    <Grid ColumnDefinitions="260,34,150,95,90,92,85,68,58,210,160" MinHeight="28">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="6,0,4,0" VerticalAlignment="Center">
+                        <CheckBox IsChecked="{Binding Item.IsChecked}"
+                                  IsVisible="{Binding $parent[UserControl].((vm:ProgramsViewModel)DataContext).UseCheckboxes}"
+                                  MinWidth="0" MinHeight="0" Padding="0" VerticalAlignment="Center" />
+                        <TextBlock Classes="icon" Text="{Binding Item.IconGlyph}" FontSize="13" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Item.Name}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="205" />
+                      </StackPanel>
+                      <c:SafetyBadge Grid.Column="1" Compact="True" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     Level="{Binding Item.SafetyLevel}" Reason="{Binding Item.SafetyReason}" />
+                      <TextBlock Grid.Column="2" Text="{Binding Item.Publisher}" FontSize="12.5" Padding="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="3" Text="{Binding Item.CertificateText}" FontSize="12.5" Padding="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="4" Text="{Binding Item.Version}" FontSize="12.5" Padding="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="5" Text="{Binding Item.InstallDateText}" FontSize="12.5" Padding="8,0" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="6" Text="{Binding Item.SizeText}" FontSize="12.5" FontWeight="Medium" Padding="8,0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Column="7" Text="{Binding Item.StartupText}" FontSize="12.5" Padding="8,0" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="8" Text="{Binding Item.ArchitectureText}" FontSize="12.5" Padding="8,0" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="9" Text="{Binding Item.UninstallCommandText}" Classes="muted" FontSize="12" Padding="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding Item.UninstallCommandText}" />
+                      <TextBlock Grid.Column="10" Text="{Binding Item.AboutUrl}" Foreground="{DynamicResource MopAccent}" FontSize="12" Padding="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding Item.AboutUrl}" />
+                    </Grid>
+                  </Border>
+                </Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
         </Grid>
-        <ItemsControl ItemsSource="{Binding Updates}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:UpdateItem">
-              <Grid ColumnDefinitions="*,Auto" Margin="0,4">
-                <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <Button Grid.Column="1" Content="{l:T programs.update}" CommandParameter="{Binding}"
-                        Command="{Binding $parent[UserControl].((vm:ProgramsViewModel)DataContext).UpdateOneCommand}" />
-              </Grid>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
-      <Border Classes="rule" />
-    </StackPanel>
+      </ScrollViewer>
 
-    <!-- Program listesi -->
-    <ListBox Grid.Row="1" ItemsSource="{Binding Items}" Background="Transparent" Margin="48,4,48,8" IsEnabled="{Binding IsIdle}">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="vm:AppItem">
-          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
-            <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" />
-            <StackPanel Grid.Column="1" Spacing="2">
-              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-              <TextBlock Classes="muted small" Text="{Binding Details}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      <!-- Özellikler Detay Paneli -->
+      <Border Grid.Column="2" Width="290" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="1,0,0,0"
+              IsVisible="{Binding ShowProperties}">
+        <ScrollViewer>
+          <StackPanel Margin="14,14" Spacing="10" IsVisible="{Binding HasSelectedApp}">
+            <TextBlock Text="{Binding SelectedApp.Name}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
+            <c:SafetyBadge Level="{Binding SelectedApp.SafetyLevel}" Reason="{Binding SelectedApp.SafetyReason}" HorizontalAlignment="Left" />
+            <TextBlock Classes="muted small" Text="{Binding SelectedApp.SafetyReason}" TextWrapping="Wrap" />
+            <Border Classes="rule" />
+            <StackPanel Spacing="4">
+              <TextBlock Classes="muted small" Text="{l:T programs.bcu.col.publisher}" />
+              <TextBlock Text="{Binding SelectedApp.Publisher}" TextWrapping="Wrap" FontSize="13" />
+              <TextBlock Classes="muted small" Text="{l:T programs.bcu.col.version}" Margin="0,6,0,0" />
+              <TextBlock Text="{Binding SelectedApp.Version}" FontSize="13" />
+              <TextBlock Classes="muted small" Text="{l:T programs.bcu.col.cert}" Margin="0,6,0,0" />
+              <TextBlock Text="{Binding SelectedApp.CertificateText}" FontSize="13" />
+              <TextBlock Classes="muted small" Text="{l:T programs.bcu.col.size}" Margin="0,6,0,0" />
+              <TextBlock Text="{Binding SelectedApp.SizeText}" FontSize="13" />
+              <TextBlock Classes="muted small" Text="{l:T programs.bcu.col.command}" Margin="0,6,0,0" />
+              <SelectableTextBlock Text="{Binding SelectedApp.UninstallCommandText}" FontSize="12" TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock Grid.Column="2" Classes="small" Text="{Binding BloatText}" IsVisible="{Binding HasBloat}" VerticalAlignment="Center"
-                       Foreground="{DynamicResource MopAccent}" ToolTip.Tip="{Binding BloatNote}" />
-            <Button Grid.Column="3" Content="{l:T programs.reset}" IsVisible="{Binding CanReset}" ToolTip.Tip="{l:T programs.reset.tip}"
-                    CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:ProgramsViewModel)DataContext).ResetAppCommand}"
-                    VerticalAlignment="Center" />
-            <TextBlock Grid.Column="4" Classes="muted small" Text="{Binding SourceText}" VerticalAlignment="Center" MinWidth="70" TextAlignment="Right" />
-          </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+            <StackPanel Spacing="6" Margin="0,6,0,0">
+              <Button Content="{l:T programs.bcu.open_folder}" Command="{Binding OpenInstallFolderCommand}" IsVisible="{Binding SelectedApp.CanOpenFolder}" HorizontalAlignment="Stretch" />
+              <Button Content="{l:T programs.bcu.scan_leftovers}" Command="{Binding ScanLeftoversCommand}" HorizontalAlignment="Stretch" />
+              <Button Content="{l:T programs.reset}" Command="{Binding ResetAppCommand}" IsVisible="{Binding SelectedApp.CanReset}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
 
-    <!-- Kaldırmadan sonra kalanlar ya da güncelleme çıktısı -->
-    <Border Grid.Row="2" Background="{DynamicResource MopSidebar}" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,1,0,0"
+    <!-- Kaldırma Sonrası Derin Artık Temizleyici (BCU tarzı) -->
+    <Border Grid.Row="2" Background="{DynamicResource MopSurface}" BorderBrush="{DynamicResource MopAccent}" BorderThickness="0,2,0,0"
             IsVisible="{Binding HasLeftovers}">
-      <StackPanel Margin="56,14,56,16" Spacing="8">
-        <TextBlock Classes="section" Text="{l:T programs.leftovers.title}" />
-        <TextBlock Classes="muted small" Text="{l:T programs.leftovers.lead}" TextWrapping="Wrap" />
-        <ScrollViewer MaxHeight="160">
+      <StackPanel Margin="16,12,16,12" Spacing="8">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <StackPanel>
+            <TextBlock Classes="section" Text="{l:T programs.leftovers.title}" />
+            <TextBlock Classes="muted small" Text="{l:T programs.leftovers.lead}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" Content="{l:T programs.bcu.select_safe_leftovers}" Command="{Binding SelectSafeLeftoversCommand}" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="accent" Content="{l:T programs.leftovers.remove}" Command="{Binding RemoveLeftoversCommand}" VerticalAlignment="Center" />
+        </Grid>
+        <ScrollViewer MaxHeight="180">
           <ItemsControl ItemsSource="{Binding Leftovers}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:SelectablePath">
-                <CheckBox IsChecked="{Binding IsChecked}">
-                  <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
-                </CheckBox>
+              <DataTemplate x:DataType="vm:LeftoverRow">
+                <Grid ColumnDefinitions="Auto,Auto,90,*" ColumnSpacing="10" Margin="0,2">
+                  <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" MinHeight="22" />
+                  <c:SafetyBadge Grid.Column="1" Compact="True" Level="{Binding SafetyLevel}" Reason="{Binding SafetyReason}" />
+                  <TextBlock Grid.Column="2" Classes="small" Text="{Binding KindText}" FontWeight="SemiBold" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding Display}" FontSize="12.5" TextTrimming="PathSegmentEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Display}" />
+                </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
-        <Button Content="{l:T programs.leftovers.remove}" Command="{Binding RemoveLeftoversCommand}" HorizontalAlignment="Left" />
       </StackPanel>
     </Border>
+
+    <!-- BCU Alt Boyut Treemap Şeridi -->
+    <Border Grid.Row="3" Height="42" BorderBrush="{DynamicResource MopHairline}" BorderThickness="0,1,0,1">
+      <c:ProgramSizeBarControl x:Name="SizeBar" Apps="{Binding FilteredApps}" />
+    </Border>
+
+    <!-- BCU Alt Durum Çubuğu -->
+    <Border Grid.Row="4" Background="{DynamicResource MopSidebar}" Padding="14,6">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="18">
+        <TextBlock Text="{Binding HoverSummary}" Classes="small" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding SelectedSummary}" Classes="small" FontWeight="SemiBold" Foreground="{DynamicResource MopAccent}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding TotalSummary}" Classes="muted small" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
   </Grid>
 </UserControl>

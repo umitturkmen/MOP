@@ -92,10 +92,12 @@ public class WindowsProgramsIntegrationTests
         var apps = await new WindowsAppInventory(new NoElevation(), new Mop.Platform.Windows.WindowsFileActions())
             .ListAsync(TestContext.Current.CancellationToken);
 
-        var desktop = apps.Where(a => a.Source == Mop.Core.Programs.AppSource.Desktop).ToList();
+        var desktop = apps.Where(a => a.Source == Mop.Core.Programs.AppSource.Desktop && !a.IsSystemComponent && !a.IsUnregistered && !a.HasMissingUninstaller).ToList();
         Assert.NotEmpty(desktop);
         Assert.All(desktop, a => Assert.False(string.IsNullOrWhiteSpace(a.UninstallCommand)));
         Assert.Contains(apps, a => a.Source == Mop.Core.Programs.AppSource.Store);
+        var visible = Mop.Core.Programs.ProgramFilterEngine.FilterAndSort(apps, new Mop.Core.Programs.ProgramFilterOptions());
+        Assert.DoesNotContain(visible, a => a.IsSystemComponent);
     }
 
     [Fact]

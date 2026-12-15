@@ -1,13 +1,14 @@
 using System.Diagnostics;
 using Microsoft.Win32;
+using Mop.Core.DiskAnalysis;
 using Mop.Core.Logging;
 using Mop.Core.Programs;
 
 namespace Mop.Platform.Windows.Programs;
 
 /// <summary>
-/// Kaldırılan programdan geriye kalan başlangıç kayıtları ve servisler. Sadece hedef dosyası artık
-/// olmayan ve programın klasörünü gösteren kayıtlar aday olur; silmeden hemen önce bu yeniden doğrulanır.
+/// Kaldırılan programdan geriye kalan başlangıç kayıtları, servisler, zamanlanmış görevler ve kırık kısayollar.
+/// Sadece hedef dosyası artık olmayan ve programın klasörünü gösteren kayıtlar aday olur; silmeden hemen önce yeniden doğrulanır.
 /// </summary>
 internal static class OrphanEntries
 {
@@ -42,6 +43,90 @@ internal static class OrphanEntries
             using var service = services!.OpenSubKey(name);
             if (service?.GetValue("ImagePath") is string image && IsOrphan(image, appFolders))
                 yield return new Leftover($@"HKLM\{ServicesKey}\{name}", IsRegistry: false, RequiresAdmin: true, LeftoverKind.Service, name);
+        }
+
+        // Kaldırılan programın klasörüne işaret eden kırık kısayollar (Masaüstü & Başlat Menüsü).
+        foreach (var shortcut in FindBrokenShortcuts(appFolders))
+            yield return shortcut;
+
+        // Kaldırılan programın klasörüne işaret eden yetim zamanlanmış görevler.
+        foreach (var task in FindOrphanTasks(appFolders))
+            yield return task;
+    }
+
+    private static IEnumerable<Leftover> FindBrokenShortcuts(IReadOnlyList<string> appFolders)
+    {
+        var roots = new (Environment.SpecialFolder Folder, bool Admin)[]
+        {
+            (Environment.SpecialFolder.DesktopDirectory, false),
+            (Environment.SpecialFolder.StartMenu, false),
+            (Environment.SpecialFolder.CommonDesktopDirectory, true),
+            (Environment.SpecialFolder.CommonStartMenu, true),
+        };
+        foreach (var (folder, admin) in roots)
+        {
+            var dir = Environment.GetFolderPath(folder);
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+                continue;
+            foreach (var lnk in BrokenShortcuts.ShortcutsIn(dir))
+            {
+                var target = TryReadShortcutTarget(lnk);
+                if (string.IsNullOrWhiteSpace(target))
+                    continue;
+                if (IsOrphan(target, appFolders))
+                    yield return new Leftover(lnk, IsRegistry: false, RequiresAdmin: admin, LeftoverKind.Shortcut, Path.GetFileName(lnk));
+            }
+        }
+    }
+
+    private static string? TryReadShortcutTarget(string lnkPath)
+    {
+        try
+        {
+            return ShellLink.ReadTarget(File.ReadAllBytes(lnkPath));
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private static IEnumerable<Leftover> FindOrphanTasks(IReadOnlyList<string> appFolders)
+    {
+        var tasksDir = Path.Combine(Environment.SystemDirectory, "Tasks");
+        if (!Directory.Exists(tasksDir))
+            yield break;
+        IEnumerable<string> files;
+        try
+        {
+            files = Directory.EnumerateFiles(tasksDir, "*", SearchOption.AllDirectories);
+        }
+        catch (Exception)
+        {
+            yield break;
+        }
+
+        foreach (var file in files)
+        {
+            var rel = Path.GetRelativePath(tasksDir, file);
+            if (rel.StartsWith("Microsoft\\", StringComparison.OrdinalIgnoreCase))
+                continue;
+            string xml;
+            try
+            {
+                xml = File.ReadAllText(file);
+            }
+            catch (Exception)
+            {
+                continue;
+            }
+            var start = xml.IndexOf("<Command>", StringComparison.OrdinalIgnoreCase);
+            var end = start >= 0 ? xml.IndexOf("</Command>", start, StringComparison.OrdinalIgnoreCase) : -1;
+            if (start < 0 || end < 0)
+                continue;
+            var cmd = xml[(start + 9)..end].Trim();
+            if (IsOrphan(cmd, appFolders))
+                yield return new Leftover($@"\{rel}", IsRegistry: false, RequiresAdmin: true, LeftoverKind.ScheduledTask, Path.GetFileName(rel));
         }
     }
 
@@ -88,6 +173,28 @@ internal static class OrphanEntries
                 sc.WaitForExit();
                 Log.Info($"Removed orphan service '{leftover.Name}' (sc exit {sc.ExitCode}).");
                 return sc.ExitCode == 0;
+            }
+            if (leftover.Kind == LeftoverKind.ScheduledTask)
+            {
+                using var sch = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"), ["/Delete", "/TN", leftover.Path, "/F"])
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                })!;
+                sch.WaitForExit();
+                Log.Info($"Removed orphan scheduled task '{leftover.Path}' (exit {sch.ExitCode}).");
+                return sch.ExitCode == 0;
+            }
+            if (leftover.Kind == LeftoverKind.Shortcut)
+            {
+                if (!File.Exists(leftover.Path) || !leftover.Path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                var target = TryReadShortcutTarget(leftover.Path);
+                if (string.IsNullOrWhiteSpace(target) || !IsOrphan(target, appFolders))
+                    return false;
+                File.Delete(leftover.Path);
+                Log.Info($"Removed broken shortcut '{leftover.Path}'.");
+                return true;
             }
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException or InvalidOperationException)
