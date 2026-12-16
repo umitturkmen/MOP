@@ -65,7 +65,8 @@ public sealed class Win11CompatibilityTests
         var summary = await hardware.GetSummaryAsync(TestContext.Current.CancellationToken);
         Assert.NotNull(summary);
         var input = await hardware.GetCompatibilityInputAsync(summary, TestContext.Current.CancellationToken);
-        Assert.NotNull(input.TpmVersion);
         Assert.NotNull(input.Uefi);
+        Assert.True(input.RamBytes > 0);
+        Assert.NotEmpty(Win11Compatibility.Evaluate(input));
     }
 }

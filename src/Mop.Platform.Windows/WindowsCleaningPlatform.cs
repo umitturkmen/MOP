@@ -12,6 +12,7 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
     private const string ClipboardCommand = "mop.clipboard";
 
     private readonly string _profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private readonly string _temp = Path.GetFullPath(Path.GetTempPath());
     private readonly string _windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
     public WindowsCleaningPlatform(Mop.Core.Settings.AppSettings? settings = null)
@@ -30,9 +31,9 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
 
     public PathGuard Guard { get; }
 
-    /// <summary>Kullanıcı profilinin dışındaki her yer (C:\Windows, ProgramData, Program Files…) yetki ister.</summary>
+    /// <summary>Kullanıcı profilinin ve kullanıcı Temp klasörünün dışındaki her yer (C:\Windows, ProgramData, Program Files…) yetki ister.</summary>
     public bool RequiresAdmin(string path) =>
-        Path.IsPathFullyQualified(path) && !IsUnder(path, _profile);
+        Path.IsPathFullyQualified(path) && !IsUnder(path, _profile) && !IsUnder(path, _temp);
 
     public bool RegistryRequiresAdmin(string key) =>
         key.StartsWith("HKLM", StringComparison.OrdinalIgnoreCase) || key.StartsWith("HKEY_LOCAL_MACHINE", StringComparison.OrdinalIgnoreCase);
