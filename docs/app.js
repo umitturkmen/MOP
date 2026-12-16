@@ -63,7 +63,12 @@
     dl_all_releases: 'GitHub’daki tüm sürüm notları ve dosyalar',
     cr_kicker: 'AÇIK KAYNAK EKOSİSTEMİ',
     cr_title: 'Güvenilen açık kaynak projelerin birleşimi',
-    cr_desc: 'MOP, Windows ekosistemindeki en iyi açık kaynak araçları tek çatı altında toplamak için geliştirildi. Referans alınan tüm projeler:'
+    cr_desc: 'MOP, Windows ekosistemindeki en iyi açık kaynak araçları tek çatı altında toplamak için geliştirildi. Referans alınan tüm projeler:',
+    pol_title: 'SmartScreen ve Doğrulama',
+    pol_desc: 'MOP sürümleri şu anda <strong>dijital olarak imzasızdır</strong> (ücretli kod imzalama sertifikası henüz yok); bu nedenle Windows SmartScreen <em>"Bilinmeyen yayımcı"</em> uyarısı gösterebilir. Bu bir yanlış pozitiftir &mdash; <strong>Ek bilgi &rarr; Yine de çalıştır</strong> ile açabilirsiniz.',
+    pol_source: '<strong>%100 Açık Kaynak:</strong> Tüm kodlar <a href="https://github.com/umitturkmen/MOP" target="_blank" rel="noopener">GitHub</a> üzerinde açıktır ve kaynak koddan derlenebilir.',
+    pol_privacy: '<strong>Gizlilik Politikası:</strong> Sıfır telemetri &mdash; kullanıcı açıkça istemedikçe ağ isteği yapılmaz.',
+    pol_license: '<strong>Lisans:</strong> <a href="https://github.com/umitturkmen/MOP/blob/main/LICENSE" target="_blank" rel="noopener">GNU General Public License v3.0 (GPL-3.0)</a>'
   };
 
   const en = {};

@@ -52,6 +52,9 @@ Tüm resmi kurulum ve taşınabilir paketler [**GitHub Releases**](https://githu
 
 > **Sistem Gereksinimleri:** Windows 10 veya Windows 11 (64-bit / `win-x64`). Onarım, MFT disk taraması, derin artık temizliği ve Windows bileşen yönetimi sırasında tekrar tekrar UAC penceresi çıkmaması için MOP açılışta yönetici izni ister.
 
+> [!NOTE]
+> **Windows SmartScreen / Antivirüs Uyarısı (Yanlış Pozitif):** MOP sürümleri şu anda ücretli bir dijital **kod imzalama sertifikası (code-signing certificate)** ile imzalanmamıştır. Bu nedenle Windows SmartScreen (*"Windows kişisel bilgisayarınızı korudu"*) veya bazı antivirüs programları kurulum dosyasını "bilinmeyen yayımcı" ya da yanlış pozitif (false positive) olarak işaretleyebilir. **MOP %100 açık kaynaklıdır, virüs veya telemetri içermez.** İndirdiğiniz dosyayı `SHA256SUMS.txt` ile doğrulayabilir, herkese açık [GitHub Actions](.github/workflows/release.yml) derlemesini inceleyebilir veya doğrudan kaynak koddan derleyebilirsiniz. SmartScreen penceresi çıkarsa **Ek bilgi → Yine de çalıştır** seçeneğiyle devam edebilirsiniz. Ayrıntılar için [SmartScreen, Antivirüs ve Doğrulama](#smartscreen-antivirüs-ve-doğrulama) bölümüne bakın.
+
 ### 1. Windows Setup ile Kurulum (Önerilen)
 
 1. [**MOP-1.0.0-win-x64-Setup.exe**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe) dosyasını indirin.
@@ -239,13 +242,18 @@ Mop.slnx
 
 ---
 
-## Code signing policy (Kod İmzalama Politikası)
+## SmartScreen, Antivirüs ve Doğrulama
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Resmi MOP sürüm dosyaları şu anda **dijital olarak imzasızdır** (ücretli bir Windows Authenticode kod imzalama sertifikası bulunmamaktadır). MOP yönetici izni isteyen ve kayıt defteri/sistem bakımı yapan yeni, bağımsız bir açık kaynak uygulama olduğu için Windows SmartScreen (*"Windows kişisel bilgisayarınızı korudu"*) veya bazı antivirüslerin sezgisel taramaları uyarı gösterebilir.
 
-- **Geliştirici, İnceleyici ve Onaylayıcı (Committers, Reviewers, Approvers)**: [Ümit Türkmen (@umitturkmen)](https://github.com/umitturkmen) — depo sahibi ve geliştiricisi.
-- **Gizlilik Politikası**: Bu program, kullanıcı veya programı kuran/çalıştıran kişi tarafından açıkça talep edilmedikçe diğer ağ sistemlerine herhangi bir bilgi aktarmaz (*This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it*).
-- **Derleme ve Doğrulama**: Resmi sürüm dosyaları bu açık kaynak depodan [GitHub Actions](.github/workflows/release.yml) ile derlenir ve `SHA256SUMS.txt` ile doğrulanır.
+- **Virüs değildir (Yanlış Pozitif / False Positive):** MOP hiçbir zararlı yazılım, reklam veya telemetri içermez. Tüm kaynak kod **GPL-3.0** lisansı altında bu depoda herkese açıktır ve incelenebilir.
+- **Uyarı neden çıkıyor?** Windows SmartScreen, bir uygulamanın güvenilirliğini ya pahalı ticari kod imzalama sertifikalarına ya da zamanla oluşan yüksek indirme sayısına göre belirler. MOP daha geniş bir topluluk kullanımına ulaşana veya açık kaynak kod imzalama sertifikası alana kadar Windows imzasız dosyaları "Bilinmeyen yayımcı" olarak işaretler.
+- **SmartScreen uyarısını geçme:** *"Windows kişisel bilgisayarınızı korudu"* ekranı çıkarsa **Ek bilgi**'ye tıklayıp **Yine de çalıştır** butonuna basabilirsiniz.
+- **Dosyaları nasıl doğrulayabilirsiniz?**
+  - İndirdiğiniz dosyanın SHA-256 özetini [`SHA256SUMS.txt`](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt) ile karşılaştırın.
+  - Herkese açık derleme sürecini [`.github/workflows/release.yml`](.github/workflows/release.yml) dosyasından inceleyin.
+  - Dilerseniz .NET 10 SDK ile [kaynak koddan kendiniz derleyin](#4-kaynak-koddan-derleme).
+- **Gizlilik Politikası:** Bu program, kullanıcı veya programı kuran/çalıştıran kişi tarafından açıkça talep edilmedikçe diğer ağ sistemlerine herhangi bir bilgi aktarmaz.
 
 ---
 

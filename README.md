@@ -52,6 +52,9 @@ All official binaries are published on the [**GitHub Releases**](https://github.
 
 > **System Requirements:** Windows 10 or Windows 11 (64-bit / `win-x64`). MOP requests Administrator privileges on launch so repair, MFT disk scanning, leftover cleanup, and Windows component management work seamlessly without repeated UAC prompts.
 
+> [!NOTE]
+> **Windows SmartScreen / Antivirus Warning (False Positive):** MOP is currently **not digitally code-signed** with a commercial certificate (EV/OV code-signing certificates are expensive for independent open-source projects). Because of this, Windows SmartScreen (*"Windows protected your PC"*) or some antivirus engines may flag the installer or executable as an "unknown publisher" or false positive. **MOP is 100% open-source, clean, and telemetry-free.** You can verify every release via `SHA256SUMS.txt`, inspect the public [GitHub Actions](.github/workflows/release.yml) build, or build directly from source. To run past SmartScreen, click **More info → Run anyway**. See [SmartScreen, Antivirus & Verification](#smartscreen-antivirus--verification) for details.
+
 ### 1. Windows Setup (Recommended)
 
 1. Download [**MOP-1.0.0-win-x64-Setup.exe**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe).
@@ -240,13 +243,18 @@ Mop.slnx
 
 ---
 
-## Code signing policy
+## SmartScreen, Antivirus & Verification
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Official MOP release binaries are currently **unsigned** (not signed with a paid Windows Authenticode code-signing certificate). Because MOP is a new, independent open-source system utility that requests Administrator privileges and performs registry/system maintenance, Windows SmartScreen (*"Windows protected your PC"*) or heuristic antivirus scanners may display a warning.
 
-- **Committers, Reviewers, and Approvers**: [Ümit Türkmen (@umitturkmen)](https://github.com/umitturkmen) — repository owner and maintainer.
-- **Privacy Policy**: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-- **Build & Verification**: Official release binaries are built reproducibly from this public repository via [GitHub Actions](.github/workflows/release.yml) and verified with `SHA256SUMS.txt`.
+- **Not a virus (False Positive):** MOP contains zero malware, adware, or telemetry. Every line of code is publicly auditable in this repository under the **GPL-3.0** license.
+- **Why the warning appears:** Windows Defender SmartScreen builds reputation based on either an expensive commercial code-signing certificate or a high volume of downloads over time. Until MOP gains broader community adoption or obtains an open-source signing certificate, Windows marks unsigned executables from new publishers as "Unknown publisher".
+- **How to run past SmartScreen:** If Windows shows *"Windows protected your PC"*, click **More info** and then **Run anyway**.
+- **How to verify the binaries:**
+  - Compare your downloaded file's SHA-256 hash against [`SHA256SUMS.txt`](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt).
+  - Review the transparent build workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml).
+  - Or [build MOP yourself from source](#4-build-from-source) using the .NET 10 SDK.
+- **Privacy Policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 ---
 
