@@ -12,11 +12,22 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
     private const string ClipboardCommand = "mop.clipboard";
 
     private readonly string _profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    private readonly string _temp = Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\');
     private readonly string _windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+    private readonly string[] _userRoots;
 
     public WindowsCleaningPlatform(Mop.Core.Settings.AppSettings? settings = null)
     {
+        _userRoots = new[]
+            {
+                _profile,
+                Path.GetTempPath(),
+                Environment.GetEnvironmentVariable("TEMP"),
+                Environment.GetEnvironmentVariable("TMP"),
+            }
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => Path.GetFullPath(p!).TrimEnd('\\'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
         Expander = new PathExpander(BuildVariables(), caseInsensitive: true);
         Guard = new PathGuard(ProtectedExact(), ProtectedTrees(), caseInsensitive: true);
         Guard.SetUserExclusions(settings?.Exclusions ?? []);
@@ -33,7 +44,7 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
 
     /// <summary>Kullanıcı profilinin ve kullanıcı Temp klasörünün dışındaki her yer (C:\Windows, ProgramData, Program Files…) yetki ister.</summary>
     public bool RequiresAdmin(string path) =>
-        Path.IsPathFullyQualified(path) && !IsUnder(path, _profile) && !IsUnder(path, _temp);
+        Path.IsPathFullyQualified(path) && !_userRoots.Any(root => IsUnder(path, root));
 
     public bool RegistryRequiresAdmin(string key) =>
         key.StartsWith("HKLM", StringComparison.OrdinalIgnoreCase) || key.StartsWith("HKEY_LOCAL_MACHINE", StringComparison.OrdinalIgnoreCase);
