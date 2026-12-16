@@ -38,10 +38,13 @@ public class CatalogTests
     [Fact]
     public void System_folder_options_require_admin_and_user_folders_do_not()
     {
-        var windows = CleanerCatalog.Load(new WindowsCleaningPlatform()).Single(c => c.Id == "mop_windows");
+        var platform = new WindowsCleaningPlatform();
+        var windows = CleanerCatalog.Load(platform).Single(c => c.Id == "mop_windows");
         Assert.True(windows.Options.Single(o => o.Id == "windows_tmp").RequiresAdmin);
         Assert.True(windows.Options.Single(o => o.Id == "updates").RequiresAdmin);
-        Assert.False(windows.Options.Single(o => o.Id == "tmp").RequiresAdmin);
+        var tmp = windows.Options.Single(o => o.Id == "tmp");
+        var expanded = string.Join(", ", tmp.Actions.SelectMany(a => a.Paths).SelectMany(platform.Expander.Expand));
+        Assert.False(tmp.RequiresAdmin, $"tmp RequiresAdmin=true; expanded=[{expanded}]");
     }
 
     [Fact]

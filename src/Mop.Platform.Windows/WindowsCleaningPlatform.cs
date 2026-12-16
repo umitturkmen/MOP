@@ -141,6 +141,7 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
             ["LocalAppDataLow"] = Distinct(Path.Combine(_profile, "AppData", "LocalLow")),
             ["Music"] = Distinct(Folder(Environment.SpecialFolder.MyMusic)),
             ["Pictures"] = Distinct(Folder(Environment.SpecialFolder.MyPictures)),
+            ["Temp"] = Distinct(Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\')),
             ["Video"] = Distinct(Folder(Environment.SpecialFolder.MyVideos)),
             ["WindowsSystem"] = Distinct(system32, sysWow64 == system32 ? null : sysWow64),
             ["ProgramFiles"] = Distinct(Environment.GetEnvironmentVariable("ProgramFiles"), Environment.GetEnvironmentVariable("ProgramW6432")),
