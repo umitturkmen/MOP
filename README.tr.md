@@ -46,12 +46,12 @@ Her temizlik, ayar ve onarım işlemi **şeffaflık ve geri alınabilirlik** üz
 
 Tüm resmi kurulum ve taşınabilir paketler [**GitHub Releases**](https://github.com/umitturkmen/MOP/releases/latest) sayfasında yayınlanır.
 
-| Paket | Tür | Doğrudan İndirme | Kimler İçin |
-| --- | --- | --- | --- |
-| **Windows Setup** | Kurulum Dosyası (`.exe`) | [**MOP-1.0.0-win-x64-Setup.exe**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe) | Çoğu kullanıcı için önerilen (`Program Files\MOP` kurulumu, Masaüstü ve Başlat Menüsü kısayolları) |
-| **Portable (RAR)** | Taşınabilir Arşiv (`.rar`) | [**MOP-1.0.0-win-x64-Portable.rar**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.rar) | USB bellek ve kurulumsuz kullanım (`portable` işaret dosyası dahil) |
-| **Portable (ZIP)** | Taşınabilir Arşiv (`.zip`) | [**MOP-1.0.0-win-x64-Portable.zip**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.zip) | WinRAR olmadan taşınabilir kullanım |
-| **Doğrulama** | SHA-256 Özetleri (`.txt`) | [**SHA256SUMS.txt**](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt) | Dosya bütünlüğünü doğrulama |
+| Paket | Tür | Doğrudan İndirme | VirusTotal | Kimler İçin |
+| --- | --- | --- | :---: | --- |
+| **Windows Setup** | Kurulum Dosyası (`.exe`) | [**MOP-1.0.0-win-x64-Setup.exe**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe) | [**0/68**](https://www.virustotal.com/gui/file/fb0e92be24891906ef918de2f89e33d06793d89376161469760dec6257063124/detection) | Çoğu kullanıcı için önerilen (`Program Files\MOP` kurulumu, Masaüstü ve Başlat Menüsü kısayolları) |
+| **Portable (RAR)** | Taşınabilir Arşiv (`.rar`) | [**MOP-1.0.0-win-x64-Portable.rar**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.rar) | [**1/46**](https://www.virustotal.com/gui/file/d03b0ca8d48340117dfdb2f319b5155129b620850cda3fafe2160bd0f2de160e/detection) | USB bellek ve kurulumsuz kullanım (`portable` işaret dosyası dahil) |
+| **Portable (ZIP)** | Taşınabilir Arşiv (`.zip`) | [**MOP-1.0.0-win-x64-Portable.zip**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.zip) | [**2/60**](https://www.virustotal.com/gui/file/c447b97cc2f0aaea78baa37982b9b54e680b4a538c9fe26f50c173dbf649ec45/detection) | WinRAR olmadan taşınabilir kullanım |
+| **Doğrulama** | SHA-256 Özetleri (`.txt`) | [**SHA256SUMS.txt**](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt) | — | Dosya bütünlüğünü doğrulama |
 
 > **Sistem Gereksinimleri:** Windows 10 veya Windows 11 (64-bit / `win-x64`). Onarım, MFT disk taraması, derin artık temizliği ve Windows bileşen yönetimi sırasında tekrar tekrar UAC penceresi çıkmaması için MOP açılışta yönetici izni ister.
 
@@ -253,6 +253,7 @@ Resmi MOP sürüm dosyaları şu anda **dijital olarak imzasızdır** (ücretli 
 - **Uyarı neden çıkıyor?** Windows SmartScreen, bir uygulamanın güvenilirliğini ya pahalı ticari kod imzalama sertifikalarına ya da zamanla oluşan yüksek indirme sayısına göre belirler. MOP daha geniş bir topluluk kullanımına ulaşana veya açık kaynak kod imzalama sertifikası alana kadar Windows imzasız dosyaları "Bilinmeyen yayımcı" olarak işaretler.
 - **SmartScreen uyarısını geçme:** *"Windows kişisel bilgisayarınızı korudu"* ekranı çıkarsa **Ek bilgi**'ye tıklayıp **Yine de çalıştır** butonuna basabilirsiniz.
 - **Dosyaları nasıl doğrulayabilirsiniz?**
+  - Herkese açık **VirusTotal** tarama raporlarını inceleyin: [Setup `.exe` (0/68)](https://www.virustotal.com/gui/file/fb0e92be24891906ef918de2f89e33d06793d89376161469760dec6257063124/detection) · [Portable `.rar` (1/46 — genel ML arşiv yanlış pozitifi)](https://www.virustotal.com/gui/file/d03b0ca8d48340117dfdb2f319b5155129b620850cda3fafe2160bd0f2de160e/detection) · [Portable `.zip` (2/60 — genel ML/MSIL yanlış pozitifleri)](https://www.virustotal.com/gui/file/c447b97cc2f0aaea78baa37982b9b54e680b4a538c9fe26f50c173dbf649ec45/detection).
   - İndirdiğiniz dosyanın SHA-256 özetini [`SHA256SUMS.txt`](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt) ile karşılaştırın.
   - Herkese açık derleme sürecini [`.github/workflows/release.yml`](.github/workflows/release.yml) dosyasından inceleyin.
   - Dilerseniz .NET 10 SDK ile [kaynak koddan kendiniz derleyin](#4-kaynak-koddan-derleme).

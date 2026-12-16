@@ -46,12 +46,12 @@ Every cleaning, tweak, and repair action is designed around **transparency and r
 
 All official binaries are published on the [**GitHub Releases**](https://github.com/umitturkmen/MOP/releases/latest) page.
 
-| Package | Type | Direct Download | Best For |
-| --- | --- | --- | --- |
-| **Windows Setup** | Self-extracting Installer (`.exe`) | [**MOP-1.0.0-win-x64-Setup.exe**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe) | Recommended for most users (installs to `Program Files\MOP`, creates Desktop & Start Menu shortcuts) |
-| **Portable (RAR)** | Portable Archive (`.rar`) | [**MOP-1.0.0-win-x64-Portable.rar**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.rar) | USB drives & zero-install usage (includes `portable` marker) |
-| **Portable (ZIP)** | Portable Archive (`.zip`) | [**MOP-1.0.0-win-x64-Portable.zip**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.zip) | Portable usage without WinRAR |
-| **Checksums** | SHA-256 Hashes (`.txt`) | [**SHA256SUMS.txt**](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt) | Verifying archive integrity |
+| Package | Type | Direct Download | VirusTotal | Best For |
+| --- | --- | --- | :---: | --- |
+| **Windows Setup** | Self-extracting Installer (`.exe`) | [**MOP-1.0.0-win-x64-Setup.exe**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Setup.exe) | [**0/68**](https://www.virustotal.com/gui/file/fb0e92be24891906ef918de2f89e33d06793d89376161469760dec6257063124/detection) | Recommended for most users (installs to `Program Files\MOP`, creates Desktop & Start Menu shortcuts) |
+| **Portable (RAR)** | Portable Archive (`.rar`) | [**MOP-1.0.0-win-x64-Portable.rar**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.rar) | [**1/46**](https://www.virustotal.com/gui/file/d03b0ca8d48340117dfdb2f319b5155129b620850cda3fafe2160bd0f2de160e/detection) | USB drives & zero-install usage (includes `portable` marker) |
+| **Portable (ZIP)** | Portable Archive (`.zip`) | [**MOP-1.0.0-win-x64-Portable.zip**](https://github.com/umitturkmen/MOP/releases/latest/download/MOP-1.0.0-win-x64-Portable.zip) | [**2/60**](https://www.virustotal.com/gui/file/c447b97cc2f0aaea78baa37982b9b54e680b4a538c9fe26f50c173dbf649ec45/detection) | Portable usage without WinRAR |
+| **Checksums** | SHA-256 Hashes (`.txt`) | [**SHA256SUMS.txt**](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt) | — | Verifying archive integrity |
 
 > **System Requirements:** Windows 10 or Windows 11 (64-bit / `win-x64`). MOP requests Administrator privileges on launch so repair, MFT disk scanning, leftover cleanup, and Windows component management work seamlessly without repeated UAC prompts.
 
@@ -254,6 +254,7 @@ Official MOP release binaries are currently **unsigned** (not signed with a paid
 - **Why the warning appears:** Windows Defender SmartScreen builds reputation based on either an expensive commercial code-signing certificate or a high volume of downloads over time. Until MOP gains broader community adoption or obtains an open-source signing certificate, Windows marks unsigned executables from new publishers as "Unknown publisher".
 - **How to run past SmartScreen:** If Windows shows *"Windows protected your PC"*, click **More info** and then **Run anyway**.
 - **How to verify the binaries:**
+  - Inspect the public **VirusTotal** reports: [Setup `.exe` (0/68)](https://www.virustotal.com/gui/file/fb0e92be24891906ef918de2f89e33d06793d89376161469760dec6257063124/detection) · [Portable `.rar` (1/46 — generic ML archive false positive)](https://www.virustotal.com/gui/file/d03b0ca8d48340117dfdb2f319b5155129b620850cda3fafe2160bd0f2de160e/detection) · [Portable `.zip` (2/60 — generic ML/MSIL false positives)](https://www.virustotal.com/gui/file/c447b97cc2f0aaea78baa37982b9b54e680b4a538c9fe26f50c173dbf649ec45/detection).
   - Compare your downloaded file's SHA-256 hash against [`SHA256SUMS.txt`](https://github.com/umitturkmen/MOP/releases/latest/download/SHA256SUMS.txt).
   - Review the transparent build workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml).
   - Or [build MOP yourself from source](#4-build-from-source) using the .NET 10 SDK.
