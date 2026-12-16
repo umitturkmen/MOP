@@ -1,0 +1,70 @@
+name: Bug Report
+description: Report a crash, incorrect behavior, or UI issue in MOP
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! If you are reporting a **security vulnerability**, please use a private [Security Advisory](https://github.com/umitturkmen/MOP/security/advisories/new) instead of a public issue.
+
+  - type: input
+    id: version
+    attributes:
+      label: MOP Version
+      description: Found under Settings → About (e.g., 1.0.0)
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Installation Type
+      options:
+        - Windows Setup (.exe)
+        - Portable (.rar / .zip)
+        - WinGet
+        - Built from source
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Windows Version
+      description: Run `winver` to check (e.g., Windows 11 24H2 Build 26100)
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open MOP and go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Support Bundle
+      description: You can generate a privacy-masked Support Bundle (.zip) from **Settings → About → Create Support Bundle** and drag-and-drop it here, or paste relevant log lines.

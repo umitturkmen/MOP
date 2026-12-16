@@ -16,6 +16,9 @@
   <a href="https://github.com/umitturkmen/MOP/releases/latest">
     <img src="https://img.shields.io/badge/sürüm-v1.0.0%20(Stable)-FF5C28?style=flat-square" alt="Sürüm v1.0.0 Stable" />
   </a>
+  <a href="https://github.com/umitturkmen/MOP/actions/workflows/ci.yml">
+    <img src="https://github.com/umitturkmen/MOP/actions/workflows/ci.yml/badge.svg" alt="CI Build & Test" />
+  </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/lisans-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 Lisansı" />
   </a>
