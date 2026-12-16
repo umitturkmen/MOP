@@ -12,7 +12,7 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
     private const string ClipboardCommand = "mop.clipboard";
 
     private readonly string _profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    private readonly string _temp = Path.GetFullPath(Path.GetTempPath());
+    private readonly string _temp = Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\');
     private readonly string _windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
     public WindowsCleaningPlatform(Mop.Core.Settings.AppSettings? settings = null)
@@ -189,9 +189,13 @@ public sealed partial class WindowsCleaningPlatform : ICleaningPlatform
         ];
     }
 
-    private static bool IsUnder(string path, string folder) =>
-        path.Equals(folder, StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+    private static bool IsUnder(string path, string folder)
+    {
+        var cleanPath = path.TrimEnd('\\');
+        var cleanFolder = folder.TrimEnd('\\');
+        return cleanPath.Equals(cleanFolder, StringComparison.OrdinalIgnoreCase)
+            || cleanPath.StartsWith(cleanFolder + "\\", StringComparison.OrdinalIgnoreCase);
+    }
 
     private static RegistryKey? OpenKey(string key, bool writable)
     {
